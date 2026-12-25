@@ -231,6 +231,7 @@ export async function dersPlaniUret(istek: DersPlaniIstek): Promise<DersPlaniSon
   const hedef = hedefSec(istek);
   const sonuc = await jsonIste({
     etiket: "ders-plani",
+    hizliPlan: true,
     sistem,
     girdi: [{ role: "user", content: hedef.kullanici }],
     ad: hedef.ad,

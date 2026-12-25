@@ -514,7 +514,7 @@ function DegerlendirSayfasi() {
             {kayit.olcutler.map((o, i) => {
               const ad = OLCUT_ADLARI[i] ?? "";
               return (
-                <li key={ad} className="rounded-control border border-cizgi bg-beyaz p-3">
+                <li key={ad} className="flex h-full flex-col rounded-control border border-cizgi bg-beyaz p-3">
                   <h3 className="text-[18px]">{ad}</h3>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <Kirintilar dolu={o.puan} toplam={5} />
@@ -530,7 +530,7 @@ function DegerlendirSayfasi() {
                     ) : null}
                   </p>
                   <Gerekce ad={ad} deger={o.gerekce} onKaydet={(g) => gerekceKaydet(i, g)} />
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-auto flex items-center gap-2 pt-3">
                     <Button
                       variant="outline"
                       size="icon"

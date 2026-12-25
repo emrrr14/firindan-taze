@@ -202,22 +202,24 @@ export function Gerekce({
 
   if (!duzenleniyor) {
     return (
-      <>
+      <div className="flex flex-1 flex-col">
         <p className="mt-1.5 text-[16px]">{deger}</p>
-        <Button
-          variant="link"
-          className="px-0 text-[15px]"
-          aria-label={`Gerekçeyi düzenle: ${ad}`}
-          onClick={() => {
-            setMetin(deger);
-            setHata(false);
-            setDuzenleniyor(true);
-          }}
-        >
-          <Pencil strokeWidth={1.75} aria-hidden />
-          Gerekçeyi düzenle
-        </Button>
-      </>
+        <div className="mt-auto pt-3">
+          <Button
+            variant="link"
+            className="px-0 text-[15px]"
+            aria-label={`Gerekçeyi düzenle: ${ad}`}
+            onClick={() => {
+              setMetin(deger);
+              setHata(false);
+              setDuzenleniyor(true);
+            }}
+          >
+            <Pencil strokeWidth={1.75} aria-hidden />
+            Gerekçeyi düzenle
+          </Button>
+        </div>
+      </div>
     );
   }
 

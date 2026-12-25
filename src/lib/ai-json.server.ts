@@ -1,6 +1,6 @@
 import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 
-import { METIN_MODELI } from "./ai-model.server";
+import { METIN_MODELI, PLAN_MODELI } from "./ai-model.server";
 import type { HataKodu, Sonuc } from "./hatalar";
 
 export type JsonSema = Record<string, unknown>;
@@ -11,18 +11,29 @@ async function modelCagir(
   girdi: Ileti[],
   ad: string,
   sema: JsonSema,
+  hizliPlan: boolean,
 ): Promise<unknown> {
-  const akis = await streamResponse({
-    model: METIN_MODELI,
+  const ortak = {
     instructions: sistem,
     input: girdi.map((m) =>
       m.role === "assistant"
         ? { role: "assistant" as const, content: [{ type: "output_text" as const, text: m.content }] }
         : { role: "user" as const, content: m.content },
     ),
-    reasoning: { effort: "low" },
-    text: { format: { type: "json_schema", name: ad, schema: sema, strict: true } },
-  });
+    text: { format: { type: "json_schema" as const, name: ad, schema: sema, strict: true } },
+  };
+  const akis = hizliPlan
+    ? await streamResponse({
+        ...ortak,
+        model: PLAN_MODELI,
+        reasoning: { effort: "none" },
+        text: { ...ortak.text, verbosity: "low" },
+      })
+    : await streamResponse({
+        ...ortak,
+        model: METIN_MODELI,
+        reasoning: { effort: "low" },
+      });
 
   let metin = "";
   let tamamlandi = false;
@@ -63,11 +74,13 @@ export async function jsonIste<T>(o: {
   girdi: Ileti[];
   ad: string;
   sema: JsonSema;
+  /** Faster model only for lesson-plan generation and regeneration. */
+  hizliPlan?: boolean;
   dogrula: (ham: unknown) => T | null;
 }): Promise<Sonuc<T>> {
   for (let deneme = 0; deneme < 2; deneme++) {
     try {
-      const veri = o.dogrula(await modelCagir(o.sistem, o.girdi, o.ad, o.sema));
+      const veri = o.dogrula(await modelCagir(o.sistem, o.girdi, o.ad, o.sema, o.hizliPlan === true));
       if (veri !== null) return { ok: true, veri };
     } catch (e) {
       // Log only the error kind: never the user's text or the model's output.

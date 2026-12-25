@@ -347,7 +347,7 @@ function SorSayfasi() {
                 }}
                 onKeyDown={tusBasildi}
               />
-              <Button type="submit" disabled={mesgul || !okundu}>
+              <Button type="submit" className="h-11 sm:self-end" disabled={mesgul || !okundu}>
                 Gönder
               </Button>
             </div>
