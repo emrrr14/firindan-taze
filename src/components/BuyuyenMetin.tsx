@@ -20,7 +20,5 @@ export function BuyuyenMetin({ className, ...props }: ComponentProps<typeof Text
     return () => window.removeEventListener("resize", olc);
   }, [props.value]);
 
-  return (
-    <Textarea ref={ref} {...props} className={cn("resize-none overflow-hidden", className)} />
-  );
+  return <Textarea ref={ref} {...props} className={cn("resize-none overflow-hidden", className)} />;
 }

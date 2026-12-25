@@ -93,11 +93,7 @@ function useTepsiDurumu(ders: Ders | null): Durum {
               toplam: BLOK_IDLERI.length + ekler.length,
             }
           : null,
-      kompozisyon: !onay
-        ? "yok"
-        : onay.olcutler && onay.yorumlar && onay.not
-          ? "onayli"
-          : "taslak",
+      kompozisyon: !onay ? "yok" : onay.olcutler && onay.yorumlar && onay.not ? "onayli" : "taslak",
     });
   }, [sinif, anahtar]);
 

@@ -140,10 +140,7 @@ export function sohbetSonucu(yanit: SohbetYanit, ham: unknown): SohbetSonucu {
   return { ...yanit, ...(yanit.tur === "destek" ? TESPIT_YOK : tespitTemizle(ham)) };
 }
 
-async function yanitIste(
-  istek: SohbetIstek,
-  dersi: SohbetDersi,
-): Promise<Sonuc<SohbetSonucu>> {
+async function yanitIste(istek: SohbetIstek, dersi: SohbetDersi): Promise<Sonuc<SohbetSonucu>> {
   return jsonIste({
     etiket: "ogrenci-sohbeti",
     sistem: sohbetIstemi(dersi),

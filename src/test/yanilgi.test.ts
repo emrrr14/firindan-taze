@@ -21,8 +21,12 @@ describe("yanilgi ve etkinlik alanları", () => {
 
   it("240 ve 400 karakter sınırını aşan alan geçersizdir", () => {
     expect(TespitAlanlariSema.safeParse({ yanilgi: "a".repeat(240), etkinlik }).success).toBe(true);
-    expect(TespitAlanlariSema.safeParse({ yanilgi: "a".repeat(241), etkinlik }).success).toBe(false);
-    expect(TespitAlanlariSema.safeParse({ yanilgi, etkinlik: "a".repeat(401) }).success).toBe(false);
+    expect(TespitAlanlariSema.safeParse({ yanilgi: "a".repeat(241), etkinlik }).success).toBe(
+      false,
+    );
+    expect(TespitAlanlariSema.safeParse({ yanilgi, etkinlik: "a".repeat(401) }).success).toBe(
+      false,
+    );
   });
 
   it("sunucu geçerli çifti tutar; geçersiz çifti atar", () => {
@@ -95,7 +99,9 @@ describe("kompozisyon sonucu", () => {
       yanilgi,
       etkinlik,
     });
-    expect(kompozisyonDogrula({ ...degerlendirme, yanilgi: null, etkinlik: null })).toMatchObject(BOS);
+    expect(kompozisyonDogrula({ ...degerlendirme, yanilgi: null, etkinlik: null })).toMatchObject(
+      BOS,
+    );
   });
 
   it("kişisel veri içeren tespiti atar, değerlendirmeyi tutar", () => {

@@ -497,8 +497,8 @@ function DegerlendirSayfasi() {
           >
             <Info className="mt-0.5 size-5 text-kabuk" strokeWidth={1.75} aria-hidden />
             <p className="min-w-0">
-              Bu değerlendirme {kayit.sinif}. sınıf düzeyine göre yapıldı. Seçili ders{" "}
-              {ders.sinif}. sınıf.
+              Bu değerlendirme {kayit.sinif}. sınıf düzeyine göre yapıldı. Seçili ders {ders.sinif}.
+              sınıf.
             </p>
           </div>
         ) : null}
@@ -514,7 +514,10 @@ function DegerlendirSayfasi() {
             {kayit.olcutler.map((o, i) => {
               const ad = OLCUT_ADLARI[i] ?? "";
               return (
-                <li key={ad} className="flex h-full flex-col rounded-control border border-cizgi bg-beyaz p-3">
+                <li
+                  key={ad}
+                  className="flex h-full flex-col rounded-control border border-cizgi bg-beyaz p-3"
+                >
                   <h3 className="text-[18px]">{ad}</h3>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <Kirintilar dolu={o.puan} toplam={5} />

@@ -17,7 +17,10 @@ async function modelCagir(
     instructions: sistem,
     input: girdi.map((m) =>
       m.role === "assistant"
-        ? { role: "assistant" as const, content: [{ type: "output_text" as const, text: m.content }] }
+        ? {
+            role: "assistant" as const,
+            content: [{ type: "output_text" as const, text: m.content }],
+          }
         : { role: "user" as const, content: m.content },
     ),
     text: { format: { type: "json_schema" as const, name: ad, schema: sema, strict: true } },
@@ -80,7 +83,9 @@ export async function jsonIste<T>(o: {
 }): Promise<Sonuc<T>> {
   for (let deneme = 0; deneme < 2; deneme++) {
     try {
-      const veri = o.dogrula(await modelCagir(o.sistem, o.girdi, o.ad, o.sema, o.hizliPlan === true));
+      const veri = o.dogrula(
+        await modelCagir(o.sistem, o.girdi, o.ad, o.sema, o.hizliPlan === true),
+      );
       if (veri !== null) return { ok: true, veri };
     } catch (e) {
       // Log only the error kind: never the user's text or the model's output.

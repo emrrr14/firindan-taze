@@ -64,14 +64,14 @@ export function Blok({
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <h3 className="text-[19px]">
           {baslik}
-          {onayli ? null : <span className="hidden font-sans font-normal print:inline"> (taslak)</span>}
+          {onayli ? null : (
+            <span className="hidden font-sans font-normal print:inline"> (taslak)</span>
+          )}
         </h3>
         <span
           className={cn(
             "yazdirma-gizle inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[14px] font-medium",
-            onayli
-              ? "border-bal bg-beyaz text-kabuk"
-              : "border-karamel bg-beyaz text-karamel",
+            onayli ? "border-bal bg-beyaz text-kabuk" : "border-karamel bg-beyaz text-karamel",
           )}
         >
           {onayli ? (

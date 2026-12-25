@@ -57,7 +57,10 @@ export function Firinda({ mesaj, className }: { mesaj: string; className?: strin
         <span>{mesaj}</span>
         {/* Not read out every second: the message above is announced once. */}
         {saniye >= 5 ? (
-          <span aria-hidden="true" className="ml-2 whitespace-nowrap text-[15px] text-ikincil tabular-nums">
+          <span
+            aria-hidden="true"
+            className="ml-2 whitespace-nowrap text-[15px] text-ikincil tabular-nums"
+          >
             {saniye} sn
           </span>
         ) : null}

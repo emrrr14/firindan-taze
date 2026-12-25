@@ -55,7 +55,12 @@ describe("sinyal deposu", () => {
   it("başka kaynakta ya da başka derste aynı tespit ayrı kayıttır", () => {
     const ilk = sinyalEkle([], girdi, "a", 1).liste;
     const kaynak = sinyalEkle(ilk, { ...girdi, kaynak: "kompozisyon" }, "b", 2).liste;
-    const ders = sinyalEkle(kaynak, { ...girdi, dersAnahtari: "5|serbest|mevsimler" }, "c", 3).liste;
+    const ders = sinyalEkle(
+      kaynak,
+      { ...girdi, dersAnahtari: "5|serbest|mevsimler" },
+      "c",
+      3,
+    ).liste;
     expect(ders.map((s) => s.id)).toEqual(["a", "b", "c"]);
   });
 

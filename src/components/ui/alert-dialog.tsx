@@ -15,10 +15,7 @@ const AlertDialogOverlay = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Overlay>
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Overlay
-    className={cn(
-      "fixed inset-0 z-50 bg-kabuk/60",
-      className,
-    )}
+    className={cn("fixed inset-0 z-50 bg-kabuk/60", className)}
     {...props}
     ref={ref}
   />

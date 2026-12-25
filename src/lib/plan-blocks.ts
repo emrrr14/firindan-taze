@@ -1,12 +1,5 @@
 import { dersSatiri } from "./ders";
-import {
-  BLOK_IDLERI,
-  type BlokId,
-  type Ek,
-  type Plan,
-  type Slayt,
-  type Yama,
-} from "./plan-schema";
+import { BLOK_IDLERI, type BlokId, type Ek, type Plan, type Slayt, type Yama } from "./plan-schema";
 
 export type OnayDurumu = Record<BlokId, boolean>;
 
@@ -55,7 +48,11 @@ export function ekBasligi(sira: number, toplam: number): string {
 }
 
 /** Adds an activity after "Sık yapılan yanlış", as a draft. The same id is added once. */
-export function ekEkle(ekler: Ek[], id: string, tespit: { yanilgi: string; etkinlik: string }): Ek[] {
+export function ekEkle(
+  ekler: Ek[],
+  id: string,
+  tespit: { yanilgi: string; etkinlik: string },
+): Ek[] {
   if (ekler.some((e) => e.id === id)) return ekler;
   return [...ekler, { id, yanilgi: tespit.yanilgi, etkinlik: tespit.etkinlik, onayli: false }];
 }

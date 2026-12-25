@@ -194,7 +194,9 @@ function mebHedefi(istek: DersPlaniIstek): Hedef {
   const sira = slaytSirasi(sadece);
   const anahtar = sira !== null ? "slayt" : (sadece as keyof typeof BOLUM_ADLARI);
   const bolum =
-    sira !== null ? `${sira + 1}. slayt (başlık, 2 ile 4 madde, tek görsel önerisi, öğretmen notu)` : BOLUM_ADLARI[anahtar as keyof typeof BOLUM_ADLARI];
+    sira !== null
+      ? `${sira + 1}. slayt (başlık, 2 ile 4 madde, tek görsel önerisi, öğretmen notu)`
+      : BOLUM_ADLARI[anahtar as keyof typeof BOLUM_ADLARI];
   const parcaSemasi = z.object({
     hedefler: HedeflerSema.optional(),
     kavramlar: KavramlarSema.optional(),

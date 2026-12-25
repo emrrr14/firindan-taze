@@ -37,7 +37,11 @@ const SEMA = {
       items: {
         type: "object",
         properties: {
-          alinti: { type: "string", description: "Metinden birebir, en fazla 20 kelimelik alıntı; başka bir alıntıyla çakışmaz." },
+          alinti: {
+            type: "string",
+            description:
+              "Metinden birebir, en fazla 20 kelimelik alıntı; başka bir alıntıyla çakışmaz.",
+          },
           tur: { type: "string", enum: ["guclu", "gelistir"] },
           yorum: { type: "string", description: "Yalnızca bu alıntının içindeki duruma değinir." },
           ornek: {
@@ -73,8 +77,8 @@ Alıntılar net, metinden birebir alınmış ve birbiriyle çakışmayan ifadele
 Öğrenciye not: 3 ya da 4 cümle, "sen" diliyle. Cümleye 'Sen' sözcüğüyle başlama. Önce gerçek bir güçlü yanı söyle, sonra en önemli iki adımı ver, cesaretlendirerek bitir. Puanlardan söz etme.
 Yapma: toplam not ya da yüzde verme; öğrencinin kişiliği, zekâsı ya da ailesi hakkında çıkarım yapma; metnin yapay zekâyla yazıldığını ya da kopya olduğunu ileri sürme; alıntı uydurma.
 ${tespitKurallari(
-    "Yalnızca metin ödev konusuna dair yanlış bir kavrayış içeriyorsa doldur; yoksa ikisini de null yaz. durum tamam değilse ikisi de null olur.",
-  )}
+  "Yalnızca metin ödev konusuna dair yanlış bir kavrayış içeriyorsa doldur; yoksa ikisini de null yaz. durum tamam değilse ikisi de null olur.",
+)}
 Metin ${enAzKelime(sinif)} kelimeden kısaysa durum alanına "kisa", kompozisyon değilse "kompozisyon_degil" yaz ve puanlama.
 Bu bir taslaktır; puanları ve notu öğretmen düzeltip onaylayacak.`;
 }

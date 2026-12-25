@@ -138,12 +138,20 @@ function DersCipleri() {
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {ders ? (
           <>
-            <DialogTrigger className={CIP} onClick={acaniKaydet} aria-label={`Sınıfı değiştir: ${ders.sinif}. sınıf`}>
+            <DialogTrigger
+              className={CIP}
+              onClick={acaniKaydet}
+              aria-label={`Sınıfı değiştir: ${ders.sinif}. sınıf`}
+            >
               {ders.sinif}. sınıf
               <Pencil className="size-4 shrink-0 text-ikincil" strokeWidth={1.75} aria-hidden />
             </DialogTrigger>
             {serbestMi(ders) ? null : (
-              <DialogTrigger className={CIP} onClick={acaniKaydet} aria-label={`Dersi değiştir: ${ders.ders}`}>
+              <DialogTrigger
+                className={CIP}
+                onClick={acaniKaydet}
+                aria-label={`Dersi değiştir: ${ders.ders}`}
+              >
                 <span className="truncate">{ders.ders}</span>
                 <Pencil className="size-4 shrink-0 text-ikincil" strokeWidth={1.75} aria-hidden />
               </DialogTrigger>
@@ -161,7 +169,9 @@ function DersCipleri() {
         ) : (
           <>
             <span className="text-[15px] text-ikincil">Tepsi boş.</span>
-            <DialogTrigger className={CIP} onClick={acaniKaydet}>Ders seç</DialogTrigger>
+            <DialogTrigger className={CIP} onClick={acaniKaydet}>
+              Ders seç
+            </DialogTrigger>
           </>
         )}
       </div>

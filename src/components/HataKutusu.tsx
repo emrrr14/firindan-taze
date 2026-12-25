@@ -22,7 +22,9 @@ export function HataKutusu({
       <div className="min-w-0">
         <p className="text-tugla">{HATA_MESAJLARI[hata]}</p>
         {mesgul ? (
-          <p className="mt-1 text-[15px]">Önceki istek hâlâ sürüyor; yanıt gelirse burada görünür.</p>
+          <p className="mt-1 text-[15px]">
+            Önceki istek hâlâ sürüyor; yanıt gelirse burada görünür.
+          </p>
         ) : null}
         <Button variant="outline" className="mt-3" disabled={mesgul} onClick={onYeniden}>
           Yeniden dene

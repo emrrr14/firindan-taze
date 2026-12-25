@@ -171,7 +171,9 @@ describe("öğretmen notu", () => {
     expect(blokAlanlari(plan, "slayt2").map((a) => a.etiket)).not.toContain("Öğretmen notu");
     const degerler = blokAlanlari(notluPlan, "slayt2").map((a) => a.deger);
     expect(alanlariUygula(notluPlan, "slayt2", degerler)).toEqual(notluPlan);
-    expect(planMetni(notluPlan, bosOnay(), girdi)).toContain("Öğretmen notu: 7 dk. Birlikte okuyun.");
+    expect(planMetni(notluPlan, bosOnay(), girdi)).toContain(
+      "Öğretmen notu: 7 dk. Birlikte okuyun.",
+    );
     expect(planMetni(plan, bosOnay(), girdi)).not.toContain("Öğretmen notu");
   });
 });
@@ -192,13 +194,22 @@ describe("pekiştirme etkinliği: plana eklenen bölüm", () => {
   it("onaylanır, onayı geri alınır ve toplu onaya girer", () => {
     const ekler = ekEkle(ekEkle([], "s1", tespit), "s2", tespit);
     expect(ekOnayla(ekler, "s1").map((e) => e.onayli)).toEqual([true, false]);
-    expect(ekOnayla(ekOnayla(ekler, "s1"), "s1", false).map((e) => e.onayli)).toEqual([false, false]);
+    expect(ekOnayla(ekOnayla(ekler, "s1"), "s1", false).map((e) => e.onayli)).toEqual([
+      false,
+      false,
+    ]);
     expect(tumEkleriOnayla(ekler).every((e) => e.onayli)).toBe(true);
   });
 
   it("düzenleme: değişiklik yoksa onay korunur, varsa taslağa döner", () => {
     const onayli = ekOnayla(ekEkle([], "s1", tespit), "s1");
-    expect(ekiDuzenle(onayli, "s1", ekAlanlari(onayli[0]!).map((a) => `${a.deger} `))).toEqual(onayli);
+    expect(
+      ekiDuzenle(
+        onayli,
+        "s1",
+        ekAlanlari(onayli[0]!).map((a) => `${a.deger} `),
+      ),
+    ).toEqual(onayli);
     const degisen = ekiDuzenle(onayli, "s1", [tespit.yanilgi, "Sırada ikili çalışma yapın."]);
     expect(degisen).toEqual([
       { id: "s1", yanilgi: tespit.yanilgi, etkinlik: "Sırada ikili çalışma yapın.", onayli: false },

@@ -33,7 +33,9 @@ describe("ders şeması", () => {
   });
 
   it("80 karakterlik konuyu kabul eder", () => {
-    expect(DersSema.safeParse({ sinif: 5, serbest: true, konu: "a".repeat(80) }).success).toBe(true);
+    expect(DersSema.safeParse({ sinif: 5, serbest: true, konu: "a".repeat(80) }).success).toBe(
+      true,
+    );
   });
 
   it("tema kimliği ve serbest işareti olmayan eski kaydı reddeder", () => {
@@ -49,16 +51,12 @@ describe("dersAnahtari", () => {
 
   it("serbest derste konuyu Türkçe küçük harfle kullanır", () => {
     const serbest: Ders = { sinif: 5, serbest: true, konu: "IŞIK ve İklim" };
-    expect(dersAnahtari(serbest)).toBe(
-      "5|serbest|ışık ve iklim",
-    );
+    expect(dersAnahtari(serbest)).toBe("5|serbest|ışık ve iklim");
   });
 
   it("tema kimliği olmayan plan girdisini serbest konu sayar", () => {
     const girdi = { sinif: 5, konu: "Işık ve iklim", sure: 40 };
-    expect(dersAnahtari(girdi)).toBe(
-      "5|serbest|ışık ve iklim",
-    );
+    expect(dersAnahtari(girdi)).toBe("5|serbest|ışık ve iklim");
   });
 });
 

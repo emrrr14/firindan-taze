@@ -72,12 +72,7 @@ import {
   yamaUygula,
 } from "@/lib/plan-blocks";
 import { planKaydiOku, planKaydiYaz, type PlanKaydi } from "@/lib/plan-kayit";
-import {
-  HATA_MESAJLARI,
-  type BlokId,
-  type HataKodu,
-  type PlanGirdi,
-} from "@/lib/plan-schema";
+import { HATA_MESAJLARI, type BlokId, type HataKodu, type PlanGirdi } from "@/lib/plan-schema";
 import { KAYNAK_ADLARI, dersinYeniSinyalleri, useSinyaller } from "@/lib/sinyaller";
 import { resmiDayanak } from "@/lib/mufredat";
 import { pptxIndir } from "@/lib/pptx";
@@ -239,7 +234,9 @@ function HazirlaSayfasi() {
   async function kopyala() {
     if (!kayit) return;
     try {
-      await navigator.clipboard.writeText(planMetni(kayit.plan, kayit.onay, kayit.girdi, resmi, kayit.ekler));
+      await navigator.clipboard.writeText(
+        planMetni(kayit.plan, kayit.onay, kayit.girdi, resmi, kayit.ekler),
+      );
       setKopyalandi(true);
       window.setTimeout(() => setKopyalandi(false), 2500);
     } catch {
@@ -283,7 +280,9 @@ function HazirlaSayfasi() {
       <div className="min-w-0">
         <p className="text-tugla">{HATA_MESAJLARI[hata]}</p>
         {mesgul ? (
-          <p className="mt-1 text-[15px]">Önceki istek hâlâ sürüyor; yanıt gelirse burada görünür.</p>
+          <p className="mt-1 text-[15px]">
+            Önceki istek hâlâ sürüyor; yanıt gelirse burada görünür.
+          </p>
         ) : null}
         {hata === "konu" ? (
           // The same topic would fail again: the way on is another topic.
@@ -309,7 +308,10 @@ function HazirlaSayfasi() {
       <div className="max-w-[760px]">
         <p className="text-[15px] text-ikincil">Öğretmen için</p>
         <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
-        <div aria-hidden="true" className="mt-2 flex min-h-[54px] items-start pt-1.5 sm:min-h-[27px]">
+        <div
+          aria-hidden="true"
+          className="mt-2 flex min-h-[54px] items-start pt-1.5 sm:min-h-[27px]"
+        >
           <div className="h-4 w-full max-w-[34rem] rounded-full bg-hamur" />
         </div>
         <div
@@ -415,10 +417,7 @@ function HazirlaSayfasi() {
   const baskaDers = ders !== null && dersAnahtari(ders) !== dersAnahtari(girdi);
   // Same theme, different outcome: the notice names the outcome so the two lines differ.
   const ayniTemaBaska =
-    ders !== null &&
-    !serbestMi(ders) &&
-    ders.sinif === girdi.sinif &&
-    ders.temaId === girdi.temaId;
+    ders !== null && !serbestMi(ders) && ders.sinif === girdi.sinif && ders.temaId === girdi.temaId;
   const ozet = (d: { sinif: number; konu: string; ciktiKodu?: string | undefined }) =>
     `${d.sinif}. sınıf, ${d.konu}${
       d.ciktiKodu ? ` (${d.ciktiKodu})` : ayniTemaBaska ? " (temanın geneli)" : ""
@@ -650,7 +649,10 @@ function HazirlaSayfasi() {
       </article>
 
       {yeniSinyaller.length > 0 ? (
-        <section aria-labelledby={`${kimlik}-sinyaller`} className="yazdirma-gizle mt-8 max-w-[760px]">
+        <section
+          aria-labelledby={`${kimlik}-sinyaller`}
+          className="yazdirma-gizle mt-8 max-w-[760px]"
+        >
           <h2 id={`${kimlik}-sinyaller`} className="text-[22px]">
             Öğrencilerden gelen sinyaller
           </h2>
@@ -779,7 +781,10 @@ function HazirlaSayfasi() {
         </span>
       </div>
       {pptx === "hata" ? (
-        <p role="alert" className="yazdirma-gizle mt-2 flex items-start gap-1.5 text-[15px] text-tugla">
+        <p
+          role="alert"
+          className="yazdirma-gizle mt-2 flex items-start gap-1.5 text-[15px] text-tugla"
+        >
           <AlertCircle className="mt-1 size-4 shrink-0" strokeWidth={1.75} aria-hidden />
           <span>PPTX dosyası hazırlanamadı. Yeniden deneyin ya da planı kopyalayın.</span>
         </p>

@@ -241,7 +241,12 @@ function SorSayfasi() {
               <ul className="flex flex-col items-start gap-2">
                 {BASLANGICLAR.map((b) => (
                   <li key={b}>
-                    <button type="button" className={CIP} disabled={mesgul} onClick={() => gonder(b)}>
+                    <button
+                      type="button"
+                      className={CIP}
+                      disabled={mesgul}
+                      onClick={() => gonder(b)}
+                    >
                       {b}
                     </button>
                   </li>
@@ -354,9 +359,7 @@ function SorSayfasi() {
             <p id={`${kimlik}-uyari`} className="text-[15px] text-ikincil">
               Adını, okulunu ya da telefonunu yazma.
             </p>
-            <AlanHatasi id={`${kimlik}-kisisel`}>
-              {kisiselUyari ? KISISEL_UYARI : null}
-            </AlanHatasi>
+            <AlanHatasi id={`${kimlik}-kisisel`}>{kisiselUyari ? KISISEL_UYARI : null}</AlanHatasi>
           </form>
           <div ref={sonRef} className="scroll-mb-24" />
 

@@ -36,7 +36,9 @@ export const ORNEKLER = [
   { sinif: 10, temaId: "t242" },
 ].flatMap((o) => {
   const b = temaBul(o.sinif, o.temaId);
-  return b ? [{ sinif: o.sinif, dersKodu: b.liste.dersKodu, ders: b.liste.ders, tema: b.tema }] : [];
+  return b
+    ? [{ sinif: o.sinif, dersKodu: b.liste.dersKodu, ders: b.liste.ders, tema: b.tema }]
+    : [];
 });
 
 function kisalt(metin: string, sinir: number): string {
@@ -343,7 +345,9 @@ export function DersFormu({
               ))}
             </SelectContent>
           </Select>
-          {yukleniyor ? <Firinda mesaj="Öğrenme çıktıları yükleniyor…" className="text-[15px]" /> : null}
+          {yukleniyor ? (
+            <Firinda mesaj="Öğrenme çıktıları yükleniyor…" className="text-[15px]" />
+          ) : null}
           {seciliCikti ? (
             <p id={`${kimlik}-cikti-tam`} className="text-[15px] text-ikincil">
               {seciliCikti.kod} {seciliCikti.metin}
