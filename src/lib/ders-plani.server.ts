@@ -2,6 +2,7 @@ import type { JsonSema } from "./ai-json.server";
 import { jsonIste } from "./ai-json.server";
 import { z } from "zod";
 
+import { baslikBicimi, planBicimi } from "./plan-bicim";
 import {
   HedeflerSema,
   KavramlarSema,
@@ -195,7 +196,7 @@ function mebHedefi(istek: DersPlaniIstek): Hedef {
         const r = PlanSema.safeParse(ham);
         // The minutes are made to add up here, whatever the model counted.
         return r.success
-          ? { ok: true, tur: "plan", plan: sureleriHedefeGetir(r.data, istek.sure) }
+          ? { ok: true, tur: "plan", plan: planBicimi(sureleriHedefeGetir(r.data, istek.sure)) }
           : null;
       },
     };
@@ -226,8 +227,14 @@ function mebHedefi(istek: DersPlaniIstek): Hedef {
     dogrula: (ham) => {
       const r = parcaSemasi.safeParse(ham);
       if (!r.success || r.data[anahtar] === undefined) return null;
-      const yama: Yama = { [anahtar]: r.data[anahtar] };
-      if (yama.slayt && eskiSure) yama.slayt = { ...yama.slayt, sureDk: eskiSure };
+      const yama: Yama = planBicimi<Yama>({ [anahtar]: r.data[anahtar] });
+      if (yama.slayt) {
+        yama.slayt = {
+          ...yama.slayt,
+          baslik: baslikBicimi(yama.slayt.baslik),
+          ...(eskiSure ? { sureDk: eskiSure } : {}),
+        };
+      }
       return { ok: true, tur: "yama", yama };
     },
   };
