@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, ClipboardCheck, Copy, Info, Minus, Pencil, Plus } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import { DersGerekli } from "@/components/DersGerekli";
 import { Firinda } from "@/components/Firinda";
 import { HataKutusu } from "@/components/HataKutusu";
 import { Kirintilar } from "@/components/Kirintilar";
+import { SinyalKarti } from "@/components/SinyalKarti";
 import { TaslakBolum } from "@/components/TaslakBolum";
 import {
   AlertDialog,
@@ -36,8 +37,11 @@ import {
   kelimeSayisi,
   kisaMesaji,
 } from "@/lib/kompozisyon-schema";
-import { dersSatiri, useDers } from "@/lib/lesson-context";
+import { dersAnahtari, dersSatiri, useDers } from "@/lib/lesson-context";
 import { ORNEK_KOMPOZISYON, ORNEK_YONERGE } from "@/lib/ornek-kompozisyon";
+import { ekEkle } from "@/lib/plan-blocks";
+import { planKaydiOku, planKaydiYaz } from "@/lib/plan-kayit";
+import { sinyalKaydet, useSinyaller } from "@/lib/sinyaller";
 import { useIstek } from "@/lib/use-istek";
 import { useOturumTaslagi } from "@/lib/use-taslak";
 import { cn } from "@/lib/utils";
@@ -91,6 +95,15 @@ const KayitSema = z.object({
   yorumlar: z.array(YorumSema),
   not: z.string(),
   onay: z.object({ olcutler: z.boolean(), yorumlar: z.boolean(), not: z.boolean() }),
+  /** A misconception seen in the essay, and the signal (for which lesson) that holds it. */
+  tespit: z
+    .object({
+      sinyalId: z.string(),
+      anahtar: z.string(),
+      yanilgi: z.string(),
+      etkinlik: z.string(),
+    })
+    .optional(),
 });
 type Kayit = z.infer<typeof KayitSema>;
 
@@ -141,9 +154,14 @@ function DegerlendirSayfasi() {
   const [secili, setSecili] = useState<number | null>(null);
   const [uzerinde, setUzerinde] = useState<number | null>(null);
   const metinRef = useRef<HTMLTextAreaElement>(null);
+  const { sinyaller, durumDegistir, yenile } = useSinyaller();
+  // The lesson of the saved plan, to know whether a finding can go straight into it.
+  const [planAnahtari, setPlanAnahtari] = useState<string | null>(null);
 
   useEffect(() => {
     setKayit(kayitOku());
+    const plan = planKaydiOku();
+    setPlanAnahtari(plan ? dersAnahtari(plan.girdi) : null);
     setOkundu(true);
   }, []);
 
@@ -181,7 +199,17 @@ function DegerlendirSayfasi() {
     if (!("olcutler" in veri)) {
       setFormHata(veri.durum === "kisa" ? kisaMesaji(ders.sinif) : KOMPOZISYON_DEGIL_MESAJI);
     } else {
+      // A finding becomes a signal for this lesson; the essay itself is not part of it.
+      const tespit =
+        veri.yanilgi && veri.etkinlik
+          ? { anahtar: dersAnahtari(ders), yanilgi: veri.yanilgi, etkinlik: veri.etkinlik }
+          : null;
+      const sinyalId = tespit
+        ? sinyalKaydet({ dersAnahtari: tespit.anahtar, kaynak: "kompozisyon", ...tespit })
+        : null;
+      if (sinyalId) yenile();
       setKayit({
+        ...(tespit && sinyalId ? { tespit: { ...tespit, sinyalId } } : {}),
         sinif: ders.sinif,
         yonerge: y,
         metin: temiz,
@@ -428,6 +456,23 @@ function DegerlendirSayfasi() {
     />
   );
 
+  const tespit = kayit.tespit;
+  const sinyalDurumu = tespit
+    ? (sinyaller.find((s) => s.id === tespit.sinyalId)?.durum ?? null)
+    : null;
+
+  // Straight into the plan saved for the same lesson, as a draft section.
+  function planaEkle() {
+    if (!tespit) return;
+    const plan = planKaydiOku();
+    if (!plan || dersAnahtari(plan.girdi) !== tespit.anahtar) {
+      setPlanAnahtari(plan ? dersAnahtari(plan.girdi) : null);
+      return;
+    }
+    planKaydiYaz({ ...plan, ekler: ekEkle(plan.ekler, tespit.sinyalId, tespit) });
+    durumDegistir(tespit.sinyalId, "eklendi");
+  }
+
   function puanla(i: number, fark: number) {
     guncelle((k) => ({
       ...k,
@@ -551,7 +596,8 @@ function DegerlendirSayfasi() {
                     title={`${b.no}. yoruma git (${TUR_ADI[b.yorum.tur]})`}
                     onClick={() => git(b.yorum.id, "yorum")}
                     className={cn(
-                      "mr-1 inline-flex cursor-pointer items-center gap-0.5 rounded-[4px] px-1 align-baseline text-[14px] font-medium no-underline hover:bg-beyaz",
+                      // Small in the line of text; the touch area around it is 44 px.
+                      "relative mr-1 inline-flex cursor-pointer items-center gap-0.5 rounded-[4px] px-1 align-baseline text-[14px] font-medium no-underline after:absolute after:left-1/2 after:top-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2 hover:bg-beyaz",
                       b.yorum.tur === "guclu" ? "text-fistik" : "text-karamel",
                     )}
                   >
@@ -637,6 +683,41 @@ function DegerlendirSayfasi() {
             }}
           />
         </TaslakBolum>
+        {tespit && (sinyalDurumu === "yeni" || sinyalDurumu === "eklendi") ? (
+          <div className="mt-4 max-w-[760px]">
+            <SinyalKarti yanilgi={tespit.yanilgi} etkinlik={tespit.etkinlik}>
+              {sinyalDurumu === "eklendi" ? (
+                <p role="status">
+                  Plana eklendi.{" "}
+                  <Link
+                    to="/hazirla"
+                    className="inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
+                  >
+                    Planı aç
+                  </Link>
+                </p>
+              ) : (
+                <>
+                  {planAnahtari === tespit.anahtar ? (
+                    <Button variant="secondary" onClick={planaEkle}>
+                      Ders planına ekle
+                    </Button>
+                  ) : (
+                    <p className="text-[15px]">
+                      Ders planı hazırlanınca Hazırla sayfasında görünecek.
+                    </p>
+                  )}
+                  <Button
+                    variant="outline"
+                    onClick={() => durumDegistir(tespit.sinyalId, "yoksayildi")}
+                  >
+                    Yok say
+                  </Button>
+                </>
+              )}
+            </SinyalKarti>
+          </div>
+        ) : null}
       </div>
 
       <div>

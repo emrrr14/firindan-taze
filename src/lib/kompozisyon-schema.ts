@@ -45,6 +45,9 @@ export type Degerlendirme =
       olcutler: { puan: number; gerekce: string }[];
       geri_bildirimler: GeriBildirim[];
       ogrenciye_not: string;
+      /** A misconception about the assignment topic seen in the essay, for the teacher. */
+      yanilgi: string | null;
+      etkinlik: string | null;
     };
 
 /** Shortest essay worth feedback, by grade: 1–4: 30 words, 5–8: 50, 9–12: 80. */

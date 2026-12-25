@@ -412,3 +412,21 @@ a.tepsi-goz:hover {
     border-style: solid !important;
   }
 }
+
+/* The published site can show a small badge in the bottom right corner (about 150 x 24 px,
+   12 px from the edges). The phone's bottom navigation moves up so no item sits under it. */
+@media (max-width: 767.98px) {
+  body:has(#lovable-badge) .alt-gezinme {
+    padding-bottom: 2.5rem;
+  }
+
+  body:has(#lovable-badge) .kabuk {
+    padding-bottom: 6rem;
+  }
+}
+
+@media print {
+  body:has(#lovable-badge) .kabuk {
+    padding-bottom: 0;
+  }
+}

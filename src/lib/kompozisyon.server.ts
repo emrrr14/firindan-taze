@@ -10,6 +10,8 @@ import {
   type GeriBildirim,
   type KompozisyonIstek,
 } from "./kompozisyon-schema";
+import { TESPIT_JSON_ALANLARI, tespitTemizle } from "./yanilgi";
+import { tespitKurallari } from "./yanilgi-istem.server";
 
 const SEMA = {
   type: "object",
@@ -48,10 +50,13 @@ const SEMA = {
       },
     },
     ogrenciye_not: { type: "string", description: "durum tamam değilse boş metin." },
+    ...TESPIT_JSON_ALANLARI,
   },
-  required: ["durum", "olcutler", "geri_bildirimler", "ogrenciye_not"],
+  required: ["durum", "olcutler", "geri_bildirimler", "ogrenciye_not", "yanilgi", "etkinlik"],
   additionalProperties: false,
 };
+
+export { dogrula as kompozisyonDogrula };
 
 export function kompozisyonIstemi(sinif: number, yonerge: string): string {
   const y = yonerge || "belirtilmedi";
@@ -67,6 +72,9 @@ Her metin içi geri bildirim yalnızca işaretlenen alıntının (alinti) kendi 
 Alıntılar net, metinden birebir alınmış ve birbiriyle çakışmayan ifadeler olsun: bir alıntıdaki sözcükler başka bir alıntıda yer almasın. Hata sayısı 8 geri bildirime sığmıyorsa en önemlilerini seç; kalanları başka bir yorumun içine ekleme.
 Öğrenciye not: 3 ya da 4 cümle, "sen" diliyle. Cümleye 'Sen' sözcüğüyle başlama. Önce gerçek bir güçlü yanı söyle, sonra en önemli iki adımı ver, cesaretlendirerek bitir. Puanlardan söz etme.
 Yapma: toplam not ya da yüzde verme; öğrencinin kişiliği, zekâsı ya da ailesi hakkında çıkarım yapma; metnin yapay zekâyla yazıldığını ya da kopya olduğunu ileri sürme; alıntı uydurma.
+${tespitKurallari(
+    "Yalnızca metin ödev konusuna dair yanlış bir kavrayış içeriyorsa doldur; yoksa ikisini de null yaz. durum tamam değilse ikisi de null olur.",
+  )}
 Metin ${enAzKelime(sinif)} kelimeden kısaysa durum alanına "kisa", kompozisyon değilse "kompozisyon_degil" yaz ve puanlama.
 Bu bir taslaktır; puanları ve notu öğretmen düzeltip onaylayacak.`;
 }
@@ -95,6 +103,7 @@ function dogrula(ham: unknown): Degerlendirme | null {
       return { alinti: g.alinti, tur: g.tur, yorum: g.yorum, ...(ornek ? { ornek } : {}) };
     }),
     ogrenciye_not: r.data.ogrenciye_not,
+    ...tespitTemizle(ham),
   };
 }
 

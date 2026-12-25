@@ -5,12 +5,21 @@ import {
   blokAlanlari,
   bosOnay,
   duzenlemeyiKaydet,
+  ekAlanlari,
+  ekCikar,
+  ekEkle,
+  ekOnayla,
+  ekiDuzenle,
   ilerlemeMetni,
+  onayliSayisi,
   onaysizBloklar,
   planMetni,
+  sayiEki,
+  tumEkleriOnayla,
   tumunuOnayla,
   yamaUygula,
 } from "@/lib/plan-blocks";
+import { planKaydiCoz } from "@/lib/plan-kayit";
 import { DersPlaniIstekSema, GevsekPlanSema, PlanSema, type Plan } from "@/lib/plan-schema";
 
 const plan: Plan = {
@@ -164,5 +173,76 @@ describe("öğretmen notu", () => {
     expect(alanlariUygula(notluPlan, "slayt2", degerler)).toEqual(notluPlan);
     expect(planMetni(notluPlan, bosOnay(), girdi)).toContain("Öğretmen notu: 7 dk. Birlikte okuyun.");
     expect(planMetni(plan, bosOnay(), girdi)).not.toContain("Öğretmen notu");
+  });
+});
+
+describe("pekiştirme etkinliği: plana eklenen bölüm", () => {
+  const tespit = {
+    yanilgi: "İş hesaplanırken kuvvet ile yol toplanıyor.",
+    etkinlik: "Tahtada iki örnek çözün.",
+  };
+
+  it("taslak olarak eklenir; aynı sinyal ikinci kez eklenmez", () => {
+    const ekler = ekEkle([], "s1", tespit);
+    expect(ekler).toEqual([{ id: "s1", ...tespit, onayli: false }]);
+    expect(ekEkle(ekler, "s1", tespit)).toBe(ekler);
+    expect(ekEkle(ekler, "s2", tespit)).toHaveLength(2);
+  });
+
+  it("onaylanır, onayı geri alınır ve toplu onaya girer", () => {
+    const ekler = ekEkle(ekEkle([], "s1", tespit), "s2", tespit);
+    expect(ekOnayla(ekler, "s1").map((e) => e.onayli)).toEqual([true, false]);
+    expect(ekOnayla(ekOnayla(ekler, "s1"), "s1", false).map((e) => e.onayli)).toEqual([false, false]);
+    expect(tumEkleriOnayla(ekler).every((e) => e.onayli)).toBe(true);
+  });
+
+  it("düzenleme: değişiklik yoksa onay korunur, varsa taslağa döner", () => {
+    const onayli = ekOnayla(ekEkle([], "s1", tespit), "s1");
+    expect(ekiDuzenle(onayli, "s1", ekAlanlari(onayli[0]!).map((a) => `${a.deger} `))).toEqual(onayli);
+    const degisen = ekiDuzenle(onayli, "s1", [tespit.yanilgi, "Sırada ikili çalışma yapın."]);
+    expect(degisen).toEqual([
+      { id: "s1", yanilgi: tespit.yanilgi, etkinlik: "Sırada ikili çalışma yapın.", onayli: false },
+    ]);
+  });
+
+  it("plandan çıkarılır", () => {
+    const ekler = ekEkle(ekEkle([], "s1", tespit), "s2", tespit);
+    expect(ekCikar(ekler, "s1").map((e) => e.id)).toEqual(["s2"]);
+  });
+
+  it("ilerleme ek bölümleri sayar; 10–14 için Türkçe ek doğrudur", () => {
+    const hepsi = tumunuOnayla(bosOnay());
+    const ekler = (n: number, onayli: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `s${i}`, ...tespit, onayli: i < onayli }));
+    expect(ilerlemeMetni(bosOnay(), ekler(1, 0))).toBe("10 bölümden 0'ı onaylandı");
+    expect(ilerlemeMetni(hepsi, ekler(1, 0))).toBe("10 bölümden 9'u onaylandı");
+    expect(ilerlemeMetni(hepsi, ekler(1, 1))).toBe("10 bölümden 10'u onaylandı");
+    expect(ilerlemeMetni(hepsi, ekler(5, 2))).toBe("14 bölümden 11'i onaylandı");
+    expect(ilerlemeMetni(hepsi, ekler(5, 3))).toBe("14 bölümden 12'si onaylandı");
+    expect(ilerlemeMetni(hepsi, ekler(5, 4))).toBe("14 bölümden 13'ü onaylandı");
+    expect(ilerlemeMetni(hepsi, ekler(5, 5))).toBe("14 bölümden 14'ü onaylandı");
+    expect([20, 21, 29].map(sayiEki)).toEqual(["si", "i", "u"]);
+    expect(onayliSayisi(hepsi, ekler(5, 3))).toBe(12);
+  });
+
+  it("kopyalanan metinde yer alır; onaysızsa (taslak) ile", () => {
+    const ekler = ekOnayla(ekEkle(ekEkle([], "s1", tespit), "s2", tespit), "s2");
+    const metin = planMetni(plan, bosOnay(), girdi, null, ekler);
+    expect(metin).toContain("Pekiştirme etkinliği 1 (taslak)\nKavram yanılgısı: İş hesaplanırken");
+    expect(metin).toContain("Pekiştirme etkinliği 2\nKavram yanılgısı:");
+    expect(metin).toContain("Etkinlik (5 dk): Tahtada iki örnek çözün.");
+    expect(metin.indexOf("Sık yapılan yanlış")).toBeLessThan(metin.indexOf("Pekiştirme etkinliği"));
+    expect(metin.indexOf("Pekiştirme etkinliği")).toBeLessThan(metin.indexOf("Kontrol notu"));
+    expect(planMetni(plan, bosOnay(), girdi, null, [ekler[0]!])).toContain(
+      "Pekiştirme etkinliği (taslak)",
+    );
+    expect(planMetni(plan, bosOnay(), girdi)).not.toContain("Pekiştirme etkinliği");
+  });
+
+  it("ek bölümü olmayan (eski) kayıt okunur", () => {
+    const eski = planKaydiCoz({ plan, onay: bosOnay(), girdi });
+    expect(eski?.ekler).toEqual([]);
+    const yeni = planKaydiCoz({ plan, onay: bosOnay(), girdi, ekler: ekEkle([], "s1", tespit) });
+    expect(yeni?.ekler).toHaveLength(1);
   });
 });

@@ -312,11 +312,6 @@ export function DersFormu({
             </SelectContent>
           </Select>
           <AlanHatasi id={`${kimlik}-tema-hata`}>{hatalar.tema}</AlanHatasi>
-          <div>
-            <button type="button" className={BAGLANTI_DUGMESI} onClick={() => modDegistir(true)}>
-              Kendi konumu girmek istiyorum
-            </button>
-          </div>
         </div>
       )}
 
@@ -389,6 +384,15 @@ export function DersFormu({
           ) : null}
         </div>
       ) : null}
+
+      {/* Under the programme's own rows, so the chain of selects stays unbroken. */}
+      {serbest ? null : (
+        <div>
+          <button type="button" className={BAGLANTI_DUGMESI} onClick={() => modDegistir(true)}>
+            Kendi konumu girmek istiyorum
+          </button>
+        </div>
+      )}
 
       <div>
         <Button type="submit" className="w-full sm:w-auto">

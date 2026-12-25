@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { SerbestKonuSema } from "./ders";
+import type { TespitAlanlari } from "./yanilgi";
 
 // A student message is at most 600 characters. An assistant reply of up to 170 words can be
 // longer than that, so replies sent back as history get a higher ceiling.
@@ -36,3 +37,9 @@ export const SohbetYanitSema = z.object({
   oneriler: z.array(z.string().trim().min(1).max(160)).max(2),
 });
 export type SohbetYanit = z.infer<typeof SohbetYanitSema>;
+
+/**
+ * What the server returns: the reply for the student, plus the two teacher-only fields
+ * (`yanilgi`, `etkinlik`), which are never shown in the chat or saved with it.
+ */
+export type SohbetSonucu = SohbetYanit & TespitAlanlari;

@@ -1,5 +1,12 @@
 import { dersSatiri } from "./ders";
-import { BLOK_IDLERI, type BlokId, type Plan, type Slayt, type Yama } from "./plan-schema";
+import {
+  BLOK_IDLERI,
+  type BlokId,
+  type Ek,
+  type Plan,
+  type Slayt,
+  type Yama,
+} from "./plan-schema";
 
 export type OnayDurumu = Record<BlokId, boolean>;
 
@@ -17,15 +24,70 @@ export function bosOnay(): OnayDurumu {
   };
 }
 
-export function onayliSayisi(onay: OnayDurumu): number {
-  return BLOK_IDLERI.filter((id) => onay[id]).length;
+/** Approved sections: the nine blocks plus the added activities. */
+export function onayliSayisi(onay: OnayDurumu, ekler: Ek[] = []): number {
+  return BLOK_IDLERI.filter((id) => onay[id]).length + ekler.filter((e) => e.onayli).length;
 }
 
-// "9 bölümden 3'ü onaylandı": the suffix follows Turkish vowel harmony.
-const EKLER = ["ı", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"];
-export function ilerlemeMetni(onay: OnayDurumu): string {
-  const n = onayliSayisi(onay);
-  return `${BLOK_IDLERI.length} bölümden ${n}'${EKLER[n] ?? "i"} onaylandı`;
+export function bolumSayisi(ekler: Ek[] = []): number {
+  return BLOK_IDLERI.length + ekler.length;
+}
+
+// "9 bölümden 3'ü onaylandı": the suffix follows Turkish vowel harmony, by the last word of
+// the number as it is read (3 üç: 'ü, 10 on: 'u, 12 on iki: 'si, 20 yirmi: 'si).
+const BIRLER = ["ı", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"];
+const ONLAR = ["", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı"];
+export function sayiEki(n: number): string {
+  const birler = n % 10;
+  if (n === 0 || birler !== 0) return BIRLER[birler] ?? "i";
+  return ONLAR[Math.floor(n / 10) % 10] || "ü";
+}
+export function ilerlemeMetni(onay: OnayDurumu, ekler: Ek[] = []): string {
+  const n = onayliSayisi(onay, ekler);
+  return `${bolumSayisi(ekler)} bölümden ${n}'${sayiEki(n)} onaylandı`;
+}
+
+export const EK_ADI = "Pekiştirme etkinliği";
+
+/** "Pekiştirme etkinliği", numbered only when the plan has more than one. */
+export function ekBasligi(sira: number, toplam: number): string {
+  return toplam > 1 ? `${EK_ADI} ${sira + 1}` : EK_ADI;
+}
+
+/** Adds an activity after "Sık yapılan yanlış", as a draft. The same id is added once. */
+export function ekEkle(ekler: Ek[], id: string, tespit: { yanilgi: string; etkinlik: string }): Ek[] {
+  if (ekler.some((e) => e.id === id)) return ekler;
+  return [...ekler, { id, yanilgi: tespit.yanilgi, etkinlik: tespit.etkinlik, onayli: false }];
+}
+
+export function ekOnayla(ekler: Ek[], id: string, onayli = true): Ek[] {
+  return ekler.map((e) => (e.id === id ? { ...e, onayli } : e));
+}
+
+export function ekCikar(ekler: Ek[], id: string): Ek[] {
+  return ekler.filter((e) => e.id !== id);
+}
+
+export function tumEkleriOnayla(ekler: Ek[]): Ek[] {
+  return ekler.map((e) => (e.onayli ? e : { ...e, onayli: true }));
+}
+
+export function ekAlanlari(ek: Ek): Alan[] {
+  return [
+    { etiket: "Kavram yanılgısı", deger: ek.yanilgi },
+    { etiket: "Etkinlik (5 dk)", deger: ek.etkinlik },
+  ];
+}
+
+/** Same rule as the blocks: a real change sends the activity back to draft. */
+export function ekiDuzenle(ekler: Ek[], id: string, degerler: string[]): Ek[] {
+  const yanilgi = (degerler[0] ?? "").trim();
+  const etkinlik = (degerler[1] ?? "").trim();
+  return ekler.map((e) => {
+    if (e.id !== id) return e;
+    if (e.yanilgi.trim() === yanilgi && e.etkinlik.trim() === etkinlik) return e;
+    return { ...e, yanilgi, etkinlik, onayli: false };
+  });
 }
 
 export function slaytSirasi(id: BlokId): number | null {
@@ -176,6 +238,7 @@ export function planMetni(
   onay: OnayDurumu,
   girdi: PlanBasligi,
   resmi?: string | null,
+  ekler: Ek[] = [],
 ): string {
   const isaret = (id: BlokId) => (onay[id] ? "" : " (taslak)");
   const satirlar: string[] = [];
@@ -212,6 +275,12 @@ export function planMetni(
     `Sık yapılan yanlış${isaret("yanilgi")}`,
     plan.yanilgi.yanilgi,
     `Nasıl ele alınır: ${plan.yanilgi.cozum}`,
+    ...ekler.flatMap((e, i) => [
+      "",
+      `${ekBasligi(i, ekler.length)}${e.onayli ? "" : " (taslak)"}`,
+      `Kavram yanılgısı: ${e.yanilgi}`,
+      `Etkinlik (5 dk): ${e.etkinlik}`,
+    ]),
     "",
     `Kontrol notu: ${plan.kontrolNotu}`,
   );

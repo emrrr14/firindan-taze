@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Pencil } from "lucide-react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { DersFormu } from "@/components/DersFormu";
 import { Kurabiye } from "@/components/Kurabiye";
@@ -83,6 +83,11 @@ function Hakkinda() {
           Bu tarayıcıda kalanlar: seçili ders ve ders planı siz silene kadar, sohbet ve kompozisyon
           değerlendirmesi sekme kapanana kadar.
         </p>
+        <p>
+          Sohbette ya da kompozisyonda görülen kavram yanılgıları öğretmene kişisiz bir not olarak
+          gösterilir; öğrencinin yazdıkları gösterilmez ve bu notlar sekme kapanınca silinir. Bu
+          prototipte öğrenci ve öğretmen aynı tarayıcıyı kullanır.
+        </p>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="outline" className="min-h-11">
@@ -112,7 +117,10 @@ const CIP =
   "inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full border border-yumusak-cizgi bg-beyaz px-4 text-[15px] font-medium text-kabuk transition-colors hover:bg-krem";
 
 function DersCipleri() {
-  const { ders, hazir, dersiAyarla, duzenleAcik, duzenleAyarla } = useDers();
+  const { ders, hazir, dersiAyarla, duzenleAcik, duzenleAyarla, duzenleAcan } = useDers();
+  const acaniKaydet = (e: MouseEvent<HTMLButtonElement>) => {
+    duzenleAcan.current = e.currentTarget;
+  };
 
   if (!hazir) {
     // Same-size placeholders so the strip does not jump when the saved lesson is read.
@@ -130,18 +138,19 @@ function DersCipleri() {
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {ders ? (
           <>
-            <DialogTrigger className={CIP} aria-label={`Sınıfı değiştir: ${ders.sinif}. sınıf`}>
+            <DialogTrigger className={CIP} onClick={acaniKaydet} aria-label={`Sınıfı değiştir: ${ders.sinif}. sınıf`}>
               {ders.sinif}. sınıf
               <Pencil className="size-4 shrink-0 text-ikincil" strokeWidth={1.75} aria-hidden />
             </DialogTrigger>
             {serbestMi(ders) ? null : (
-              <DialogTrigger className={CIP} aria-label={`Dersi değiştir: ${ders.ders}`}>
+              <DialogTrigger className={CIP} onClick={acaniKaydet} aria-label={`Dersi değiştir: ${ders.ders}`}>
                 <span className="truncate">{ders.ders}</span>
                 <Pencil className="size-4 shrink-0 text-ikincil" strokeWidth={1.75} aria-hidden />
               </DialogTrigger>
             )}
             <DialogTrigger
               className={CIP}
+              onClick={acaniKaydet}
               title={ders.konu}
               aria-label={`${serbestMi(ders) ? "Konuyu" : "Temayı"} değiştir: ${ders.konu}`}
             >
@@ -152,11 +161,22 @@ function DersCipleri() {
         ) : (
           <>
             <span className="text-[15px] text-ikincil">Tepsi boş.</span>
-            <DialogTrigger className={CIP}>Ders seç</DialogTrigger>
+            <DialogTrigger className={CIP} onClick={acaniKaydet}>Ders seç</DialogTrigger>
           </>
         )}
       </div>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto">
+      <DialogContent
+        className="max-h-[92dvh] overflow-y-auto"
+        onCloseAutoFocus={(e) => {
+          // Back to the chip (or button) that opened the dialog, not to the last chip.
+          const acan = duzenleAcan.current;
+          duzenleAcan.current = null;
+          if (acan?.isConnected) {
+            e.preventDefault();
+            acan.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{ders ? "Dersi değiştir" : "Ders seç"}</DialogTitle>
           <DialogDescription>
@@ -204,7 +224,7 @@ function IstasyonBaglantilari({ mobil }: { mobil: boolean }) {
 
 export function Kabuklu({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col pb-14 md:pb-0 print:pb-0">
+    <div className="kabuk flex min-h-screen flex-col pb-14 md:pb-0 print:pb-0">
       <header className="yazdirma-gizle">
         <div className={cn(SUTUN, "flex items-center justify-between gap-3 py-2")}>
           <Link
@@ -240,7 +260,7 @@ export function Kabuklu({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Araçlar"
-        className="yazdirma-gizle fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-cizgi bg-beyaz md:hidden"
+        className="alt-gezinme yazdirma-gizle fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-cizgi bg-beyaz md:hidden"
       >
         <IstasyonBaglantilari mobil />
       </nav>

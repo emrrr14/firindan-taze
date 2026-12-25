@@ -66,6 +66,8 @@ export function Sunum({
       }}
     >
       <Dialog.Portal>
+        {/* The overlay is what locks the page behind: no scrolling, no page scrollbar. */}
+        <Dialog.Overlay className="yazdirma-gizle fixed inset-0 z-50 bg-krem" />
         <Dialog.Content
           aria-describedby={undefined}
           onKeyDown={tus}
@@ -132,18 +134,12 @@ export function Sunum({
             </div>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-cizgi px-4 py-3 sm:px-8">
-            <div>
-              <Button
-                variant="ghost"
-                className="min-h-11 whitespace-nowrap px-2"
-                aria-pressed={notlar}
-                onClick={() => setNotlar((n) => !n)}
-              >
-                {notlar ? "Notları gizle" : "Notları göster"}
-              </Button>
-            </div>
-            <div className="flex items-center gap-2">
+          {/*
+            Previous / Next sit in the middle. The bottom right corner (about 11rem by 3rem)
+            holds nothing to click: on the published site a badge can cover it.
+          */}
+          <div className="flex flex-col gap-2 border-t border-cizgi px-4 py-3 sm:grid sm:grid-cols-[minmax(11rem,1fr)_auto_minmax(11rem,1fr)] sm:items-center sm:px-8">
+            <div className="flex items-center justify-center gap-2 sm:order-2">
               <Button
                 variant="outline"
                 className="min-h-11"
@@ -163,6 +159,17 @@ export function Sunum({
                 <ChevronRight strokeWidth={1.75} aria-hidden />
               </Button>
             </div>
+            <div className="flex min-h-12 items-center pr-[11rem] sm:order-1 sm:pr-0">
+              <Button
+                variant="ghost"
+                className="min-h-11 whitespace-nowrap px-2"
+                aria-pressed={notlar}
+                onClick={() => setNotlar((n) => !n)}
+              >
+                {notlar ? "Notları gizle" : "Notları göster"}
+              </Button>
+            </div>
+            <div aria-hidden="true" className="hidden sm:order-3 sm:block" />
           </div>
         </Dialog.Content>
       </Dialog.Portal>

@@ -57,6 +57,16 @@ export const GevsekPlanSema = z.object({
   kontrolNotu: gevsek,
 });
 
+// A reinforcement activity the teacher added to the plan from a student signal. It is a
+// section like the others (approved and edited) but is never regenerated.
+export const EkSema = z.object({
+  id: z.string().min(1).max(80),
+  yanilgi: gevsek,
+  etkinlik: gevsek,
+  onayli: z.boolean(),
+});
+export type Ek = z.infer<typeof EkSema>;
+
 export const BLOK_IDLERI = [
   "hedefler",
   "kavramlar",

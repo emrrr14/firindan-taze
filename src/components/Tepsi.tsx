@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Kurabiye } from "@/components/Kurabiye";
 import { dersAnahtari, type Ders } from "@/lib/lesson-context";
 import { BLOK_IDLERI } from "@/lib/plan-schema";
+import { dersinYeniSinyalleri, sinyalleriOku } from "@/lib/sinyaller";
 
 const GOZLER = [
   {
@@ -36,6 +37,7 @@ const PlanOzetiSema = z.object({
     ciktiKodu: z.string().optional(),
   }),
   onay: z.record(z.string(), z.boolean()),
+  ekler: z.array(z.object({ onayli: z.boolean() })).optional(),
 });
 const DegerlendirmeOzetiSema = z.object({
   sinif: z.number(),
@@ -43,12 +45,14 @@ const DegerlendirmeOzetiSema = z.object({
 });
 
 type Durum = {
-  /** Approved blocks of the saved plan for this lesson, or null when there is none. */
-  plan: number | null;
+  /** Approved sections of the saved plan for this lesson, or null when there is none. */
+  plan: { onayli: number; toplam: number } | null;
   kompozisyon: "yok" | "taslak" | "onayli";
+  /** Student signals for this lesson the teacher has not acted on. */
+  sinyal: number;
 };
 
-const BOS_DURUM: Durum = { plan: null, kompozisyon: "yok" };
+const BOS_DURUM: Durum = { plan: null, kompozisyon: "yok", sinyal: 0 };
 
 function oku(depo: Storage, anahtar: string): unknown {
   try {
@@ -76,10 +80,18 @@ function useTepsiDurumu(ders: Ders | null): Durum {
     );
     // The essay badge shows only for an evaluation made at this lesson's grade.
     const onay = sonuc.success && sonuc.data.sinif === sinif ? sonuc.data.onay : null;
+    const ekler = plan.success ? (plan.data.ekler ?? []) : [];
     setDurum({
+      sinyal: dersinYeniSinyalleri(sinyalleriOku(), anahtar).length,
+      // Sections the teacher added from signals count like the nine blocks.
       plan:
         plan.success && dersAnahtari(plan.data.girdi) === anahtar
-          ? BLOK_IDLERI.filter((id) => plan.data.onay[id] === true).length
+          ? {
+              onayli:
+                BLOK_IDLERI.filter((id) => plan.data.onay[id] === true).length +
+                ekler.filter((e) => e.onayli).length,
+              toplam: BLOK_IDLERI.length + ekler.length,
+            }
           : null,
       kompozisyon: !onay
         ? "yok"
@@ -94,12 +106,15 @@ function useTepsiDurumu(ders: Ders | null): Durum {
 
 export function Tepsi({ ders, hazir }: { ders: Ders | null; hazir: boolean }) {
   const durum = useTepsiDurumu(ders);
-  const toplam = BLOK_IDLERI.length;
 
-  const gozDurumu = (yol: (typeof GOZLER)[number]["yol"]): { pisti: boolean; rozet: string | null } => {
+  const gozDurumu = (
+    yol: (typeof GOZLER)[number]["yol"],
+  ): { pisti: boolean; rozet: string | null; ekRozet?: string } => {
     if (yol === "/hazirla") {
-      if (durum.plan === null) return { pisti: false, rozet: null };
-      return { pisti: durum.plan === toplam, rozet: `${durum.plan}/${toplam} onaylandı` };
+      const ek = durum.sinyal > 0 ? { ekRozet: `${durum.sinyal} öğrenci sinyali` } : {};
+      if (durum.plan === null) return { pisti: false, rozet: null, ...ek };
+      const { onayli, toplam } = durum.plan;
+      return { pisti: onayli === toplam, rozet: `${onayli}/${toplam} onaylandı`, ...ek };
     }
     if (yol === "/degerlendir") {
       if (durum.kompozisyon === "yok") return { pisti: false, rozet: null };
@@ -113,7 +128,7 @@ export function Tepsi({ ders, hazir }: { ders: Ders | null; hazir: boolean }) {
     <div>
       <div role="group" aria-label="Araçlar" className={ders ? "tepsi" : "tepsi tepsi-bos"}>
         {GOZLER.map((g, i) => {
-          const { pisti, rozet } = gozDurumu(g.yol);
+          const { pisti, rozet, ekRozet } = gozDurumu(g.yol);
           const icerik: ReactNode = (
             <>
               <span className="tepsi-hucre">
@@ -135,6 +150,7 @@ export function Tepsi({ ders, hazir }: { ders: Ders | null; hazir: boolean }) {
                     {rozet}
                   </span>
                 ) : null}
+                {ekRozet ? <span className="tepsi-rozet">{ekRozet}</span> : null}
               </span>
             </>
           );

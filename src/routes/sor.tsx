@@ -27,6 +27,7 @@ import type { HataKodu } from "@/lib/hatalar";
 import { kisiselVeriVar } from "@/lib/kisisel-veri";
 import { dersAnahtari, dersSatiri, serbestMi, useDers } from "@/lib/lesson-context";
 import { ogrenciSohbeti } from "@/lib/ogrenci-sohbeti.functions";
+import { sinyalKaydet } from "@/lib/sinyaller";
 import { SohbetKayitSema, yanitiEkle, type Satir } from "@/lib/sohbet-kayit";
 import { useIstek } from "@/lib/use-istek";
 import { useOturumTaslagi } from "@/lib/use-taslak";
@@ -171,7 +172,14 @@ function SorSayfasi() {
             : { rol: "asistan" as const, icerik: s.yanit.yanit },
         ),
     });
-    if (veri) setSatirlar((onceki) => yanitiEkle(onceki, veri, gonderilen, anahtarRef.current));
+    if (!veri) return;
+    // The two teacher-only fields never reach the chat or its saved copy: a finding becomes
+    // a signal for the lesson it was seen in, without the student's words.
+    const { yanilgi, etkinlik, ...balon } = veri;
+    if (yanilgi && etkinlik) {
+      sinyalKaydet({ dersAnahtari: gonderilen, kaynak: "sohbet", yanilgi, etkinlik });
+    }
+    setSatirlar((onceki) => yanitiEkle(onceki, balon, gonderilen, anahtarRef.current));
   }
 
   function gonder(metin: string) {

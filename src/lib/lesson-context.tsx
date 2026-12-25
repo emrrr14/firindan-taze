@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
 import type { ReactNode } from "react";
 import { temaBul } from "./mufredat";
 
@@ -17,6 +18,8 @@ type Deger = {
   /** The "change lesson" dialog in the strip; any page can open it. */
   duzenleAcik: boolean;
   duzenleAyarla: (acik: boolean) => void;
+  /** What opened the dialog: the focus goes back there when it closes. */
+  duzenleAcan: RefObject<HTMLElement | null>;
 };
 
 const DersBaglami = createContext<Deger | null>(null);
@@ -24,7 +27,16 @@ const DersBaglami = createContext<Deger | null>(null);
 export function DersSaglayici({ children }: { children: ReactNode }) {
   const [ders, setDers] = useState<Ders | null>(null);
   const [hazir, setHazir] = useState(false);
-  const [duzenleAcik, duzenleAyarla] = useState(false);
+  const [duzenleAcik, setDuzenleAcik] = useState(false);
+  const duzenleAcan = useRef<HTMLElement | null>(null);
+  const duzenleAyarla = useCallback((acik: boolean) => {
+    if (acik) {
+      // A chip records itself on click; elsewhere the focused control is the opener.
+      const odak = document.activeElement;
+      if (odak instanceof HTMLElement && odak !== document.body) duzenleAcan.current = odak;
+    }
+    setDuzenleAcik(acik);
+  }, []);
 
   useEffect(() => {
     try {
@@ -64,8 +76,8 @@ export function DersSaglayici({ children }: { children: ReactNode }) {
   }, []);
 
   const deger = useMemo(
-    () => ({ ders, hazir, dersiAyarla, duzenleAcik, duzenleAyarla }),
-    [ders, hazir, dersiAyarla, duzenleAcik],
+    () => ({ ders, hazir, dersiAyarla, duzenleAcik, duzenleAyarla, duzenleAcan }),
+    [ders, hazir, dersiAyarla, duzenleAcik, duzenleAyarla],
   );
   return <DersBaglami.Provider value={deger}>{children}</DersBaglami.Provider>;
 }

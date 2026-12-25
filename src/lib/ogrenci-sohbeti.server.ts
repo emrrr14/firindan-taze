@@ -2,7 +2,14 @@ import { jsonIste } from "./ai-json.server";
 import type { Sonuc } from "./hatalar";
 import { programBilgisi, type ProgramBilgisi } from "./mufredat";
 import { konuBlogu, programBlogu } from "./mufredat-istem.server";
-import { SohbetYanitSema, type SohbetIstek, type SohbetYanit } from "./sohbet-schema";
+import {
+  SohbetYanitSema,
+  type SohbetIstek,
+  type SohbetSonucu,
+  type SohbetYanit,
+} from "./sohbet-schema";
+import { TESPIT_JSON_ALANLARI, TESPIT_YOK, tespitTemizle } from "./yanilgi";
+import { tespitKurallari } from "./yanilgi-istem.server";
 
 const SEMA = {
   type: "object",
@@ -23,13 +30,19 @@ const SEMA = {
       items: { type: "string" },
       description: "En fazla 2 kısa devam sorusu; alıştırma sürerken boş liste.",
     },
+    ...TESPIT_JSON_ALANLARI,
   },
-  required: ["yanit", "tur", "alistirma", "ipucu_duzeyi", "oneriler"],
+  required: ["yanit", "tur", "alistirma", "ipucu_duzeyi", "oneriler", "yanilgi", "etkinlik"],
   additionalProperties: false,
 };
 
 const UYGUNLUK =
   "Konu okulda işlenmeye uygun değilse konuya girme; tek cümleyle bunu söyle ve öğretmenine danışmasını öner.";
+
+const TESPIT_KURALLARI = `${tespitKurallari(
+  "Yalnızca öğrencinin SON mesajındaki kendi cevabı ya da açıklaması konuya dair açıkça yanlış bir kavrayış gösteriyorsa doldur; yoksa ikisini de null yaz.",
+)}
+Bu iki alan öğrenciye gösterilmez; yanit metninde bunlardan söz etme. İpucu kuralları aynen sürer: cevabı söyleme, ipuçlarını sırayla ver.`;
 
 /** The lesson of a conversation: a theme of the programme, or a topic the teacher typed. */
 export type SohbetDersi = ProgramBilgisi | { sinif: number; serbestKonu: string };
@@ -64,7 +77,8 @@ Her mesajda yalnızca bir ipucu ver ve öğrenciden denemesini iste. Öğrenci b
 Öğrenci "cevabı söyle" diye ısrar ederse kibarca reddet ve sıradaki ipucunu ver. 3. ipucundan sonra yeni ipucu verme; öğrenciyi denemeye çağır.
 Öğrenci senden alıştırma sorusu isterse konuya ve sınıf düzeyine uygun tek bir soru sor ve cevabını yazmasını bekle.
 Ders dışı konularda tek nazik cümleyle derse dön. Kişisel bilgi (ad, okul, adres, telefon) isteme; öğrenci yazarsa kullanma. Öğrenci adını, okulunu ya da başka bir kişisel bilgisini yazarsa bunları tekrar etme ve tek cümleyle burada paylaşmamasını söyle. Emin olmadığın bir bilgide "Bundan emin değilim, öğretmenine sor." de. Öğrenci üzgün ya da korkmuş görünüyorsa ya da kendine zarar vermekten söz ediyorsa ders anlatmayı bırak, onu ciddiye aldığını söyle ve güvendiği bir yetişkine, öğretmenine ya da okulun rehber öğretmenine hemen anlatmasını öner.
-Çıktı alanları: yanit (düz metin); tur (aciklama, ipucu, kontrol ya da yonlendirme); alistirma (şu anda çözülmekte olan bir alıştırma sorusu varsa true); ipucu_duzeyi (bu alıştırma için şimdiye kadar verdiğin ipucu sayısı, 0 ile 3 arası); oneriler (öğrencinin sorabileceği en fazla 2 kısa devam sorusu; alıştırma sürerken boş liste).`;
+Çıktı alanları: yanit (düz metin); tur (aciklama, ipucu, kontrol ya da yonlendirme); alistirma (şu anda çözülmekte olan bir alıştırma sorusu varsa true); ipucu_duzeyi (bu alıştırma için şimdiye kadar verdiğin ipucu sayısı, 0 ile 3 arası); oneriler (öğrencinin sorabileceği en fazla 2 kısa devam sorusu; alıştırma sürerken boş liste).
+${TESPIT_KURALLARI}`;
 }
 
 // A message that may mean the student is in danger is never sent to the model.
@@ -97,12 +111,13 @@ export function destekGerekli(metin: string): boolean {
   return DESTEK_KALIPLARI.some((k) => bicimler.some((m) => m.includes(k)));
 }
 
-const sabitYanit = (yanit: string, tur: SohbetYanit["tur"]): Sonuc<SohbetYanit> => ({
+// A safety or refusal reply never carries a finding.
+const sabitYanit = (yanit: string, tur: SohbetYanit["tur"]): Sonuc<SohbetSonucu> => ({
   ok: true,
-  veri: { yanit, tur, alistirma: false, ipucu_duzeyi: 0, oneriler: [] },
+  veri: { yanit, tur, alistirma: false, ipucu_duzeyi: 0, oneriler: [], ...TESPIT_YOK },
 });
 
-export async function sohbetYanitla(istek: SohbetIstek): Promise<Sonuc<SohbetYanit>> {
+export async function sohbetYanitla(istek: SohbetIstek): Promise<Sonuc<SohbetSonucu>> {
   const sonOgrenci = [...istek.mesajlar].reverse().find((m) => m.rol === "ogrenci");
   if (sonOgrenci && destekGerekli(sonOgrenci.icerik)) return sabitYanit(DESTEK_METNI, "destek");
 
@@ -120,10 +135,15 @@ export async function sohbetYanitla(istek: SohbetIstek): Promise<Sonuc<SohbetYan
   return sonuc;
 }
 
+/** The validated reply with the two teacher-only fields; an unusable pair is dropped. */
+export function sohbetSonucu(yanit: SohbetYanit, ham: unknown): SohbetSonucu {
+  return { ...yanit, ...(yanit.tur === "destek" ? TESPIT_YOK : tespitTemizle(ham)) };
+}
+
 async function yanitIste(
   istek: SohbetIstek,
   dersi: SohbetDersi,
-): Promise<Sonuc<SohbetYanit>> {
+): Promise<Sonuc<SohbetSonucu>> {
   return jsonIste({
     etiket: "ogrenci-sohbeti",
     sistem: sohbetIstemi(dersi),
@@ -135,7 +155,7 @@ async function yanitIste(
     sema: SEMA,
     dogrula: (ham) => {
       const r = SohbetYanitSema.safeParse(ham);
-      return r.success ? r.data : null;
+      return r.success ? sohbetSonucu(r.data, ham) : null;
     },
   });
 }

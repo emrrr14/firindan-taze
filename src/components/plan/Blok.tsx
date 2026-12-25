@@ -1,4 +1,4 @@
-import { Check, MoreHorizontal, Pencil, RefreshCw, Undo2 } from "lucide-react";
+import { Check, MoreHorizontal, Pencil, RefreshCw, Trash2, Undo2 } from "lucide-react";
 import { useId, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
@@ -29,6 +29,7 @@ export function Blok({
   onOnayla,
   onOnayiGeriAl,
   onYeniden,
+  onCikar,
   children,
 }: {
   baslik: string;
@@ -46,7 +47,10 @@ export function Blok({
   onVazgec: () => void;
   onOnayla: () => void;
   onOnayiGeriAl: () => void;
-  onYeniden: () => void;
+  /** Regenerates the block; a section the teacher added has no such action. */
+  onYeniden?: () => void;
+  /** Takes an added section out of the plan. */
+  onCikar?: () => void;
   children: ReactNode;
 }) {
   return (
@@ -104,10 +108,18 @@ export function Blok({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
-                <DropdownMenuItem disabled={kilitli} onSelect={onYeniden}>
-                  <RefreshCw strokeWidth={1.75} aria-hidden />
-                  Yeniden üret
-                </DropdownMenuItem>
+                {onYeniden ? (
+                  <DropdownMenuItem disabled={kilitli} onSelect={onYeniden}>
+                    <RefreshCw strokeWidth={1.75} aria-hidden />
+                    Yeniden üret
+                  </DropdownMenuItem>
+                ) : null}
+                {onCikar ? (
+                  <DropdownMenuItem onSelect={onCikar}>
+                    <Trash2 strokeWidth={1.75} aria-hidden />
+                    Plandan çıkar
+                  </DropdownMenuItem>
+                ) : null}
                 {onayli ? (
                   <DropdownMenuItem onSelect={onOnayiGeriAl}>
                     <Undo2 strokeWidth={1.75} aria-hidden />
