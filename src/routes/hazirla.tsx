@@ -99,6 +99,7 @@ import {
   sureleriUygula,
 } from "@/lib/sure";
 import { planlariDegistir, planlariOku, usePlanlar } from "@/lib/use-planlar";
+import { cevrimici } from "@/lib/use-istek";
 import { resmiDayanak } from "@/lib/mufredat";
 import { pptxIndir } from "@/lib/pptx";
 import { useProgramBilgisi } from "@/lib/use-program";
@@ -146,6 +147,8 @@ function HazirlaSayfasi() {
   const sunumOncesi = useRef(0);
   const [pptx, setPptx] = useState<"bos" | "hazirlaniyor" | "hata">("bos");
   const mesgulRef = useRef(false);
+  // The number of the running request: a cancelled request's answer is dropped.
+  const istekSirasi = useRef(0);
   const sonHedef = useRef<Hedef>("plan");
   const kimlik = useId();
   const [planlarimAcik, setPlanlarimAcik] = useState(false);
@@ -261,6 +264,14 @@ function HazirlaSayfasi() {
         }
       : { sinif: girdi.sinif, konu: konu.success ? konu.data : girdi.konu, sure: girdi.sure };
 
+    if (!cevrimici()) {
+      // No connection: nothing is sent, and what is on the page stays as it is.
+      sonHedef.current = hedef;
+      setHata("network");
+      return;
+    }
+    const no = ++istekSirasi.current;
+    const guncel = () => no === istekSirasi.current;
     mesgulRef.current = true;
     sonHedef.current = hedef;
     setMesgul(hedef);
@@ -268,11 +279,15 @@ function HazirlaSayfasi() {
     setBilgi(null);
     setDuzenlenen(null);
     // After 45 s the wait ends for the teacher; a late answer is still shown.
-    const sayac = window.setTimeout(() => setHata("timeout"), BEKLEME_MS);
+    const sayac = window.setTimeout(() => {
+      if (guncel()) setHata("timeout");
+    }, BEKLEME_MS);
     try {
       const sonuc = await istek.mutateAsync({
         data: hedef === "plan" || !mevcut ? temel : { ...temel, sadece: hedef, plan: mevcut.plan },
       });
+      // Cancelled meanwhile: the answer is dropped, nothing on the page changes.
+      if (!guncel()) return;
       if (!sonuc.ok) {
         setHata(sonuc.hata);
       } else if (sonuc.tur === "plan") {
@@ -313,12 +328,24 @@ function HazirlaSayfasi() {
         }));
       }
     } catch {
-      setHata("network");
+      if (guncel()) setHata("network");
     } finally {
       window.clearTimeout(sayac);
-      mesgulRef.current = false;
-      setMesgul(null);
+      if (guncel()) {
+        mesgulRef.current = false;
+        setMesgul(null);
+      }
     }
+  }
+
+  /** "Vazgeç" while a draft is being prepared: the wait ends and the late answer is dropped. */
+  function istegiIptalEt() {
+    if (!mesgulRef.current) return;
+    istekSirasi.current++;
+    mesgulRef.current = false;
+    setMesgul(null);
+    setHata(null);
+    setBilgi("İstek iptal edildi; plan olduğu gibi duruyor.");
   }
 
   async function kopyala() {
@@ -570,7 +597,13 @@ function HazirlaSayfasi() {
                   Ders planını hazırla
                 </Button>
                 {mesgul && hata !== "timeout" ? (
-                  <Firinda mesaj="Ders hedefleri, slayt içerikleri ve tartışma soruları hazırlanıyor…" />
+                  <Firinda
+                    mesaj="Ders hedefleri, slayt içerikleri ve tartışma soruları hazırlanıyor…"
+                    onVazgec={() => {
+                      istegiIptalEt();
+                      setBilgi("İstek iptal edildi.");
+                    }}
+                  />
                 ) : null}
               </div>
               {planlarDolu ? (
@@ -622,6 +655,7 @@ function HazirlaSayfasi() {
       kisaAd={blokKisaAdi(id)}
       onayli={onay[id]}
       uretiliyor={mesgul === id && hata !== "timeout"}
+      onUretimiBirak={istegiIptalEt}
       kilitli={mesgul !== null}
       duzenleniyor={duzenlenen === id}
       alanlar={blokAlanlari(plan, id)}

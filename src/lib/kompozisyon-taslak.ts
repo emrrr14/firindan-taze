@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   OLCUT_TURLERI,
   dersinOlcutTuru,
+  konununOlcutTuru,
   setinOlcutleri,
   type Olcut,
   type OlcutTuru,
@@ -166,13 +167,24 @@ export function taslakSifirla(t: KompozisyonTaslagi, varsayilan: string): Kompoz
   };
 }
 
-/** The criteria the evaluation will use: the teacher's choice, or the lesson's own set. */
+/**
+ * The criteria the evaluation will use: the teacher's choice, or the lesson's own set. A
+ * typed topic (`konu`) has no course: its set is suggested from its words, and `onerilen`
+ * says so until the teacher picks one.
+ */
 export function etkinOlcutler(
   t: Pick<KompozisyonTaslagi, "olcutTuru" | "olcutler">,
   dersKodu: string | undefined,
-): { tur: OlcutTuru; olcutler: Olcut[]; ozel: boolean } {
-  const tur = t.olcutTuru ?? dersinOlcutTuru(dersKodu);
-  return { tur, olcutler: t.olcutler ?? setinOlcutleri(tur), ozel: t.olcutler !== null };
+  konu?: string,
+): { tur: OlcutTuru; olcutler: Olcut[]; ozel: boolean; onerilen: boolean } {
+  const konudan = dersKodu === undefined ? konununOlcutTuru(konu) : "genel";
+  const tur = t.olcutTuru ?? (dersKodu === undefined ? konudan : dersinOlcutTuru(dersKodu));
+  return {
+    tur,
+    olcutler: t.olcutler ?? setinOlcutleri(tur),
+    ozel: t.olcutler !== null,
+    onerilen: t.olcutTuru === null && t.olcutler === null && konudan !== "genel",
+  };
 }
 
 /** Picking another set starts from that set's own four criteria. */

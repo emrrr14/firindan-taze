@@ -17,10 +17,12 @@ describe("Firinda", () => {
     act(() => void vi.advanceTimersByTime(8_000));
     const sure = screen.getByText("12 sn");
     expect(sure).toHaveAttribute("aria-hidden", "true");
-    expect(screen.queryByText("Biraz uzun sürdü; hâlâ hazırlanıyor.")).toBeNull();
+    expect(screen.queryByText("Yanıt beklenenden uzun sürüyor; hâlâ hazırlanıyor.")).toBeNull();
 
     act(() => void vi.advanceTimersByTime(8_000));
     expect(screen.getByText("20 sn")).toBeInTheDocument();
-    expect(screen.getByText("Biraz uzun sürdü; hâlâ hazırlanıyor.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Yanıt beklenenden uzun sürüyor; hâlâ hazırlanıyor."),
+    ).toBeInTheDocument();
   });
 });

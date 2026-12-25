@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
 
 import { SureTablosu } from "@/components/plan/SureTablosu";
@@ -32,6 +33,7 @@ export function EtkinlikEkle({
   acik,
   adaylar,
   aciklama,
+  onceHazirla = false,
   onEkle,
   onKapat,
 }: {
@@ -40,6 +42,8 @@ export function EtkinlikEkle({
   adaylar: PlanKaydi[];
   /** Why the teacher is asked to choose a plan, when that needs saying. */
   aciklama?: string | undefined;
+  /** The activity's own lesson has no plan yet: preparing one first is the offered way. */
+  onceHazirla?: boolean;
   /** `sureler`: new minutes for the five slides, or null to leave them as they are. */
   onEkle: (planId: string, sureler: number[] | null) => void;
   onKapat: () => void;
@@ -103,7 +107,24 @@ export function EtkinlikEkle({
               )}
               <p>Bu planın süresi şu an {sureEtiketi(ozet)}.</p>
               <div className="flex flex-col gap-2">
-                <Button className={SECENEK} onClick={() => onEkle(hedef.id, null)}>
+                {onceHazirla ? (
+                  <>
+                    <Button asChild className={SECENEK}>
+                      <Link to="/hazirla" onClick={onKapat}>
+                        Önce bu ders için plan hazırla
+                      </Link>
+                    </Button>
+                    <p className="text-[15px] text-ikincil">
+                      Etkinlik önerisi Hazırla sayfasında bekler; plan hazırlanınca oradan
+                      eklersiniz.
+                    </p>
+                  </>
+                ) : null}
+                <Button
+                  variant={onceHazirla ? "outline" : "default"}
+                  className={SECENEK}
+                  onClick={() => onEkle(hedef.id, null)}
+                >
                   Etkinliği ekle, dersi {ozet.toplam + EK_SURESI} dakikaya çıkar
                 </Button>
                 <Button

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { FileCheck2, MessageCircle, NotebookPen } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { z } from "zod";
@@ -13,18 +14,21 @@ import { usePlanlar } from "@/lib/use-planlar";
 const GOZLER = [
   {
     yol: "/hazirla",
+    simge: NotebookPen,
     ad: "Ders planı",
     kim: "Öğretmen için",
     aciklama: "Hedefler, 5 slayt, tartışma soruları",
   },
   {
     yol: "/sor",
+    simge: MessageCircle,
     ad: "Soru sor",
     kim: "Öğrenci için",
     aciklama: "Cevap yerine ipucu veren düşünme ortağı",
   },
   {
     yol: "/degerlendir",
+    simge: FileCheck2,
     ad: "Kompozisyon",
     kim: "Öğretmen için",
     aciklama: "Ölçütler, metin üstü notlar, öğrenciye not",
@@ -129,7 +133,15 @@ export function Tepsi({ ders, hazir }: { ders: Ders | null; hazir: boolean }) {
                 ) : null}
               </span>
               <span className="tepsi-yazi">
-                <span className="tepsi-kim">{g.kim}</span>
+                <span className="tepsi-kim">
+                  {/* One small sign per tool, so the three wells differ at a glance. */}
+                  <g.simge
+                    className="mr-1.5 inline size-4 align-[-3px]"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                  {g.kim}
+                </span>
                 <span className="tepsi-ad">{g.ad}</span>
                 <span className="tepsi-aciklama">{g.aciklama}</span>
                 {rozet ? (

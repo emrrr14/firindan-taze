@@ -10,6 +10,7 @@ import {
   olcutlerDegisti,
   setinOlcutleri,
 } from "@/lib/olcutler";
+import { konununOlcutTuru as konuTuru } from "@/lib/olcutler";
 
 describe("subject-aware criteria", () => {
   it("judges a science lesson on scientific accuracy", () => {
@@ -96,5 +97,31 @@ describe("criteria the teacher edited", () => {
     const r = OlcutlerSema.safeParse(olcutler);
     expect(r.success && r.data[1]).toEqual({ ad: "Akıl yürütme", aciklama: "Gerekçe var mı?" });
     expect(OlcutlerSema.safeParse(olcutler.slice(0, 3)).success).toBe(false);
+  });
+});
+
+describe("konununOlcutTuru", () => {
+  it("reads the subject of a typed topic when its words leave no doubt", () => {
+    expect(konuTuru("Kitap okuma sürelerinde aritmetik ortalama ve ortanca")).toBe("matematik");
+    expect(konuTuru("Kesirlerle toplama işlemi")).toBe("matematik");
+    expect(konuTuru("Bisiklette enerji dönüşümleri ve sürtünme kuvveti")).toBe("fen");
+    expect(konuTuru("Fotosentez")).toBe("fen");
+    expect(konuTuru("Osmanlı Devleti'nin kuruluşu")).toBe("sosyal");
+    expect(konuTuru("Paragrafta ana düşünce")).toBe("turkce");
+    expect(konuTuru("Simple present tense")).toBe("yabanci-dil");
+  });
+
+  it("stays with the general set when the words do not single out one subject", () => {
+    expect(konuTuru("Mevsimler nasıl oluşur ve tarih boyunca nasıl ölçüldü?")).toBe("genel");
+    expect(konuTuru("Arkadaşlık")).toBe("genel");
+    expect(konuTuru("Okulumuzu tanıyalım")).toBe("genel");
+    expect(konuTuru("")).toBe("genel");
+    expect(konuTuru(undefined)).toBe("genel");
+  });
+
+  it("matches whole words where a beginning would mislead", () => {
+    // "oran" must not match "Oranges", "ses" must not match "sesli harfler" as science.
+    expect(konuTuru("Oranges and apples")).toBe("genel");
+    expect(konuTuru("Açıklama yazma")).toBe("genel");
   });
 });

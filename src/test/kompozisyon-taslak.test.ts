@@ -187,3 +187,25 @@ describe("criteria in the draft", () => {
     expect(taslakMetni(dersleEsitle(sifir, FEN, FEN_YONERGE))).toBeNull();
   });
 });
+
+describe("etkinOlcutler for a typed topic", () => {
+  it("suggests the set from the topic's words until the teacher picks one", () => {
+    const konu = "Kitap okuma sürelerinde aritmetik ortalama ve ortanca";
+    expect(etkinOlcutler(BOS_TASLAK, undefined, konu)).toMatchObject({
+      tur: "matematik",
+      onerilen: true,
+      ozel: false,
+    });
+    const secili = olcutTuruSec(BOS_TASLAK, "genel");
+    expect(etkinOlcutler(secili, undefined, konu)).toMatchObject({ tur: "genel", onerilen: false });
+    expect(etkinOlcutler(BOS_TASLAK, undefined, "Arkadaşlık")).toMatchObject({
+      tur: "genel",
+      onerilen: false,
+    });
+    // A lesson from the programme never takes its set from words.
+    expect(etkinOlcutler(BOS_TASLAK, "turkce", konu)).toMatchObject({
+      tur: "turkce",
+      onerilen: false,
+    });
+  });
+});

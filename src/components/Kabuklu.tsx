@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { Pencil } from "lucide-react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Eye, Pencil } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { DersFormu } from "@/components/DersFormu";
@@ -24,6 +24,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { ogretmenSayfasi, useGorunum } from "@/lib/gorunum";
 import { serbestMi, useDers } from "@/lib/lesson-context";
 import { VERI_TARIHI } from "@/lib/mufredat";
 import { cn } from "@/lib/utils";
@@ -88,6 +89,10 @@ function Hakkinda() {
           gösterilir; öğrencinin yazdıkları gösterilmez ve bu notlar sekme kapanınca silinir. Bu
           prototipte öğrenci ve öğretmen aynı tarayıcıyı kullanır.
         </p>
+        <p>
+          “Öğrenci görünümünü önizle” ekranı öğrencinin göreceği hâle getirir ve öğretmen araçlarını
+          gizler. Bu bir arayüz kolaylığıdır; giriş ya da güvenlik sınırı değildir.
+        </p>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="outline" className="min-h-11">
@@ -116,7 +121,7 @@ function Hakkinda() {
 const CIP =
   "inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full border border-yumusak-cizgi bg-beyaz px-4 text-[15px] font-medium text-kabuk transition-colors hover:bg-krem";
 
-function DersCipleri() {
+function DersCipleri({ ogrenci }: { ogrenci: boolean }) {
   const { ders, hazir, dersiAyarla, duzenleAcik, duzenleAyarla, duzenleAcan } = useDers();
   const acaniKaydet = (e: MouseEvent<HTMLButtonElement>) => {
     duzenleAcan.current = e.currentTarget;
@@ -130,6 +135,25 @@ function DersCipleri() {
         <div className="h-11 w-[140px] rounded-full border border-yumusak-cizgi bg-beyaz" />
         <div className="hidden h-11 w-[176px] rounded-full border border-yumusak-cizgi bg-beyaz sm:block" />
       </div>
+    );
+  }
+
+  if (ogrenci) {
+    // The student sees which lesson is on the tray; choosing it is the teacher's job.
+    return (
+      <p className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 text-[15px] font-medium text-kabuk">
+        {ders ? (
+          <>
+            <span>{ders.sinif}. sınıf</span>
+            {serbestMi(ders) ? null : <span>{ders.ders}</span>}
+            <span className="max-w-[22rem] truncate" title={ders.konu}>
+              {ders.konu}
+            </span>
+          </>
+        ) : (
+          <span className="font-normal text-ikincil">Öğretmenin henüz bir ders seçmedi.</span>
+        )}
+      </p>
     );
   }
 
@@ -206,10 +230,12 @@ function DersCipleri() {
   );
 }
 
-function IstasyonBaglantilari({ mobil }: { mobil: boolean }) {
+function IstasyonBaglantilari({ mobil, ogrenci }: { mobil: boolean; ogrenci: boolean }) {
+  // The student preview keeps the teacher's tools out of the navigation.
+  const istasyonlar = ogrenci ? ISTASYONLAR.filter((i) => !ogretmenSayfasi(i.yol)) : ISTASYONLAR;
   return (
     <>
-      {ISTASYONLAR.map((i) => (
+      {istasyonlar.map((i) => (
         <Link
           key={i.yol}
           to={i.yol}
@@ -232,11 +258,39 @@ function IstasyonBaglantilari({ mobil }: { mobil: boolean }) {
   );
 }
 
+/** Shown in the student preview in place of a teacher page. */
+function OgretmenSayfasiNotu({ onDon }: { onDon: () => void }) {
+  return (
+    <div className="max-w-[640px]">
+      <p className="text-[15px] text-ikincil">Öğrenci görünümü</p>
+      <h1 className="text-[28px] md:text-[32px]">Bu sayfa öğretmen içindir</h1>
+      <p className="mt-3">
+        Ders hazırlığı ve değerlendirme araçları öğrenci görünümünde açılmaz. Öğrencinin kullandığı
+        araç Sor sayfasıdır.
+      </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button asChild>
+          <Link to="/sor">Sor sayfasına git</Link>
+        </Button>
+        <Button variant="outline" onClick={onDon}>
+          Öğretmen görünümüne dön
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export function Kabuklu({ children }: { children: ReactNode }) {
+  const { gorunum, gorunumAyarla } = useGorunum();
+  const ogrenci = gorunum === "ogrenci";
+  const yol = useLocation({ select: (l) => l.pathname });
+  const git = useNavigate();
+  const ogretmeneDon = () => gorunumAyarla("ogretmen");
+
   return (
     <div className="kabuk flex min-h-screen flex-col pb-14 md:pb-0 print:pb-0">
       <header className="yazdirma-gizle">
-        <div className={cn(SUTUN, "flex items-center justify-between gap-3 py-2")}>
+        <div className={cn(SUTUN, "flex flex-wrap items-center justify-between gap-x-3 py-2")}>
           <Link
             to="/"
             className="inline-flex min-h-11 items-center gap-2 font-display text-[22px] font-semibold text-kabuk"
@@ -244,20 +298,57 @@ export function Kabuklu({ children }: { children: ReactNode }) {
             <Kurabiye ince boyut={30} durum="pisti" style={{ transform: "rotate(-24deg)" }} />
             Fırından Taze
           </Link>
-          <Hakkinda />
+          <div className="flex flex-wrap items-center gap-x-2">
+            {ogrenci ? null : (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  gorunumAyarla("ogrenci");
+                  void git({ to: "/sor" });
+                }}
+              >
+                <Eye strokeWidth={1.75} aria-hidden />
+                {/* The full label does not fit beside "Hakkında" on a narrow phone. */}
+                <span className="min-[480px]:hidden" aria-hidden="true">
+                  Öğrenci görünümü
+                </span>
+                <span className="sr-only min-[480px]:not-sr-only">Öğrenci görünümünü önizle</span>
+              </Button>
+            )}
+            <Hakkinda />
+          </div>
         </div>
+        {ogrenci ? (
+          <div className="border-t border-karamel bg-hamur">
+            <p
+              role="status"
+              className={cn(SUTUN, "flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-kabuk")}
+            >
+              <span className="min-w-0">
+                <span className="font-medium">Öğrenci görünümü önizlemesi.</span> Öğrencinin
+                göreceği ekran budur; öğretmen araçları gizlendi.
+              </span>
+              <Button variant="outline" size="sm" onClick={ogretmeneDon}>
+                Öğretmen görünümüne dön
+              </Button>
+            </p>
+          </div>
+        ) : null}
       </header>
 
       <div className="yazdirma-gizle sticky top-0 z-30 border-y border-yumusak-cizgi bg-yumusak shadow-[0_2px_6px_rgb(31_41_55/0.06)]">
         <div className={cn(SUTUN, "flex items-center justify-between gap-4 py-2")}>
-          <DersCipleri />
+          <DersCipleri ogrenci={ogrenci} />
           <nav aria-label="Araçlar" className="hidden shrink-0 items-center gap-1 md:flex">
-            <IstasyonBaglantilari mobil={false} />
+            <IstasyonBaglantilari mobil={false} ogrenci={ogrenci} />
           </nav>
         </div>
       </div>
 
-      <main className={cn(SUTUN, "flex-1 py-8 md:py-10")}>{children}</main>
+      <main className={cn(SUTUN, "flex-1 py-8 md:py-10")}>
+        {ogrenci && ogretmenSayfasi(yol) ? <OgretmenSayfasiNotu onDon={ogretmeneDon} /> : children}
+      </main>
 
       <footer className="yazdirma-gizle border-t border-cizgi">
         <p className={cn(SUTUN, "py-6 text-[15px] text-ikincil")}>
@@ -270,9 +361,12 @@ export function Kabuklu({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Araçlar"
-        className="alt-gezinme yazdirma-gizle fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-cizgi bg-beyaz md:hidden"
+        className={cn(
+          "alt-gezinme yazdirma-gizle fixed inset-x-0 bottom-0 z-30 grid border-t border-cizgi bg-beyaz md:hidden",
+          ogrenci ? "grid-cols-1" : "grid-cols-3",
+        )}
       >
-        <IstasyonBaglantilari mobil />
+        <IstasyonBaglantilari mobil ogrenci={ogrenci} />
       </nav>
     </div>
   );

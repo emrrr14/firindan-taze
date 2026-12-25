@@ -1,14 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { DersFormu } from "@/components/DersFormu";
 import { Tepsi } from "@/components/Tepsi";
 import { Button } from "@/components/ui/button";
+import { useGorunum } from "@/lib/gorunum";
 import { serbestMi, useDers } from "@/lib/lesson-context";
 import { useProgramBilgisi } from "@/lib/use-program";
 
 const BASLIK = "Fırından Taze: aynı dersi paylaşan üç yapay zekâ aracı";
 const ACIKLAMA =
-  "Sınıfı ve konuyu bir kez seçin; ders hazırlığı, öğrenci sohbeti ve kompozisyon değerlendirme aynı dersi kullansın.";
+  "Dersinizi planlayın, öğrencilerin sorularını keşfedin ve değerlendirme sonuçlarını bir sonraki dersinize taşıyın: üç araç aynı dersi paylaşır.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,6 +33,38 @@ function AnaSayfa() {
   const meb = ders && !serbestMi(ders) ? ders : null;
   const bilgi = useProgramBilgisi(meb?.sinif, meb?.temaId, meb?.ciktiKodu);
   const odak = meb?.ciktiKodu ? (bilgi?.odak ?? null) : null;
+  const { gorunum } = useGorunum();
+
+  if (gorunum === "ogrenci") {
+    // The student preview: the lesson and the one tool a student uses.
+    return (
+      <div className={hazir ? "max-w-[640px]" : "invisible max-w-[640px]"}>
+        <p className="text-[15px] font-medium text-baglanti">Bugünün dersi</p>
+        {ders ? (
+          <>
+            <h1 className={BASLIK_SINIFI}>
+              {ders.sinif}. sınıf{meb ? ` ${meb.ders}` : ""}
+            </h1>
+            <p className="mt-2 break-words font-display text-[24px] font-medium leading-snug">
+              {ders.konu}
+            </p>
+            <p className="mt-4 max-w-[60ch]">
+              Takıldığın yeri sor. Düşünme ortağın cevabı söylemez; ipuçlarıyla senin bulmana yardım
+              eder.
+            </p>
+            <Button asChild className="mt-6">
+              <Link to="/sor">Soru sormaya başla</Link>
+            </Button>
+          </>
+        ) : (
+          <>
+            <h1 className={BASLIK_SINIFI}>Ders bekleniyor</h1>
+            <p className="mt-4 max-w-[60ch]">Öğretmenin bir ders seçince burada görünür.</p>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-10 min-[900px]:grid-cols-[5fr_7fr] min-[900px]:items-center min-[900px]:gap-12">
@@ -58,17 +91,25 @@ function AnaSayfa() {
               </p>
             )}
             <p className="mt-4 max-w-[70ch]">
-              Üç araç da bu dersi biliyor. Yapay zekâ hamuru hazırlar; son söz sizde.
+              Üç araç da bu dersi biliyor. Öğrencilerin sohbette ve yazılarında takıldığı yerler
+              ders planınıza öneri olarak döner. Yapay zekâ hamuru hazırlar; son söz sizde.
             </p>
-            <Button variant="secondary" className="mt-6" onClick={() => duzenleAyarla(true)}>
-              Dersi değiştir
-            </Button>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button asChild>
+                <Link to="/hazirla">Ders planına git</Link>
+              </Button>
+              <Button variant="secondary" onClick={() => duzenleAyarla(true)}>
+                Dersi değiştir
+              </Button>
+            </div>
           </>
         ) : (
           <>
             <h1 className={BASLIK_SINIFI}>Bugün hangi dersi pişiriyoruz?</h1>
             <p className="mt-4 max-w-[70ch]">
-              Sınıfı, dersi ve temayı bir kez seçin; üç araç da aynı dersle açılır.
+              Dersinizi planlayın, öğrencilerin sorularını keşfedin ve değerlendirme sonuçlarını bir
+              sonraki dersinize taşıyın. Sınıfı, dersi ve temayı bir kez seçin; üç araç da aynı
+              dersle açılır.
             </p>
             <div className="mt-6">
               <DersFormu

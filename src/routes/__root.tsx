@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Kabuklu } from "../components/Kabuklu";
+import { GorunumSaglayici } from "../components/GorunumSaglayici";
 import { DersSaglayici } from "../lib/lesson-context";
 
 function NotFoundComponent() {
@@ -132,9 +133,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <DersSaglayici>
-        <Kabuklu>
-          <Outlet />
-        </Kabuklu>
+        <GorunumSaglayici>
+          <Kabuklu>
+            <Outlet />
+          </Kabuklu>
+        </GorunumSaglayici>
       </DersSaglayici>
     </QueryClientProvider>
   );

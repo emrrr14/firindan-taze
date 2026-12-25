@@ -31,6 +31,7 @@ export function OlcutSecimi({
   tur,
   olcutler,
   ozel,
+  onerilen = false,
   varsayilanda,
   onTur,
   onOlcutler,
@@ -40,6 +41,8 @@ export function OlcutSecimi({
   olcutler: Olcut[];
   /** The teacher rewrote the criteria. */
   ozel: boolean;
+  /** The set was read from the words of a typed topic, not from a course. */
+  onerilen?: boolean;
   /** The lesson's own set is in use, untouched: nothing to reset. */
   varsayilanda: boolean;
   onTur: (tur: OlcutTuru) => void;
@@ -67,7 +70,7 @@ export function OlcutSecimi({
         <span className="min-w-0">
           <span className="font-medium">Ölçütler: </span>
           {OLCUT_SETLERI[tur].ad}
-          {ozel ? " (düzenlendi)" : ""}
+          {ozel ? " (düzenlendi)" : onerilen ? " (konunuza göre önerildi)" : ""}
           <span className="block text-[15px] text-ikincil">
             {olcutler.map((o) => o.ad).join(", ")}
           </span>

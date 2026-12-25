@@ -160,12 +160,178 @@ const DERS_TURLERI: Record<string, OlcutTuru> = {
   ingilizce: "yabanci-dil",
 };
 
-/**
- * The criteria a lesson starts with. A typed topic has no course, and its subject is not
- * guessed from its words: it starts with the general writing criteria and the teacher picks.
- */
+/** The criteria a lesson from the official programme starts with: its course decides. */
 export function dersinOlcutTuru(dersKodu: string | undefined): OlcutTuru {
   return (dersKodu && DERS_TURLERI[dersKodu]) || "genel";
+}
+
+// A typed topic has no course. Its subject is read from its words only when they leave no
+// doubt ("aritmetik ortalama ve ortanca"); otherwise the general writing criteria are used
+// and the teacher picks. Word beginnings, lower case; "!" marks a whole word.
+const KONU_SOZCUKLERI: Record<Exclude<OlcutTuru, "genel">, readonly string[]> = {
+  matematik: [
+    "matematik",
+    "aritmetik",
+    "ortalama",
+    "ortanca",
+    "medyan",
+    "kesir",
+    "ondalık",
+    "yüzde",
+    "oran!",
+    "orantı",
+    "denklem",
+    "eşitsizlik",
+    "üçgen",
+    "dörtgen",
+    "çokgen",
+    "çember",
+    "daire",
+    "geometri",
+    "olasılık",
+    "çarpma",
+    "bölme",
+    "toplama",
+    "çıkarma",
+    "çarpan",
+    "asal",
+    "rasyonel",
+    "üslü",
+    "karekök",
+    "cebir",
+    "fonksiyon",
+    "polinom",
+    "türev",
+    "integral",
+    "logaritma",
+    "trigonometri",
+    "istatistik",
+    "sayılar",
+    "sayıların",
+    "sayı!",
+    "problem",
+  ],
+  fen: [
+    "enerji",
+    "kuvvet",
+    "hücre",
+    "fotosentez",
+    "madde!",
+    "maddenin",
+    "ısı!",
+    "ısının",
+    "sıcaklık",
+    "elektrik",
+    "ışık",
+    "ışığ",
+    "ses!",
+    "sesin",
+    "basınç",
+    "gezegen",
+    "güneş",
+    "mevsim",
+    "dna!",
+    "asit",
+    "atom",
+    "molekül",
+    "element",
+    "bileşik",
+    "karışım",
+    "sürtünme",
+    "kütle",
+    "ağırlık",
+    "canlı",
+    "ekosistem",
+    "besin",
+    "sindirim",
+    "solunum",
+    "dolaşım",
+    "mıknatıs",
+    "kimyasal",
+    "fiziksel",
+    "evren",
+    "uzay",
+    "bitki",
+    "deney",
+  ],
+  turkce: [
+    "kompozisyon",
+    "paragraf",
+    "hikâye",
+    "hikaye",
+    "öykü",
+    "şiir",
+    "roman!",
+    "masal",
+    "noktalama",
+    "yazım",
+    "fiil",
+    "sıfat",
+    "zamir",
+    "zarf!",
+    "cümle",
+    "edebiyat",
+    "atasöz",
+    "deyim",
+    "sözcük",
+    "anlatım",
+  ],
+  sosyal: [
+    "tarih",
+    "coğrafya",
+    "osmanlı",
+    "cumhuriyet",
+    "atatürk",
+    "savaş",
+    "devlet",
+    "anayasa",
+    "demokrasi",
+    "vatandaş",
+    "nüfus",
+    "göç!",
+    "göçler",
+    "harita",
+    "kültür",
+    "ekonomi",
+    "ticaret",
+    "medeniyet",
+    "uygarlık",
+    "inkılap",
+    "felsefe",
+    "ahlak",
+    "hukuk",
+    "toplum",
+    "kıta",
+  ],
+  "yabanci-dil": ["ingilizce", "english", "almanca", "fransızca", "tense", "grammar", "vocabulary"],
+};
+
+/**
+ * The criteria set a typed topic points to, or "genel" when its words do not single out
+ * one subject. One subject must have more matching words than every other.
+ */
+export function konununOlcutTuru(konu: string | undefined): OlcutTuru {
+  if (!konu) return "genel";
+  const sozcukler = konu
+    .toLocaleLowerCase("tr")
+    .split(/[^\p{L}]+/u)
+    .filter(Boolean);
+  let secilen: OlcutTuru = "genel";
+  let enCok = 0;
+  let esit = false;
+  for (const [tur, kokler] of Object.entries(KONU_SOZCUKLERI) as [OlcutTuru, readonly string[]][]) {
+    const sayi = sozcukler.filter((s) =>
+      kokler.some((k) => (k.endsWith("!") ? s === k.slice(0, -1) : s.startsWith(k))),
+    ).length;
+    if (sayi > enCok) {
+      secilen = tur;
+      enCok = sayi;
+      esit = false;
+    } else if (sayi === enCok && sayi > 0) {
+      esit = true;
+    }
+  }
+  return enCok > 0 && !esit ? secilen : "genel";
 }
 
 export function setinOlcutleri(tur: OlcutTuru): Olcut[] {

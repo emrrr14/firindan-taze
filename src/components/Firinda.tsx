@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Kurabiye } from "@/components/Kurabiye";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const KATMAN = "col-start-1 row-start-1";
@@ -24,10 +25,32 @@ function useGecenSaniye(): number {
  * message that says what is being prepared. The answer arrives in one piece, so there is
  * no percentage: after 5 s the elapsed time shows, after 20 s a line says it is taking long.
  */
-export function Firinda({ mesaj, className }: { mesaj: string; className?: string }) {
+export function Firinda({
+  mesaj,
+  className,
+  onVazgec,
+}: {
+  mesaj: string;
+  className?: string;
+  /** Shows "Vazgeç": the wait ends and the late answer is dropped. */
+  onVazgec?: () => void;
+}) {
   const saniye = useGecenSaniye();
   return (
-    <div role="status" className={cn("flex items-center gap-3 text-kabuk", className)}>
+    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", className)}>
+      <FirindaDurumu mesaj={mesaj} saniye={saniye} />
+      {onVazgec ? (
+        <Button type="button" variant="ghost" size="sm" onClick={onVazgec}>
+          Vazgeç
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function FirindaDurumu({ mesaj, saniye }: { mesaj: string; saniye: number }) {
+  return (
+    <div role="status" className="flex min-w-0 items-center gap-3 text-kabuk">
       <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
         {[0, 1, 2].map((i) => {
           const gecikme = { animationDelay: `${i * 0.18}s` };
@@ -66,7 +89,7 @@ export function Firinda({ mesaj, className }: { mesaj: string; className?: strin
         ) : null}
         {saniye >= 20 ? (
           <span className="block text-[15px] text-ikincil">
-            Biraz uzun sürdü; hâlâ hazırlanıyor.
+            Yanıt beklenenden uzun sürüyor; hâlâ hazırlanıyor.
           </span>
         ) : null}
       </span>

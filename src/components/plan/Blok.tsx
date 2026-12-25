@@ -32,6 +32,7 @@ export function Blok({
   onOnayiGeriAl,
   onYeniden,
   onCikar,
+  onUretimiBirak,
   children,
 }: {
   baslik: string;
@@ -40,6 +41,8 @@ export function Blok({
   onayli: boolean;
   /** This block is being regenerated right now. */
   uretiliyor: boolean;
+  /** Ends the wait for the regeneration; the section stays as it was. */
+  onUretimiBirak?: () => void;
   /** Some request is running, so actions that start another are off. */
   kilitli: boolean;
   duzenleniyor: boolean;
@@ -86,7 +89,11 @@ export function Blok({
       </div>
 
       {uretiliyor ? (
-        <Firinda mesaj={`${kisaAd} yeniden hazırlanıyor…`} className="py-6" />
+        <Firinda
+          mesaj={`${kisaAd} yeniden hazırlanıyor…`}
+          className="py-6"
+          {...(onUretimiBirak ? { onVazgec: onUretimiBirak } : {})}
+        />
       ) : duzenleniyor ? (
         <Duzenleyici alanlar={alanlar} onKaydet={onKaydet} onVazgec={onVazgec} />
       ) : (

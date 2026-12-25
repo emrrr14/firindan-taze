@@ -2,6 +2,7 @@ import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 
 import { METIN_MODELI, PLAN_MODELI } from "./ai-model.server";
 import type { HataKodu, Sonuc } from "./hatalar";
+import { yabanciYaziVar } from "./yazi-denetimi";
 
 export type JsonSema = Record<string, unknown>;
 export type Ileti = { role: "user" | "assistant"; content: string };
@@ -29,7 +30,7 @@ async function modelCagir(
     ? await streamResponse({
         ...ortak,
         model: PLAN_MODELI,
-        reasoning: { effort: "none" },
+        reasoning: { effort: "low" },
         text: { ...ortak.text, verbosity: "low" },
       })
     : await streamResponse({
@@ -67,8 +68,9 @@ function icerikReddi(e: GatewayError): boolean {
 
 /**
  * Ask the model for strict-schema JSON and validate it. One automatic retry when the
- * JSON does not pass validation, then the typed error "invalid". A content refusal is
- * also retried once, then reported with `reddedildi`.
+ * JSON does not pass validation, then the typed error "invalid". An answer with a word in
+ * another alphabet (a model slip) counts as not valid, unless the request itself had one.
+ * A content refusal is also retried once, then reported with `reddedildi`.
  */
 export async function jsonIste<T>(o: {
   /** Short tool name for logs. */
@@ -77,13 +79,19 @@ export async function jsonIste<T>(o: {
   girdi: Ileti[];
   ad: string;
   sema: JsonSema;
-  /** The fast model without reasoning: lesson plans and sample essays. Chat and evaluation never. */
+  /** The fast model with light reasoning: lesson plans and sample essays. Chat and evaluation never. */
   hizli?: boolean;
   dogrula: (ham: unknown) => T | null;
 }): Promise<Sonuc<T>> {
+  const girdideYabanciYazi = yabanciYaziVar([o.sistem, o.girdi]);
   for (let deneme = 0; deneme < 2; deneme++) {
     try {
-      const veri = o.dogrula(await modelCagir(o.sistem, o.girdi, o.ad, o.sema, o.hizli === true));
+      const ham = await modelCagir(o.sistem, o.girdi, o.ad, o.sema, o.hizli === true);
+      if (!girdideYabanciYazi && yabanciYaziVar(ham)) {
+        console.error(`${o.etiket}: answer had a word in another alphabet; asking again`);
+        continue;
+      }
+      const veri = o.dogrula(ham);
       if (veri !== null) return { ok: true, veri };
     } catch (e) {
       // Log only the error kind: never the user's text or the model's output.

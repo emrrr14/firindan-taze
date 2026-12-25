@@ -106,10 +106,11 @@ function programKurallari(b: ProgramBilgisi, sure: number): string {
 }
 
 function ortakKurallar(sinif: number, sure: number): string {
-  return `- Türkçe yaz. Dili ve derinliği ${sinif}. sınıf öğrencisinin yaşına göre ayarla.
+  return `- Türkçe yaz; başka dilden ya da başka alfabeden sözcük kullanma. Dili ve derinliği ${sinif}. sınıf öğrencisinin yaşına göre ayarla. Bütün cümleler noktalama işaretiyle bitsin.
 - Türkiye'deki öğretim programının bu sınıf düzeyindeki kapsamının dışına çıkma. Kazanım kodu ya da resmî belge numarası uydurma.
 - Hedefler gözlenebilir bir fiille bitsin (… açıklar, … karşılaştırır, … hesaplar). Hedefin başına fiil ya da iki nokta koyma.
 - Tam 5 slayt yaz: merak uyandıran giriş, kavram, örnek, uygulama, özet ve çıkış. Her slayt için sınıfta gerçekten gösterilebilecek tek bir somut görsel öner.
+- Giriş slaytının soruları bu dersin kavramlarına götürsün; dersin kapsamında olmayan bir kavramı sorma. Örnek slaytında sayılarla ya da somut bir durumla gerçek bir örnek ver. Uygulama slaytında öğrencinin üzerinde çalışacağı veriyi ya da durumu maddelerin içine yaz; elde olmayan bir listeye, tabloya ya da çalışma kâğıdına gönderme yapma. Son slayt tek bir çıkış sorusuyla bitsin.
 - Slayt maddeleri sınıfa yansıtılır ve öğrenci okur: öğrenciye doğrudan seslenen kısa bilgi ya da sorular yaz (doğru örnek: "Top her sıçrayışta neden daha az yükseliyor?"). Maddelerde süre, "öğrenciler", "öğrencilerden" ya da öğretmene yönerge geçmesin (yanlış örnek: "Öğrenciler tahminlerini bir cümleyle yazsın."). Her slaytta tek bir ana düşünce olsun; uzun paragraf yazma.
 - Öğretmenin yapacaklarını yalnızca ogretmenNotu alanına yaz. Her slaytın süresini sureDk alanına tam dakika olarak yaz: beş slaytın sureDk toplamı ${sure} dakika olsun ve hiçbir slayt ${EN_AZ_SLAYT_SURESI} dakikadan kısa olmasın.
 - Tartışma soruları tek doğru cevabı olmayan, öğrenciyi düşündüren sorular olsun.

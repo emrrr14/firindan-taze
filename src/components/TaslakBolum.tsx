@@ -24,12 +24,15 @@ export function DurumRozeti({ onayli }: { onayli: boolean }) {
 
 /** A part of AI output: dough-coloured draft until the teacher approves it. */
 export function TaslakBolum({
+  id,
   baslik,
   onayli,
   onOnayla,
   eylemler,
   children,
 }: {
+  /** Anchor for in-page links; the sticky lesson strip is cleared when jumping to it. */
+  id?: string;
   baslik: string;
   onayli: boolean;
   onOnayla: () => void;
@@ -39,9 +42,10 @@ export function TaslakBolum({
 }) {
   return (
     <section
+      id={id}
       aria-label={baslik}
       className={cn(
-        "rounded-card border p-4 transition-colors duration-200 sm:p-5",
+        "scroll-mt-28 rounded-card border p-4 transition-colors duration-200 sm:p-5",
         onayli ? "border-solid border-bal bg-beyaz" : "border-dashed border-karamel bg-hamur",
       )}
     >

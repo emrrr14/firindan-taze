@@ -76,6 +76,9 @@ import { cn } from "@/lib/utils";
 const BASLIK = "Kompozisyon değerlendirme | Fırından Taze";
 const ACIKLAMA = "Kompozisyonu yapıştır, yapılandırılmış geri bildirim al.";
 
+const BOLUM_BAGI =
+  "inline-flex min-h-11 items-center rounded-full border border-yumusak-cizgi bg-yumusak px-4 py-2 text-[16px] text-kabuk transition-colors hover:bg-beyaz";
+
 export const Route = createFileRoute("/degerlendir")({
   head: () => ({
     meta: [
@@ -172,7 +175,7 @@ function tumMetin(k: Kayit, sirali: { yorum: Yorum; no: number }[]): string {
 function DegerlendirSayfasi() {
   const { ders, hazir, dersiAyarla } = useDers();
   const cagir = useServerFn(kompozisyon);
-  const { mesgul, hata, calistir, hatayiTemizle } = useIstek(cagir);
+  const { mesgul, hata, calistir, iptal, hatayiTemizle } = useIstek(cagir);
   const ornekCagir = useServerFn(ornekKompozisyon);
   const ornekIstegi = useIstek(ornekCagir);
   const kimlik = useId();
@@ -193,6 +196,7 @@ function DegerlendirSayfasi() {
   const [ornekOnayi, setOrnekOnayi] = useState(false);
   const [geriAl, setGeriAl] = useState<KompozisyonTaslagi | null>(null);
   const [ornekDurumu, setOrnekDurumu] = useState<"yok" | "yuklendi" | "geri-alindi">("yok");
+  const [iptalBilgisi, setIptalBilgisi] = useState<string | null>(null);
   const [planaEkleAcik, setPlanaEkleAcik] = useState(false);
   // The plan the activity went into, while this page stays open: "Planı aç" opens that one.
   const [eklenenPlanId, setEklenenPlanId] = useState<string | null>(null);
@@ -225,10 +229,14 @@ function DegerlendirSayfasi() {
   taslakRef.current = taslak;
   const metin = taslak.metin;
   const yonerge = taslak.yonerge;
-  const olcutSecimi = etkinOlcutler(taslak, ders && !serbestMi(ders) ? ders.dersKodu : undefined);
+  const olcutSecimi =
+    ders && serbestMi(ders)
+      ? etkinOlcutler(taslak, undefined, ders.konu)
+      : etkinOlcutler(taslak, ders?.dersKodu);
 
   // Typing in either field ends the chance to undo a loaded sample: the form has moved on.
   function formDegisti() {
+    setIptalBilgisi(null);
     setFormHata(null);
     setKisiselUyari(false);
     setGeriAl(null);
@@ -471,6 +479,7 @@ function DegerlendirSayfasi() {
                 tur={olcutSecimi.tur}
                 olcutler={olcutSecimi.olcutler}
                 ozel={olcutSecimi.ozel}
+                onerilen={olcutSecimi.onerilen}
                 varsayilanda={taslak.olcutTuru === null && taslak.olcutler === null}
                 onTur={(tur) => {
                   setTaslak((t) => olcutTuruSec(t, tur));
@@ -502,7 +511,12 @@ function DegerlendirSayfasi() {
                   </Button>
                 </div>
                 {ornekIstegi.mesgul && ornekIstegi.hata !== "timeout" ? (
-                  <Firinda mesaj="Bu derse uygun örnek öğrenci metni hazırlanıyor…" />
+                  <Firinda
+                    mesaj="Bu derse uygun örnek öğrenci metni hazırlanıyor…"
+                    onVazgec={() => {
+                      if (ornekIstegi.iptal()) setIptalBilgisi("Örnek isteği iptal edildi.");
+                    }}
+                  />
                 ) : null}
                 {ornekDurumu !== "yok" ? (
                   <p role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -538,7 +552,15 @@ function DegerlendirSayfasi() {
                   Geri bildirim hazırla
                 </Button>
                 {mesgul && hata !== "timeout" ? (
-                  <Firinda mesaj="Metin analiz ediliyor, geri bildirim hazırlanıyor…" />
+                  <Firinda
+                    mesaj="Metin analiz ediliyor, geri bildirim hazırlanıyor…"
+                    onVazgec={() => {
+                      if (iptal()) setIptalBilgisi("Değerlendirme iptal edildi; metniniz duruyor.");
+                    }}
+                  />
+                ) : null}
+                {iptalBilgisi && !mesgul && !ornekIstegi.mesgul ? (
+                  <p role="status">{iptalBilgisi}</p>
                 ) : null}
               </div>
             </form>
@@ -684,6 +706,28 @@ function DegerlendirSayfasi() {
         <p className="mt-1">
           {kayit.sinif}. sınıf{kayit.yonerge ? `, ${kayit.yonerge}` : ""}
         </p>
+        <nav aria-label="Değerlendirmenin bölümleri" className="mt-4 flex flex-col gap-2">
+          <p className="font-medium">
+            {kayit.yorumlar.filter((y) => y.tur === "guclu").length} güçlü yön ·{" "}
+            {kayit.yorumlar.filter((y) => y.tur === "gelistir").length} geliştirme önerisi
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {[
+              ["olcutler", "Ölçütler"],
+              ["metin-geri-bildirim", "Metin üzerinde geri bildirim"],
+              ["ogrenciye-not", "Öğrenciye not"],
+              ...(tespit && (sinyalDurumu === "yeni" || sinyalDurumu === "eklendi")
+                ? [["pekistirme", "Pekiştirme etkinliği"]]
+                : []),
+            ].map(([hedef, ad]) => (
+              <li key={hedef}>
+                <a href={`#${hedef}`} className={BOLUM_BAGI}>
+                  {ad}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         {ders && ders.sinif !== kayit.sinif ? (
           <div
             role="status"
@@ -700,6 +744,7 @@ function DegerlendirSayfasi() {
 
       <div>
         <TaslakBolum
+          id="olcutler"
           baslik="Ölçütler"
           onayli={kayit.onay.olcutler}
           onOnayla={() => guncelle((k) => ({ ...k, onay: { ...k.onay, olcutler: true } }))}
@@ -756,6 +801,7 @@ function DegerlendirSayfasi() {
       </div>
 
       <TaslakBolum
+        id="metin-geri-bildirim"
         baslik="Metin üzerinde geri bildirim"
         onayli={kayit.onay.yorumlar}
         onOnayla={() => guncelle((k) => ({ ...k, onay: { ...k.onay, yorumlar: true } }))}
@@ -839,6 +885,7 @@ function DegerlendirSayfasi() {
 
       <div>
         <TaslakBolum
+          id="ogrenciye-not"
           baslik="Öğrenciye not"
           onayli={kayit.onay.not}
           onOnayla={() => {
@@ -881,7 +928,7 @@ function DegerlendirSayfasi() {
           />
         </TaslakBolum>
         {tespit && (sinyalDurumu === "yeni" || sinyalDurumu === "eklendi") ? (
-          <div className="mt-4 max-w-[760px]">
+          <div id="pekistirme" className="mt-4 max-w-[760px] scroll-mt-28">
             <SinyalKarti yanilgi={tespit.yanilgi} etkinlik={tespit.etkinlik}>
               {sinyalDurumu === "eklendi" ? (
                 <p role="status">
@@ -980,6 +1027,7 @@ function DegerlendirSayfasi() {
           acik={planaEkleAcik}
           adaylar={adayPlanlar}
           aciklama={planAciklamasi}
+          onceHazirla={eslesenPlanlar.length === 0 && anahtar === tespit.anahtar}
           onKapat={() => setPlanaEkleAcik(false)}
           onEkle={(planId, sureler) => {
             // Into the chosen plan, as a draft section; the same finding is never added twice.

@@ -46,9 +46,9 @@ export function ornekUzunlugu(sinif: number): { enAz: number; enCok: number } {
 
 function ortakKurallar(sinif: number): string {
   const { enAz, enCok } = ornekUzunlugu(sinif);
-  return `- yonerge: bu dersin konusuna uygun, öğrenciden kısa bir açıklama ya da görüş yazısı isteyen tek cümlelik ödev yönergesi (en çok 160 karakter). Derse göre biçimi seç: matematikte bir kavramı kendi örneğiyle açıklatmak, fen bilimlerinde günlük hayattan bir olayı açıklatmak, Türkçede bir görüşü savundurmak, sosyal bilimlerde neden ve sonuç açıklatmak gibi. Yabancı dil dersinde yönergeyi Türkçe, öğrenci metnini o dilde ve sınıf düzeyinde yaz.
+  return `- yonerge: bu dersin konusuna uygun, öğrenciden kısa bir açıklama ya da görüş yazısı isteyen tek cümlelik ödev yönergesi (en çok 160 karakter). Derse göre biçimi seç: matematikte bir kavramı kendi örneğiyle açıklatmak, fen bilimlerinde günlük hayattan bir olayı açıklatmak, Türkçede bir görüşü savundurmak, sosyal bilimlerde neden ve sonuç açıklatmak gibi. Yabancı dil dersinde yönergeyi Türkçe, öğrenci metnini o dilde ve sınıf düzeyinde yaz. Yönergeyi öğretmen yazar: yazım ve noktalama hatası içermez.
 - metin: ${sinif}. sınıf öğrencisinin bu yönergeye yazdığı ${enAz} ile ${enCok} kelime arası metin, 2 ya da 3 paragraf. Bir öğrencinin defterinden aktarılmış gibi olsun: süslü geçişler, kusursuz anlatım ve yapay zekâ üslubu olmasın.
-- Metnin gerçek bir güçlü yanı olsun (doğru ve somut bir açıklama ya da iyi bir örnek) ve gerçek zayıf yanları olsun: 2 ya da 3 yazım ya da noktalama hatası, bir belirsiz ya da tekrar eden cümle ve bu konuda bu yaşta sık görülen TEK bir kavram yanılgısı (yanlış bilgi ya da yanlış genelleme).
+- Metnin gerçek bir güçlü yanı olsun (doğru ve somut bir açıklama ya da iyi bir örnek) ve gerçek zayıf yanları olsun: yalnızca metin alanında, bu yaşta sık görülen 2 ya da 3 yazım ya da noktalama hatası ("herkez", "yanlız", "bir şey" yerine "birşey", ayrı yazılması gereken "de" ekini bitişik yazmak gibi), bir belirsiz ya da tekrar eden cümle ve bu konuda bu yaşta sık görülen TEK bir kavram yanılgısı (yanlış bilgi ya da yanlış genelleme).
 - Öğrenci adı, okul adı ya da kişisel bilgi yazma. Öğretmene not, açıklama, başlık etiketi ya da düzeltme ekleme: metin alanında yalnızca öğrencinin yazısı olsun.
 - Öğrenme çıktısı ya da kazanım kodu yazma.`;
 }
