@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { HataKodu } from "./hatalar";
+
 // Client-safe schemas shared by the browser and the server.
 
 const metin = z.string().trim().min(1).max(600);
@@ -82,17 +84,10 @@ export const DersPlaniIstekSema = PlanGirdiSema.extend({
 });
 export type DersPlaniIstek = z.infer<typeof DersPlaniIstekSema>;
 
-export type HataKodu = "network" | "timeout" | "limit" | "invalid" | "hata";
+export type { HataKodu } from "./hatalar";
+export { HATA_MESAJLARI } from "./hatalar";
 
 export type DersPlaniSonuc =
   | { ok: true; tur: "plan"; plan: Plan }
   | { ok: true; tur: "yama"; yama: Yama }
   | { ok: false; hata: HataKodu };
-
-export const HATA_MESAJLARI: Record<HataKodu, string> = {
-  network: "Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.",
-  timeout: "Yanıt gecikti. Yeniden deneyin.",
-  limit: "Çok sık istek geldi. Birkaç dakika sonra yeniden deneyin.",
-  invalid: "Yanıt beklenen biçimde gelmedi. Yeniden deneyin.",
-  hata: "Yanıt üretilemedi. Biraz sonra yeniden deneyin.",
-};

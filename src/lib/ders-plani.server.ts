@@ -1,7 +1,7 @@
-import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
+import type { JsonSema } from "./ai-json.server";
+import { jsonIste } from "./ai-json.server";
 import { z } from "zod";
 
-import { METIN_MODELI } from "./ai-model.server";
 import {
   HedeflerSema,
   KavramlarSema,
@@ -11,12 +11,9 @@ import {
   type BlokId,
   type DersPlaniIstek,
   type DersPlaniSonuc,
-  type HataKodu,
   type Yama,
 } from "./plan-schema";
 import { slaytSirasi } from "./plan-blocks";
-
-type JsonSema = Record<string, unknown>;
 
 const yazi = (description: string): JsonSema => ({ type: "string", description });
 const nesne = (properties: Record<string, JsonSema>): JsonSema => ({
@@ -33,7 +30,7 @@ const dizi = (items: JsonSema, description: string): JsonSema => ({
 
 const SEMALAR = {
   hedefler: dizi(
-    yazi("Gözlenebilir bir fiille başlayan tek bir öğrenme hedefi."),
+    yazi("Gözlenebilir bir fiille biten, tek cümlelik bir öğrenme hedefi."),
     "Tam 3 öğrenme hedefi.",
   ),
   kavramlar: dizi(
@@ -81,7 +78,7 @@ export function sistemIstemi(g: Pick<DersPlaniIstek, "sinif" | "konu" | "ders" |
 Kurallar:
 - Türkçe yaz. Dili ve derinliği ${g.sinif}. sınıf öğrencisinin yaşına göre ayarla.
 - Türkiye'deki öğretim programının bu sınıf düzeyindeki kapsamının dışına çıkma. Kazanım kodu ya da resmî belge numarası uydurma.
-- Hedefler gözlenebilir bir fiille başlasın (açıklar, karşılaştırır, hesaplar gibi).
+- Hedefler gözlenebilir bir fiille bitsin (… açıklar, … karşılaştırır, … hesaplar). Hedefin başına fiil ya da iki nokta koyma.
 - Tam 5 slayt yaz: merak uyandıran giriş, kavram, örnek, uygulama, özet ve çıkış. Her slayt için sınıfta gerçekten gösterilebilecek tek bir somut görsel öner.
 - Tartışma soruları tek doğru cevabı olmayan, öğrenciyi düşündüren sorular olsun.
 - Bu konuda öğrencilerin sık düştüğü bir kavram yanılgısını ve nasıl ele alınacağını yaz.
@@ -142,54 +139,15 @@ function hedefSec(istek: DersPlaniIstek): Hedef {
   };
 }
 
-async function modelCagir(sistem: string, hedef: Hedef): Promise<unknown> {
-  const akis = await streamResponse({
-    model: METIN_MODELI,
-    instructions: sistem,
-    input: [{ role: "user", content: hedef.kullanici }],
-    reasoning: { effort: "low" },
-    text: { format: { type: "json_schema", name: hedef.ad, schema: hedef.sema, strict: true } },
-  });
-
-  let metin = "";
-  let tamamlandi = false;
-  for await (const olay of akis) {
-    if (olay.type === "response.output_text.delta") metin += olay.delta;
-    else if (olay.type === "response.completed") tamamlandi = true;
-  }
-  if (!tamamlandi) return null;
-  try {
-    return JSON.parse(metin) as unknown;
-  } catch {
-    return null;
-  }
-}
-
-function hataKodu(e: GatewayError): HataKodu {
-  if (e.code === "rate_limited") return "limit";
-  if (e.code === "timeout") return "timeout";
-  if (e.code === "network_error") return "network";
-  return "hata";
-}
-
 export async function dersPlaniUret(istek: DersPlaniIstek): Promise<DersPlaniSonuc> {
-  const sistem = sistemIstemi(istek);
   const hedef = hedefSec(istek);
-
-  // One automatic retry when the model's JSON does not pass validation.
-  for (let deneme = 0; deneme < 2; deneme++) {
-    try {
-      const sonuc = hedef.dogrula(await modelCagir(sistem, hedef));
-      if (sonuc) return sonuc;
-    } catch (e) {
-      // Log only the error kind: never the teacher's text or the model's output.
-      if (e instanceof GatewayError) {
-        console.error("ders-plani gateway error:", e.name, e.code, e.httpStatus ?? "");
-        return { ok: false, hata: hataKodu(e) };
-      }
-      console.error("ders-plani error:", e instanceof Error ? e.name : "unknown");
-      return { ok: false, hata: "hata" };
-    }
-  }
-  return { ok: false, hata: "invalid" };
+  const sonuc = await jsonIste({
+    etiket: "ders-plani",
+    sistem: sistemIstemi(istek),
+    girdi: [{ role: "user", content: hedef.kullanici }],
+    ad: hedef.ad,
+    sema: hedef.sema,
+    dogrula: hedef.dogrula,
+  });
+  return sonuc.ok ? sonuc.veri : sonuc;
 }

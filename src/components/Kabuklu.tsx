@@ -66,7 +66,15 @@ function DersCipleri() {
   const { ders, hazir, dersiAyarla } = useDers();
   const [acik, setAcik] = useState(false);
 
-  if (!hazir) return <div className="min-h-11" />;
+  if (!hazir) {
+    // Same-size placeholders so the strip does not jump when the saved lesson is read.
+    return (
+      <div className="flex min-w-0 items-center gap-2" aria-hidden="true">
+        <div className="h-11 w-[104px] rounded-full border border-cizgi bg-tereyagi" />
+        <div className="h-11 w-[176px] rounded-full border border-cizgi bg-tereyagi" />
+      </div>
+    );
+  }
 
   return (
     <Dialog open={acik} onOpenChange={setAcik}>

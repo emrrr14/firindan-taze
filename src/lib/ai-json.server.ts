@@ -1,0 +1,76 @@
+import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
+
+import { METIN_MODELI } from "./ai-model.server";
+import type { HataKodu, Sonuc } from "./hatalar";
+
+export type JsonSema = Record<string, unknown>;
+export type Ileti = { role: "user" | "assistant"; content: string };
+
+async function modelCagir(
+  sistem: string,
+  girdi: Ileti[],
+  ad: string,
+  sema: JsonSema,
+): Promise<unknown> {
+  const akis = await streamResponse({
+    model: METIN_MODELI,
+    instructions: sistem,
+    input: girdi.map((m) =>
+      m.role === "assistant"
+        ? { role: "assistant" as const, content: [{ type: "output_text" as const, text: m.content }] }
+        : { role: "user" as const, content: m.content },
+    ),
+    reasoning: { effort: "low" },
+    text: { format: { type: "json_schema", name: ad, schema: sema, strict: true } },
+  });
+
+  let metin = "";
+  let tamamlandi = false;
+  for await (const olay of akis) {
+    if (olay.type === "response.output_text.delta") metin += olay.delta;
+    else if (olay.type === "response.completed") tamamlandi = true;
+  }
+  if (!tamamlandi) return null;
+  try {
+    return JSON.parse(metin) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function hataKodu(e: GatewayError): HataKodu {
+  if (e.code === "rate_limited") return "limit";
+  if (e.code === "timeout") return "timeout";
+  if (e.code === "network_error") return "network";
+  return "hata";
+}
+
+/**
+ * Ask the model for strict-schema JSON and validate it. One automatic retry when the
+ * JSON does not pass validation, then the typed error "invalid".
+ */
+export async function jsonIste<T>(o: {
+  /** Short tool name for logs. */
+  etiket: string;
+  sistem: string;
+  girdi: Ileti[];
+  ad: string;
+  sema: JsonSema;
+  dogrula: (ham: unknown) => T | null;
+}): Promise<Sonuc<T>> {
+  for (let deneme = 0; deneme < 2; deneme++) {
+    try {
+      const veri = o.dogrula(await modelCagir(o.sistem, o.girdi, o.ad, o.sema));
+      if (veri !== null) return { ok: true, veri };
+    } catch (e) {
+      // Log only the error kind: never the user's text or the model's output.
+      if (e instanceof GatewayError) {
+        console.error(`${o.etiket} gateway error:`, e.name, e.code, e.httpStatus ?? "");
+        return { ok: false, hata: hataKodu(e) };
+      }
+      console.error(`${o.etiket} error:`, e instanceof Error ? e.name : "unknown");
+      return { ok: false, hata: "hata" };
+    }
+  }
+  return { ok: false, hata: "invalid" };
+}

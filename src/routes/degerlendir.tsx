@@ -1,6 +1,41 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { Check, ClipboardCheck, Copy, Minus, Pencil, Plus, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { z } from "zod";
 
-import { BosArac } from "@/components/BosArac";
+import { DersGerekli } from "@/components/DersGerekli";
+import { Firinda } from "@/components/Firinda";
+import { HataKutusu } from "@/components/HataKutusu";
+import { Kirintilar } from "@/components/Kirintilar";
+import { TaslakBolum } from "@/components/TaslakBolum";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { alintilariEsle, paragraflar } from "@/lib/alinti-esle";
+import { kompozisyon } from "@/lib/kompozisyon.functions";
+import {
+  KISA_MESAJI,
+  KOMPOZISYON_DEGIL_MESAJI,
+  OLCUT_ADLARI,
+  kelimeSayisi,
+} from "@/lib/kompozisyon-schema";
+import { useDers } from "@/lib/lesson-context";
+import { ORNEK_KOMPOZISYON, ORNEK_YONERGE } from "@/lib/ornek-kompozisyon";
+import { useIstek } from "@/lib/use-istek";
+import { cn } from "@/lib/utils";
 
 const BASLIK = "Kompozisyon değerlendirme | Fırından Taze";
 const ACIKLAMA = "Kompozisyonu yapıştır, yapılandırılmış geri bildirim al.";
@@ -19,6 +54,555 @@ export const Route = createFileRoute("/degerlendir")({
   component: DegerlendirSayfasi,
 });
 
+// sessionStorage only: the result contains student writing.
+const ANAHTAR = "firindan-taze:degerlendirme";
+
+const YorumSema = z.object({
+  id: z.number(),
+  alinti: z.string(),
+  tur: z.enum(["guclu", "gelistir"]),
+  yorum: z.string(),
+  ornek: z.string().optional(),
+});
+type Yorum = z.infer<typeof YorumSema>;
+
+const KayitSema = z.object({
+  sinif: z.number(),
+  yonerge: z.string(),
+  metin: z.string(),
+  olcutler: z
+    .array(z.object({ taslak: z.number(), puan: z.number().min(1).max(5), gerekce: z.string() }))
+    .length(4),
+  yorumlar: z.array(YorumSema),
+  not: z.string(),
+  onay: z.object({ olcutler: z.boolean(), yorumlar: z.boolean(), not: z.boolean() }),
+});
+type Kayit = z.infer<typeof KayitSema>;
+
+function kayitOku(): Kayit | null {
+  try {
+    const ham = window.sessionStorage.getItem(ANAHTAR);
+    if (!ham) return null;
+    const r = KayitSema.safeParse(JSON.parse(ham));
+    return r.success ? r.data : null;
+  } catch {
+    return null;
+  }
+}
+
+const TUR_ADI = { guclu: "Güçlü", gelistir: "Geliştir" } as const;
+
+function TurRozeti({ tur, no }: { tur: Yorum["tur"]; no: number }) {
+  const Simge = tur === "guclu" ? Check : Pencil;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[14px] font-semibold",
+        tur === "guclu" ? "bg-fistik-acik text-fistik" : "bg-tereyagi text-karamel",
+      )}
+    >
+      <Simge className="size-4" strokeWidth={1.75} aria-hidden />
+      {no}. {TUR_ADI[tur]}
+    </span>
+  );
+}
+
+function YorumKarti({ yorum, no, onKaldir }: { yorum: Yorum; no: number; onKaldir: () => void }) {
+  return (
+    <li className="rounded-control border border-cizgi bg-beyaz p-3 text-[16px]">
+      <TurRozeti tur={yorum.tur} no={no} />
+      <p className="mt-1.5">{yorum.yorum}</p>
+      {yorum.ornek ? (
+        <p className="mt-1.5">
+          <span className="font-semibold">Örnek: </span>
+          {yorum.ornek}
+        </p>
+      ) : null}
+      <Button
+        variant="link"
+        className="mt-1 px-0 text-[15px]"
+        aria-label={`${no}. yorumu kaldır`}
+        onClick={onKaldir}
+      >
+        <X strokeWidth={1.75} aria-hidden />
+        Kaldır
+      </Button>
+    </li>
+  );
+}
+
+function tumMetin(k: Kayit, sirali: { yorum: Yorum; no: number }[]): string {
+  const isaret = (onayli: boolean) => (onayli ? "" : " (taslak)");
+  return [
+    `Kompozisyon geri bildirimi: ${k.sinif}. sınıf${k.yonerge ? `, ${k.yonerge}` : ""}`,
+    "",
+    `Ölçütler${isaret(k.onay.olcutler)}`,
+    ...k.olcutler.map((o, i) => `- ${OLCUT_ADLARI[i] ?? ""}: ${o.puan} / 5. ${o.gerekce}`),
+    "",
+    `Metin üzerinde geri bildirim${isaret(k.onay.yorumlar)}`,
+    ...sirali.map(
+      ({ yorum, no }) =>
+        `${no}. ${TUR_ADI[yorum.tur]}: "${yorum.alinti}" ${yorum.yorum}${yorum.ornek ? ` Örnek: ${yorum.ornek}` : ""}`,
+    ),
+    "",
+    `Öğrenciye not${isaret(k.onay.not)}`,
+    k.not,
+  ].join("\n");
+}
+
 function DegerlendirSayfasi() {
-  return <BosArac baslik="Kompozisyon değerlendirme" kimIcin="Öğretmen için" />;
+  const { ders, hazir } = useDers();
+  const cagir = useServerFn(kompozisyon);
+  const { mesgul, hata, calistir, hatayiTemizle } = useIstek(cagir);
+  const kimlik = useId();
+
+  const [kayit, setKayit] = useState<Kayit | null>(null);
+  const [okundu, setOkundu] = useState(false);
+  const [metin, setMetin] = useState("");
+  const [yonerge, setYonerge] = useState("");
+  const [formHata, setFormHata] = useState<string | null>(null);
+  const [kopyalanan, setKopyalanan] = useState<"not" | "tum" | null>(null);
+  const yonergeDegisti = useRef(false);
+  const metinRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    setKayit(kayitOku());
+    setOkundu(true);
+  }, []);
+
+  useEffect(() => {
+    if (!okundu) return;
+    try {
+      if (kayit) window.sessionStorage.setItem(ANAHTAR, JSON.stringify(kayit));
+      else window.sessionStorage.removeItem(ANAHTAR);
+    } catch {
+      // Storage blocked: the result stays for this page only.
+    }
+  }, [kayit, okundu]);
+
+  const konu = ders?.konu;
+  useEffect(() => {
+    if (konu && !yonergeDegisti.current) setYonerge(`Konu: ${konu}`.slice(0, 200));
+  }, [konu]);
+
+  const kelime = kelimeSayisi(metin);
+
+  async function hazirla() {
+    if (!ders || mesgul) return;
+    const temiz = metin.trim();
+    const y = yonerge.trim();
+    const veri = await calistir({ sinif: ders.sinif, yonerge: y, metin: temiz });
+    if (!veri) return;
+    if (!("olcutler" in veri)) {
+      setFormHata(veri.durum === "kisa" ? KISA_MESAJI : KOMPOZISYON_DEGIL_MESAJI);
+    } else {
+      setKayit({
+        sinif: ders.sinif,
+        yonerge: y,
+        metin: temiz,
+        olcutler: veri.olcutler.map((o) => ({ taslak: o.puan, puan: o.puan, gerekce: o.gerekce })),
+        yorumlar: veri.geri_bildirimler.map((g, i) => ({ ...g, id: i })),
+        not: veri.ogrenciye_not,
+        onay: { olcutler: false, yorumlar: false, not: false },
+      });
+    }
+  }
+
+  function gonder(e: FormEvent) {
+    e.preventDefault();
+    if (kelime < 80) {
+      setFormHata(KISA_MESAJI);
+      metinRef.current?.focus();
+      return;
+    }
+    setFormHata(null);
+    void hazirla();
+  }
+
+  async function kopyala(tur: "not" | "tum", yazi: string) {
+    try {
+      await navigator.clipboard.writeText(yazi);
+      setKopyalanan(tur);
+      window.setTimeout(() => setKopyalanan(null), 2500);
+    } catch {
+      setKopyalanan(null);
+    }
+  }
+
+  // Where each kept comment sits in the essay, and its number.
+  const yerlesim = useMemo(() => {
+    if (!kayit) return null;
+    const eslesmeler = alintilariEsle(
+      kayit.metin,
+      kayit.yorumlar.map((y) => y.alinti),
+    );
+    const bulunan = kayit.yorumlar
+      .flatMap((yorum, i) => {
+        const e = eslesmeler[i];
+        return e ? [{ yorum, bas: e.bas, son: e.son }] : [];
+      })
+      .sort((a, b) => a.bas - b.bas)
+      .map((x, i) => ({ ...x, no: i + 1 }));
+    const genel = kayit.yorumlar
+      .filter((_, i) => !eslesmeler[i])
+      .map((yorum, i) => ({ yorum, no: bulunan.length + i + 1 }));
+    return { bulunan, genel, paragraflar: paragraflar(kayit.metin) };
+  }, [kayit]);
+
+  const baslik = (
+    <>
+      <p className="text-[15px] text-karamel">Öğretmen için</p>
+      <h1 className="text-[28px] md:text-[32px]">Kompozisyon değerlendirme</h1>
+    </>
+  );
+
+  if (!hazir || !okundu) {
+    return (
+      <div className="max-w-[760px]">
+        {baslik}
+        <div aria-hidden="true" className="mt-2 min-h-[560px]" />
+      </div>
+    );
+  }
+
+  if (!kayit || !yerlesim) {
+    return (
+      <div className="max-w-[760px]">
+        {baslik}
+        {!ders ? (
+          <DersGerekli />
+        ) : (
+          <>
+            <p className="mt-2 max-w-[70ch]">
+              {ders.sinif}. sınıf düzeyine göre puan taslağı, metin üzerinde yorumlar ve öğrenciye
+              kısa bir not hazırlanır. Hepsini siz düzeltir ve onaylarsınız.
+            </p>
+            <form
+              onSubmit={gonder}
+              noValidate
+              className="mt-6 flex flex-col gap-4 rounded-card border border-cizgi bg-beyaz p-4 sm:p-6"
+            >
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <label htmlFor={`${kimlik}-metin`} className="font-semibold">
+                    Kompozisyon
+                  </label>
+                  <span className="text-[15px] text-karamel">{kelime} kelime</span>
+                </div>
+                <Textarea
+                  ref={metinRef}
+                  id={`${kimlik}-metin`}
+                  rows={10}
+                  maxLength={6000}
+                  value={metin}
+                  aria-invalid={formHata ? true : undefined}
+                  aria-describedby={`${kimlik}-ipucu ${kimlik}-hata`}
+                  onChange={(e) => {
+                    setMetin(e.target.value);
+                    setFormHata(null);
+                  }}
+                />
+                <p id={`${kimlik}-ipucu`} className="text-[15px] text-karamel">
+                  Öğrencinin adını yazmayın.
+                </p>
+                <p id={`${kimlik}-hata`} role="alert" className="text-[15px] text-tugla">
+                  {formHata}
+                </p>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={`${kimlik}-yonerge`} className="font-semibold">
+                  Ödev yönergesi <span className="font-normal text-karamel">(isteğe bağlı)</span>
+                </label>
+                <Input
+                  id={`${kimlik}-yonerge`}
+                  value={yonerge}
+                  maxLength={200}
+                  autoComplete="off"
+                  onChange={(e) => {
+                    yonergeDegisti.current = true;
+                    setYonerge(e.target.value);
+                  }}
+                />
+              </div>
+              <div>
+                <Button
+                  type="button"
+                  variant="link"
+                  className="px-0"
+                  onClick={() => {
+                    yonergeDegisti.current = true;
+                    setMetin(ORNEK_KOMPOZISYON);
+                    setYonerge(ORNEK_YONERGE);
+                    setFormHata(null);
+                  }}
+                >
+                  Örnek kompozisyonu dene
+                </Button>
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <Button type="submit" disabled={mesgul} className="w-full sm:w-auto">
+                  Geri bildirim hazırla
+                </Button>
+                {mesgul && hata !== "timeout" ? <Firinda /> : null}
+              </div>
+            </form>
+            <div className="mt-4">
+              <HataKutusu hata={hata} mesgul={mesgul} onYeniden={() => void hazirla()} />
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  const guncelle = (degisim: (k: Kayit) => Kayit) => setKayit((k) => (k ? degisim(k) : k));
+  const tumSirali = [...yerlesim.bulunan, ...yerlesim.genel];
+
+  function kaldir(id: number) {
+    guncelle((k) => ({
+      ...k,
+      yorumlar: k.yorumlar.filter((y) => y.id !== id),
+      onay: { ...k.onay, yorumlar: false },
+    }));
+  }
+
+  function puanla(i: number, fark: number) {
+    guncelle((k) => ({
+      ...k,
+      olcutler: k.olcutler.map((o, n) =>
+        n === i ? { ...o, puan: Math.min(5, Math.max(1, o.puan + fark)) } : o,
+      ),
+      onay: { ...k.onay, olcutler: false },
+    }));
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        {baslik}
+        <p className="mt-1">
+          {kayit.sinif}. sınıf{kayit.yonerge ? `, ${kayit.yonerge}` : ""}
+        </p>
+      </div>
+
+      <div className="max-w-[760px]">
+        <TaslakBolum
+          baslik="Ölçütler"
+          onayli={kayit.onay.olcutler}
+          onOnayla={() => guncelle((k) => ({ ...k, onay: { ...k.onay, olcutler: true } }))}
+        >
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {kayit.olcutler.map((o, i) => {
+              const ad = OLCUT_ADLARI[i] ?? "";
+              return (
+                <li key={ad} className="rounded-control border border-cizgi bg-beyaz p-3">
+                  <h3 className="text-[18px]">{ad}</h3>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <Kirintilar dolu={o.puan} toplam={5} />
+                    <span className="font-semibold">{o.puan} / 5</span>
+                    {o.puan !== o.taslak ? (
+                      <>
+                        <span className="rounded-full border border-karamel bg-beyaz px-2 py-0.5 text-[14px] font-semibold text-karamel">
+                          Öğretmen düzeltti
+                        </span>
+                        <span className="text-[14px] text-karamel">Taslak: {o.taslak}</span>
+                      </>
+                    ) : null}
+                  </p>
+                  <p className="mt-1.5 text-[16px]">{o.gerekce}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label={`Puanı azalt: ${ad}`}
+                      disabled={o.puan <= 1}
+                      onClick={() => puanla(i, -1)}
+                    >
+                      <Minus strokeWidth={1.75} aria-hidden />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label={`Puanı artır: ${ad}`}
+                      disabled={o.puan >= 5}
+                      onClick={() => puanla(i, 1)}
+                    >
+                      <Plus strokeWidth={1.75} aria-hidden />
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-3 text-[15px]">Toplam not verilmez; notu siz verirsiniz.</p>
+        </TaslakBolum>
+      </div>
+
+      <TaslakBolum
+        baslik="Metin üzerinde geri bildirim"
+        onayli={kayit.onay.yorumlar}
+        onOnayla={() => guncelle((k) => ({ ...k, onay: { ...k.onay, yorumlar: true } }))}
+      >
+        <div className="flex flex-col gap-4">
+          {yerlesim.paragraflar.map((p) => {
+            const buradaki = yerlesim.bulunan.filter((b) => b.bas >= p.bas && b.bas < p.son);
+            const parcalar: ReactNode[] = [];
+            let imlec = p.bas;
+            for (const b of buradaki) {
+              const son = Math.min(b.son, p.son);
+              if (b.bas > imlec) parcalar.push(kayit.metin.slice(imlec, b.bas));
+              const Simge = b.yorum.tur === "guclu" ? Check : Pencil;
+              parcalar.push(
+                <mark
+                  key={b.yorum.id}
+                  className={cn(
+                    "rounded-[4px] box-decoration-clone px-0.5 py-0.5 text-kabuk",
+                    b.yorum.tur === "guclu"
+                      ? "bg-fistik-acik"
+                      : "bg-tereyagi underline decoration-karamel decoration-2 underline-offset-4",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "mr-1 inline-flex items-center gap-0.5 align-baseline text-[14px] font-semibold no-underline",
+                      b.yorum.tur === "guclu" ? "text-fistik" : "text-karamel",
+                    )}
+                  >
+                    <Simge className="size-3.5" strokeWidth={2} aria-hidden />
+                    <span className="sr-only">{TUR_ADI[b.yorum.tur]}, yorum </span>
+                    {b.no}
+                  </span>
+                  {kayit.metin.slice(b.bas, son)}
+                </mark>,
+              );
+              imlec = son;
+            }
+            if (imlec < p.son) parcalar.push(kayit.metin.slice(imlec, p.son));
+
+            return (
+              <div
+                key={p.bas}
+                className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6"
+              >
+                <p className="max-w-[70ch] rounded-control bg-beyaz px-3 py-2 leading-[1.9]">
+                  {parcalar}
+                </p>
+                {buradaki.length > 0 ? (
+                  <ul className="flex flex-col gap-2">
+                    {buradaki.map((b) => (
+                      <YorumKarti
+                        key={b.yorum.id}
+                        yorum={b.yorum}
+                        no={b.no}
+                        onKaldir={() => kaldir(b.yorum.id)}
+                      />
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            );
+          })}
+
+          {yerlesim.genel.length > 0 ? (
+            <div className="max-w-[760px]">
+              <h3 className="text-[18px]">Genel notlar</h3>
+              <ul className="mt-2 flex flex-col gap-2">
+                {yerlesim.genel.map((g) => (
+                  <YorumKarti
+                    key={g.yorum.id}
+                    yorum={g.yorum}
+                    no={g.no}
+                    onKaldir={() => kaldir(g.yorum.id)}
+                  />
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {tumSirali.length === 0 ? <p>Bütün yorumları kaldırdınız.</p> : null}
+        </div>
+      </TaslakBolum>
+
+      <div className="max-w-[760px]">
+        <TaslakBolum
+          baslik="Öğrenciye not"
+          onayli={kayit.onay.not}
+          onOnayla={() => {
+            if (kayit.not.trim()) guncelle((k) => ({ ...k, onay: { ...k.onay, not: true } }));
+          }}
+          eylemler={
+            kayit.onay.not ? (
+              <Button onClick={() => void kopyala("not", kayit.not.trim())}>
+                {kopyalanan === "not" ? (
+                  <ClipboardCheck strokeWidth={1.75} aria-hidden />
+                ) : (
+                  <Copy strokeWidth={1.75} aria-hidden />
+                )}
+                {kopyalanan === "not" ? "Kopyalandı" : "Notu kopyala"}
+              </Button>
+            ) : undefined
+          }
+        >
+          <label htmlFor={`${kimlik}-not`} className="sr-only">
+            Öğrenciye not
+          </label>
+          <Textarea
+            id={`${kimlik}-not`}
+            rows={6}
+            maxLength={1200}
+            value={kayit.not}
+            onChange={(e) => {
+              const v = e.target.value;
+              guncelle((k) => ({ ...k, not: v, onay: { ...k.onay, not: false } }));
+            }}
+          />
+        </TaslakBolum>
+      </div>
+
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" onClick={() => void kopyala("tum", tumMetin(kayit, tumSirali))}>
+            {kopyalanan === "tum" ? (
+              <ClipboardCheck strokeWidth={1.75} aria-hidden />
+            ) : (
+              <Copy strokeWidth={1.75} aria-hidden />
+            )}
+            {kopyalanan === "tum" ? "Kopyalandı" : "Tümünü kopyala"}
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost">Yeni değerlendirme</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Bu değerlendirme silinsin mi?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Yeni değerlendirme için kompozisyon, puanlar, yorumlar ve not silinir. Saklamak
+                  isterseniz önce kopyalayın.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    setKayit(null);
+                    setMetin("");
+                    setFormHata(null);
+                    hatayiTemizle();
+                  }}
+                >
+                  Değerlendirmeyi sil
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+          <span aria-live="polite" className="sr-only">
+            {kopyalanan ? "Panoya kopyalandı." : ""}
+          </span>
+        </div>
+        <p className="mt-2 text-[15px] text-karamel">
+          Onaylanmayan bölümler kopyada “(taslak)” olarak işaretlenir.
+        </p>
+      </div>
+    </div>
+  );
 }

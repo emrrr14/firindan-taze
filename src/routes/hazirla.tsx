@@ -228,7 +228,15 @@ function HazirlaSayfasi() {
   if (!hazir || !okundu) {
     return (
       <div className="max-w-[760px]">
+        <p className="text-[15px] text-karamel">Öğretmen için</p>
         <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
+        <div aria-hidden="true" className="mt-2 flex min-h-[54px] items-start pt-1.5 sm:min-h-[27px]">
+          <div className="h-4 w-full max-w-[34rem] rounded-full bg-hamur" />
+        </div>
+        <div
+          aria-hidden="true"
+          className="mt-6 h-[130px] rounded-card border border-cizgi bg-beyaz sm:h-[146px]"
+        />
       </div>
     );
   }
