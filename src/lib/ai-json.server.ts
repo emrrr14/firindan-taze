@@ -30,7 +30,8 @@ async function modelCagir(
     ? await streamResponse({
         ...ortak,
         model: PLAN_MODELI,
-        reasoning: { effort: "low" },
+        // Measured on the live site: "low" took 20 to 25 s for a plan, "none" about 5 s.
+        reasoning: { effort: "none" },
         text: { ...ortak.text, verbosity: "low" },
       })
     : await streamResponse({
@@ -79,7 +80,7 @@ export async function jsonIste<T>(o: {
   girdi: Ileti[];
   ad: string;
   sema: JsonSema;
-  /** The fast model with light reasoning: lesson plans and sample essays. Chat and evaluation never. */
+  /** The fast model without reasoning: lesson plans and sample essays. Chat and evaluation never. */
   hizli?: boolean;
   dogrula: (ham: unknown) => T | null;
 }): Promise<Sonuc<T>> {

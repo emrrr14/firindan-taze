@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 - Server logic lives in TanStack server functions (`src/lib/*.functions.ts` + `*.server.ts`), one per AI tool; this stack does not use Supabase edge functions.
-- AI calls go through `@lovable.dev/ai-gateway` on the server only; per-tool model constants live in `src/lib/ai-model.server.ts`. Lesson plans and sample essays use the fast model with light reasoning and low verbosity; chat and essay evaluation retain their existing model. Why: speed up plans without changing the other tools or output schemas.
+- AI calls go through `@lovable.dev/ai-gateway` on the server only; per-tool model constants live in `src/lib/ai-model.server.ts`. Lesson plans and sample essays use the fast model without reasoning and with low verbosity; chat and essay evaluation retain their existing model. Why: speed up plans without changing the other tools or output schemas (measured live: about 5 s per plan; light reasoning took 20 to 25 s for little gain).
 - Model output is requested as strict JSON schema and re-validated with zod (schemas in `src/lib/plan-schema.ts`); one automatic retry, then a typed error code. An answer with a word in another alphabet (`src/lib/yazi-denetimi.ts`) counts as invalid unless the request itself had one. Why: the fast model was seen mixing scripts inside a Turkish sentence.
 - Never log or persist user-entered text on the server. Why: privacy promise shown in the app.
 - Shared lesson context lives in `src/lib/lesson-context.tsx` and localStorage; the client-safe model is in `src/lib/ders.ts`: a lesson is a programme pick (grade, course, theme id, optional outcome code) or a typed topic (`serbest: true`). Lesson identity is `dersAnahtari()`; every "does this saved work belong to this lesson" check uses it.
