@@ -505,7 +505,7 @@ function DegerlendirSayfasi() {
                 key={p.bas}
                 className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6"
               >
-                <p className="max-w-[70ch] rounded-control bg-beyaz px-3 py-2 leading-[1.9]">
+                <p className="max-w-[70ch] rounded-control bg-beyaz px-3 py-2 leading-[1.9] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
                   {parcalar}
                 </p>
                 {buradaki.length > 0 ? (

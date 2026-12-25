@@ -35,9 +35,9 @@ const SEMA = {
       items: {
         type: "object",
         properties: {
-          alinti: { type: "string", description: "Metinden birebir, en fazla 20 kelimelik alıntı." },
+          alinti: { type: "string", description: "Metinden birebir, en fazla 20 kelimelik alıntı; başka bir alıntıyla çakışmaz." },
           tur: { type: "string", enum: ["guclu", "gelistir"] },
-          yorum: { type: "string" },
+          yorum: { type: "string", description: "Yalnızca bu alıntının içindeki duruma değinir." },
           ornek: {
             type: ["string", "null"],
             description: "Düzeltilmiş kısa örnek; yoksa null.",
@@ -62,7 +62,9 @@ Dört ölçütü 1 ile 5 arasında puanla ve her puan için metinden kanıt gös
 - Yapı: giriş, gelişme, sonuç ve paragraflar arası geçişler
 - Dil ve yazım: yazım, noktalama, sözcük seçimi
 Puanları ${sinif}. sınıf düzeyinden beklenene göre ver; yetişkin yazarlığıyla kıyaslama.
-Metin üzerinde 4 ile 8 arasında geri bildirim yaz. Her biri için metinden BİREBİR alınmış, en fazla 20 kelimelik bir alıntı ver; harfi harfine aynı olmalı, yoksa ekranda işaretlenemez. En az iki tanesi güçlü yan olsun. "gelistir" türündekilerde ne yapılacağını somut söyle ve mümkünse düzeltilmiş kısa bir örnek ver. Aynı hatayı birden fazla kez işaretleme.
+Metin üzerinde 4 ile 8 arasında geri bildirim yaz. Her biri için metinden BİREBİR alınmış, en fazla 20 kelimelik bir alıntı ver; harfi harfine aynı olmalı, yoksa ekranda işaretlenemez. En az iki tanesi güçlü yan olsun. "gelistir" türündekilerde ne yapılacağını somut söyle ve mümkünse düzeltilmiş kısa bir örnek ver. Aynı cümleyi birden fazla kez işaretleme.
+Her metin içi geri bildirim yalnızca işaretlenen alıntının (alinti) kendi içindeki bir duruma değinmelidir. Farklı paragraflardaki yazım, noktalama veya anlatım hatalarını (örneğin 3. paragraftaki "herkezin" veya başka bir cümledeki "birşey" hatasını) kesinlikle 1. paragraftaki bir yorumun içine topluca yazma. Her yazım ya da noktalama hatasını mutlaka kendi geçtiği tam cümle veya kelime öbeği üzerinde ayrı bir "gelistir" geri bildirimi olarak göster; içinde belirgin yazım hatası bulunan bir cümleyi tek başına "guclu" olarak işaretleme.
+Alıntılar net, metinden birebir alınmış ve birbiriyle çakışmayan ifadeler olsun: bir alıntıdaki sözcükler başka bir alıntıda yer almasın. Hata sayısı 8 geri bildirime sığmıyorsa en önemlilerini seç; kalanları başka bir yorumun içine ekleme.
 Öğrenciye not: 3 ya da 4 cümle, "sen" diliyle. Cümleye 'Sen' sözcüğüyle başlama. Önce gerçek bir güçlü yanı söyle, sonra en önemli iki adımı ver, cesaretlendirerek bitir. Puanlardan söz etme.
 Yapma: toplam not ya da yüzde verme; öğrencinin kişiliği, zekâsı ya da ailesi hakkında çıkarım yapma; metnin yapay zekâyla yazıldığını ya da kopya olduğunu ileri sürme; alıntı uydurma.
 Metin ${enAzKelime(sinif)} kelimeden kısaysa durum alanına "kisa", kompozisyon değilse "kompozisyon_degil" yaz ve puanlama.
