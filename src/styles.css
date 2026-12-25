@@ -32,8 +32,8 @@
  */
 
 @theme inline {
-  --font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
-  --font-display: "Baloo 2", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-sans: "Lexend", system-ui, sans-serif;
+  --font-display: "Baloo 2", "Lexend", system-ui, sans-serif;
   --radius-card: 14px;
   --radius-control: 10px;
   --color-krem: var(--krem);
@@ -43,6 +43,12 @@
   --color-bal: var(--bal);
   --color-kabuk: var(--kabuk);
   --color-karamel: var(--karamel);
+  --color-ikincil: var(--ikincil);
+  --color-baglanti: var(--baglanti);
+  --color-mercan: var(--mercan);
+  --color-yumusak: var(--yumusak);
+  --color-yumusak-cizgi: var(--yumusak-cizgi);
+  --color-tugla-acik: var(--tugla-acik);
   --color-cini: var(--cini);
   --color-cini-koyu: var(--cini-koyu);
   --color-cini-acik: var(--cini-acik);
@@ -50,7 +56,8 @@
   --color-fistik-acik: var(--fistik-acik);
   --color-tugla: var(--tugla);
   --color-cizgi: var(--cizgi);
-  --animate-kabar: kabar 1.2s ease-in-out infinite;
+  --animate-hamurlan: hamurlan 1.4s ease-in-out infinite both;
+  --animate-pis: pis 1.4s ease-in-out infinite both;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -95,21 +102,30 @@
 
 
 :root {
-  /* Fırın palette: exact values from the brief. */
-  --krem: #fff8e7;
+  /* Fırın palette, moved into Madlen's colour family: exact values from the owner. */
+  --krem: #faf8f5;
   --beyaz: #ffffff;
   --hamur: #f6e7c8;
   --tereyagi: #ffefc2;
   --bal: #e8a020;
-  --kabuk: #3b2412;
+  --kabuk: #1f2937;
+  /* karamel: only the "Geliştir" label and underline, and the draft (dough) outline. */
   --karamel: #8a4b12;
-  --cini: #17676b;
-  --cini-koyu: #0f5356;
-  --cini-acik: #ddefef;
+  --ikincil: #70645e;
+  /* cini: primary buttons. baglanti: links. mercan: never under text. */
+  --cini: #b85634;
+  --cini-koyu: #a04a2b;
+  --baglanti: #b25231;
+  --mercan: #d97757;
+  --cini-acik: #eaf0f6;
+  /* tereyagi is for "Geliştir" highlights only; chips, strip and bubbles use yumusak. */
+  --yumusak: #faede7;
+  --yumusak-cizgi: #f0ddd3;
   --fistik: #3a6629;
   --fistik-acik: #e6f0d8;
-  --tugla: #a8402e;
-  --cizgi: #ead9b5;
+  --tugla: #a32a1f;
+  --tugla-acik: #fdecec;
+  --cizgi: #e8e1d9;
 
   --radius: 14px;
   --background: var(--krem);
@@ -120,40 +136,69 @@
   --popover-foreground: var(--card-foreground);
   --primary: var(--cini);
   --primary-foreground: var(--beyaz);
-  --secondary: var(--tereyagi);
+  --secondary: var(--yumusak);
   --secondary-foreground: var(--kabuk);
   --muted: var(--hamur);
-  --muted-foreground: var(--karamel);
-  --accent: var(--tereyagi);
+  --muted-foreground: var(--ikincil);
+  --accent: var(--yumusak);
   --accent-foreground: var(--kabuk);
   --destructive: var(--tugla);
   --destructive-foreground: var(--beyaz);
   --border: var(--cizgi);
   --input: var(--cizgi);
-  --ring: var(--cini);
+  --ring: var(--kabuk);
   --chart-1: var(--bal);
   --chart-2: var(--cini);
   --chart-3: var(--fistik);
-  --chart-4: var(--karamel);
+  --chart-4: var(--ikincil);
   --chart-5: var(--tugla);
   --sidebar: var(--beyaz);
   --sidebar-foreground: var(--kabuk);
   --sidebar-primary: var(--cini);
   --sidebar-primary-foreground: var(--beyaz);
-  --sidebar-accent: var(--tereyagi);
+  --sidebar-accent: var(--yumusak);
   --sidebar-accent-foreground: var(--kabuk);
   --sidebar-border: var(--cizgi);
-  --sidebar-ring: var(--cini);
+  --sidebar-ring: var(--kabuk);
 }
 
-@keyframes kabar {
+/* Loader: the dough layer appears, then the baked layer, then both clear. */
+@keyframes hamurlan {
   0%,
-  60%,
-  100% {
-    transform: translateY(0);
+  12% {
+    opacity: 0;
   }
-  30% {
-    transform: translateY(-8px);
+  24%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pis {
+  0%,
+  48% {
+    opacity: 0;
+  }
+  60%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tepsi-gir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -170,7 +215,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-size: 17px;
+    font-size: 16.5px;
+    font-weight: 400;
     line-height: 1.6;
   }
 
@@ -183,15 +229,148 @@
   }
 
   ::placeholder {
-    color: var(--karamel);
+    color: var(--ikincil);
     opacity: 1;
   }
 }
 
-/* Keyboard focus: one visible 2px cini ring everywhere. */
+/* Keyboard focus: one visible 2px dark ring everywhere (cream on the dark tray). */
 :focus-visible:not([role="dialog"]):not([role="alertdialog"]):not([role="menu"]):not([role="listbox"]) {
-  outline: 2px solid var(--cini) !important;
+  outline: 2px solid var(--odak, var(--kabuk)) !important;
   outline-offset: 2px;
+}
+
+/* The home page tray: the one signature element. */
+.tepsi {
+  --odak: var(--krem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: 26px;
+  background: var(--kabuk);
+  box-shadow:
+    inset 0 0 0 2px rgb(250 248 245 / 0.1),
+    inset 0 0 0 9px #1f2937,
+    inset 0 0 0 10px rgb(250 248 245 / 0.07),
+    0 9px 0 #111827,
+    0 26px 34px -14px rgb(31 41 55 / 0.38);
+}
+
+.tepsi-goz {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 10px 8px 12px;
+  border-radius: 22px;
+  color: #faf8f5;
+  text-align: left;
+}
+
+a.tepsi-goz:hover {
+  background: rgb(250 248 245 / 0.06);
+}
+
+.tepsi-hucre {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 84px;
+}
+
+.tepsi-hucre > svg {
+  grid-area: 1 / 1;
+}
+
+.tepsi-alt {
+  height: 78px;
+  width: 58.5px;
+}
+
+.tepsi-ust {
+  height: 70px;
+  width: 52.5px;
+  filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.28));
+  animation: tepsi-gir 220ms ease-out both;
+}
+
+.tepsi-yazi {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.tepsi-bos .tepsi-yazi {
+  opacity: 0.72;
+}
+
+.tepsi-kim {
+  font-size: 13px;
+  color: #c9d0da;
+}
+
+.tepsi-ad {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tepsi-aciklama {
+  max-width: 21ch;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #d8dde4;
+}
+
+.tepsi-rozet {
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f6e7c8;
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tepsi-rozet-pisti {
+  background: #e8a020;
+}
+
+@media (min-width: 900px) {
+  .tepsi {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 26px 18px 24px;
+    border-radius: 34px;
+  }
+
+  .tepsi-goz {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .tepsi-hucre {
+    width: 100%;
+    height: 140px;
+  }
+
+  .tepsi-alt {
+    height: 132px;
+    width: 99px;
+  }
+
+  .tepsi-ust {
+    height: 118px;
+    width: 88.5px;
+  }
+
+  .tepsi-yazi {
+    align-items: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

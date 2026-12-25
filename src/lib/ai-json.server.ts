@@ -45,9 +45,16 @@ function hataKodu(e: GatewayError): HataKodu {
   return "hata";
 }
 
+/** True when the provider refused or filtered the content. */
+function icerikReddi(e: GatewayError): boolean {
+  const iz = `${e.remote?.code ?? ""} ${e.remote?.type ?? ""}`;
+  return /content_filter|refusal|moderation|safety/i.test(iz);
+}
+
 /**
  * Ask the model for strict-schema JSON and validate it. One automatic retry when the
- * JSON does not pass validation, then the typed error "invalid".
+ * JSON does not pass validation, then the typed error "invalid". A content refusal is
+ * also retried once, then reported with `reddedildi`.
  */
 export async function jsonIste<T>(o: {
   /** Short tool name for logs. */
@@ -66,6 +73,10 @@ export async function jsonIste<T>(o: {
       // Log only the error kind: never the user's text or the model's output.
       if (e instanceof GatewayError) {
         console.error(`${o.etiket} gateway error:`, e.name, e.code, e.httpStatus ?? "");
+        if (icerikReddi(e)) {
+          if (deneme === 0) continue;
+          return { ok: false, hata: "hata", reddedildi: true };
+        }
         return { ok: false, hata: hataKodu(e) };
       }
       console.error(`${o.etiket} error:`, e instanceof Error ? e.name : "unknown");

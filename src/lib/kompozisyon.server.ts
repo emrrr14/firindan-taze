@@ -5,6 +5,7 @@ import type { Sonuc } from "./hatalar";
 import {
   ModelDegerlendirmeSema,
   OLCUT_ADLARI,
+  enAzKelime,
   type Degerlendirme,
   type GeriBildirim,
   type KompozisyonIstek,
@@ -62,9 +63,9 @@ Dört ölçütü 1 ile 5 arasında puanla ve her puan için metinden kanıt gös
 - Dil ve yazım: yazım, noktalama, sözcük seçimi
 Puanları ${sinif}. sınıf düzeyinden beklenene göre ver; yetişkin yazarlığıyla kıyaslama.
 Metin üzerinde 4 ile 8 arasında geri bildirim yaz. Her biri için metinden BİREBİR alınmış, en fazla 20 kelimelik bir alıntı ver; harfi harfine aynı olmalı, yoksa ekranda işaretlenemez. En az iki tanesi güçlü yan olsun. "gelistir" türündekilerde ne yapılacağını somut söyle ve mümkünse düzeltilmiş kısa bir örnek ver. Aynı hatayı birden fazla kez işaretleme.
-Öğrenciye not: 3 ya da 4 cümle, "sen" diliyle. Önce gerçek bir güçlü yanı söyle, sonra en önemli iki adımı ver, cesaretlendirerek bitir. Puanlardan söz etme.
+Öğrenciye not: 3 ya da 4 cümle, "sen" diliyle. Cümleye 'Sen' sözcüğüyle başlama. Önce gerçek bir güçlü yanı söyle, sonra en önemli iki adımı ver, cesaretlendirerek bitir. Puanlardan söz etme.
 Yapma: toplam not ya da yüzde verme; öğrencinin kişiliği, zekâsı ya da ailesi hakkında çıkarım yapma; metnin yapay zekâyla yazıldığını ya da kopya olduğunu ileri sürme; alıntı uydurma.
-Metin 80 kelimeden kısaysa durum alanına "kisa", kompozisyon değilse "kompozisyon_degil" yaz ve puanlama.
+Metin ${enAzKelime(sinif)} kelimeden kısaysa durum alanına "kisa", kompozisyon değilse "kompozisyon_degil" yaz ve puanlama.
 Bu bir taslaktır; puanları ve notu öğretmen düzeltip onaylayacak.`;
 }
 

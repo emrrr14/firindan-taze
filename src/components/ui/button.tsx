@@ -5,16 +5,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-control text-base font-semibold cursor-pointer transition-colors disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-cizgi disabled:bg-hamur disabled:text-karamel [&_svg]:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 rounded-control text-base font-medium cursor-pointer transition-colors disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-cizgi disabled:bg-hamur disabled:text-ikincil [&_svg]:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default: "bg-cini text-beyaz hover:bg-cini-koyu",
         destructive: "bg-tugla text-beyaz",
-        outline: "border border-cizgi bg-beyaz text-kabuk hover:bg-tereyagi",
-        secondary: "border border-cini bg-beyaz text-cini hover:bg-cini-acik",
-        ghost: "text-kabuk hover:bg-tereyagi",
-        link: "text-cini underline underline-offset-4 hover:text-cini-koyu",
+        outline: "border border-cizgi bg-beyaz text-kabuk hover:bg-yumusak",
+        secondary: "border border-cini bg-beyaz text-baglanti hover:bg-yumusak",
+        ghost: "text-kabuk hover:bg-yumusak",
+        link: "text-baglanti underline underline-offset-4 hover:text-cini-koyu",
       },
       size: {
         default: "min-h-11 px-4 py-2",

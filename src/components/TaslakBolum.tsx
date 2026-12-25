@@ -8,7 +8,7 @@ export function DurumRozeti({ onayli }: { onayli: boolean }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-beyaz px-2.5 py-0.5 text-[14px] font-semibold",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-beyaz px-2.5 py-0.5 text-[14px] font-medium",
         onayli ? "border-bal text-kabuk" : "border-karamel text-karamel",
       )}
     >

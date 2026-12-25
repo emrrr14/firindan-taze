@@ -20,14 +20,14 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     data-size={size}
     className={cn(
-      "flex min-h-11 w-full items-center justify-between gap-2 whitespace-nowrap rounded-control border border-cizgi bg-beyaz px-3 py-2 text-base text-kabuk cursor-pointer data-[placeholder]:text-karamel disabled:cursor-not-allowed disabled:bg-hamur aria-invalid:border-tugla [&>span]:line-clamp-1",
+      "flex min-h-11 w-full items-center justify-between gap-2 whitespace-nowrap rounded-control border border-cizgi bg-beyaz px-3 py-2 text-base text-kabuk cursor-pointer data-[placeholder]:text-ikincil disabled:cursor-not-allowed disabled:bg-hamur aria-invalid:border-tugla [&>span]:line-clamp-1",
       className,
     )}
     {...props}
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-[18px] w-[18px] text-karamel" strokeWidth={1.75} />
+      <ChevronDown className="h-[18px] w-[18px] text-ikincil" strokeWidth={1.75} />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
@@ -99,7 +99,7 @@ const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn("px-2 py-1.5 text-sm font-semibold", className)}
+    className={cn("px-2 py-1.5 text-sm font-medium", className)}
     {...props}
   />
 ));

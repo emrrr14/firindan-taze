@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { z } from "zod";
 
+import { AlanHatasi } from "@/components/AlanHatasi";
 import { DersGerekli } from "@/components/DersGerekli";
 import { Firinda } from "@/components/Firinda";
 import { HataKutusu } from "@/components/HataKutusu";
@@ -25,12 +26,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { alintilariEsle, paragraflar } from "@/lib/alinti-esle";
+import { kisiselVeriVar } from "@/lib/kisisel-veri";
 import { kompozisyon } from "@/lib/kompozisyon.functions";
 import {
-  KISA_MESAJI,
   KOMPOZISYON_DEGIL_MESAJI,
   OLCUT_ADLARI,
+  enAzKelime,
   kelimeSayisi,
+  kisaMesaji,
 } from "@/lib/kompozisyon-schema";
 import { useDers } from "@/lib/lesson-context";
 import { ORNEK_KOMPOZISYON, ORNEK_YONERGE } from "@/lib/ornek-kompozisyon";
@@ -97,7 +100,7 @@ function TurRozeti({ tur, no }: { tur: Yorum["tur"]; no: number }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[14px] font-semibold",
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[14px] font-medium",
         tur === "guclu" ? "bg-fistik-acik text-fistik" : "bg-tereyagi text-karamel",
       )}
     >
@@ -114,7 +117,7 @@ function YorumKarti({ yorum, no, onKaldir }: { yorum: Yorum; no: number; onKaldi
       <p className="mt-1.5">{yorum.yorum}</p>
       {yorum.ornek ? (
         <p className="mt-1.5">
-          <span className="font-semibold">Örnek: </span>
+          <span className="font-medium">Örnek: </span>
           {yorum.ornek}
         </p>
       ) : null}
@@ -162,7 +165,7 @@ function DegerlendirSayfasi() {
   const [yonerge, setYonerge] = useState("");
   const [formHata, setFormHata] = useState<string | null>(null);
   const [kopyalanan, setKopyalanan] = useState<"not" | "tum" | null>(null);
-  const yonergeDegisti = useRef(false);
+  const [kisiselUyari, setKisiselUyari] = useState(false);
   const metinRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -181,20 +184,28 @@ function DegerlendirSayfasi() {
   }, [kayit, okundu]);
 
   const konu = ders?.konu;
+  // The assignment prompt follows the lesson: it resets whenever the topic changes.
+  const varsayilanYonerge = konu ? `Konu: ${konu}`.slice(0, 200) : "";
   useEffect(() => {
-    if (konu && !yonergeDegisti.current) setYonerge(`Konu: ${konu}`.slice(0, 200));
-  }, [konu]);
+    setYonerge(varsayilanYonerge);
+  }, [varsayilanYonerge]);
 
   const kelime = kelimeSayisi(metin);
 
   async function hazirla() {
     if (!ders || mesgul) return;
+    // Nothing is sent while the text seems to hold a phone number, e-mail or ID number.
+    if (kisiselVeriVar(metin)) {
+      setKisiselUyari(true);
+      metinRef.current?.focus();
+      return;
+    }
     const temiz = metin.trim();
     const y = yonerge.trim();
     const veri = await calistir({ sinif: ders.sinif, yonerge: y, metin: temiz });
     if (!veri) return;
     if (!("olcutler" in veri)) {
-      setFormHata(veri.durum === "kisa" ? KISA_MESAJI : KOMPOZISYON_DEGIL_MESAJI);
+      setFormHata(veri.durum === "kisa" ? kisaMesaji(ders.sinif) : KOMPOZISYON_DEGIL_MESAJI);
     } else {
       setKayit({
         sinif: ders.sinif,
@@ -210,8 +221,9 @@ function DegerlendirSayfasi() {
 
   function gonder(e: FormEvent) {
     e.preventDefault();
-    if (kelime < 80) {
-      setFormHata(KISA_MESAJI);
+    if (!ders) return;
+    if (kelime < enAzKelime(ders.sinif)) {
+      setFormHata(kisaMesaji(ders.sinif));
       metinRef.current?.focus();
       return;
     }
@@ -251,7 +263,7 @@ function DegerlendirSayfasi() {
 
   const baslik = (
     <>
-      <p className="text-[15px] text-karamel">Öğretmen için</p>
+      <p className="text-[15px] text-ikincil">Öğretmen için</p>
       <h1 className="text-[28px] md:text-[32px]">Kompozisyon değerlendirme</h1>
     </>
   );
@@ -260,7 +272,13 @@ function DegerlendirSayfasi() {
     return (
       <div className="max-w-[760px]">
         {baslik}
-        <div aria-hidden="true" className="mt-2 min-h-[560px]" />
+        <div aria-hidden="true" className="mt-2 flex min-h-[54px] items-start pt-1.5">
+          <div className="h-4 w-full max-w-[34rem] rounded-full bg-hamur" />
+        </div>
+        <div
+          aria-hidden="true"
+          className="mt-6 h-[640px] rounded-card border border-cizgi bg-beyaz sm:h-[620px]"
+        />
       </div>
     );
   }
@@ -284,10 +302,10 @@ function DegerlendirSayfasi() {
             >
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <label htmlFor={`${kimlik}-metin`} className="font-semibold">
+                  <label htmlFor={`${kimlik}-metin`} className="font-medium">
                     Kompozisyon
                   </label>
-                  <span className="text-[15px] text-karamel">{kelime} kelime</span>
+                  <span className="text-[15px] text-ikincil">{kelime} kelime</span>
                 </div>
                 <Textarea
                   ref={metinRef}
@@ -296,22 +314,26 @@ function DegerlendirSayfasi() {
                   maxLength={6000}
                   value={metin}
                   aria-invalid={formHata ? true : undefined}
-                  aria-describedby={`${kimlik}-ipucu ${kimlik}-hata`}
+                  aria-describedby={`${kimlik}-ipucu ${kimlik}-kisisel ${kimlik}-hata`}
                   onChange={(e) => {
                     setMetin(e.target.value);
                     setFormHata(null);
+                    setKisiselUyari(false);
                   }}
                 />
-                <p id={`${kimlik}-ipucu`} className="text-[15px] text-karamel">
+                <p id={`${kimlik}-ipucu`} className="text-[15px] text-ikincil">
                   Öğrencinin adını yazmayın.
                 </p>
-                <p id={`${kimlik}-hata`} role="alert" className="text-[15px] text-tugla">
-                  {formHata}
+                <p id={`${kimlik}-kisisel`} role="status" className="text-[15px] text-ikincil">
+                  {kisiselUyari
+                    ? "Metinde telefon, e-posta ya da kimlik numarası var gibi görünüyor. Göndermeden önce silin."
+                    : null}
                 </p>
+                <AlanHatasi id={`${kimlik}-hata`}>{formHata}</AlanHatasi>
               </div>
               <div className="flex flex-col gap-1.5">
-                <label htmlFor={`${kimlik}-yonerge`} className="font-semibold">
-                  Ödev yönergesi <span className="font-normal text-karamel">(isteğe bağlı)</span>
+                <label htmlFor={`${kimlik}-yonerge`} className="font-medium">
+                  Ödev yönergesi <span className="font-normal text-ikincil">(isteğe bağlı)</span>
                 </label>
                 <Input
                   id={`${kimlik}-yonerge`}
@@ -319,7 +341,6 @@ function DegerlendirSayfasi() {
                   maxLength={200}
                   autoComplete="off"
                   onChange={(e) => {
-                    yonergeDegisti.current = true;
                     setYonerge(e.target.value);
                   }}
                 />
@@ -330,10 +351,10 @@ function DegerlendirSayfasi() {
                   variant="link"
                   className="px-0"
                   onClick={() => {
-                    yonergeDegisti.current = true;
                     setMetin(ORNEK_KOMPOZISYON);
                     setYonerge(ORNEK_YONERGE);
                     setFormHata(null);
+                    setKisiselUyari(false);
                   }}
                 >
                   Örnek kompozisyonu dene
@@ -385,13 +406,13 @@ function DegerlendirSayfasi() {
         </p>
       </div>
 
-      <div className="max-w-[760px]">
+      <div>
         <TaslakBolum
           baslik="Ölçütler"
           onayli={kayit.onay.olcutler}
           onOnayla={() => guncelle((k) => ({ ...k, onay: { ...k.onay, olcutler: true } }))}
         >
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-3 sm:grid-cols-2 min-[1100px]:grid-cols-4">
             {kayit.olcutler.map((o, i) => {
               const ad = OLCUT_ADLARI[i] ?? "";
               return (
@@ -399,13 +420,13 @@ function DegerlendirSayfasi() {
                   <h3 className="text-[18px]">{ad}</h3>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <Kirintilar dolu={o.puan} toplam={5} />
-                    <span className="font-semibold">{o.puan} / 5</span>
+                    <span className="font-medium">{o.puan} / 5</span>
                     {o.puan !== o.taslak ? (
                       <>
-                        <span className="rounded-full border border-karamel bg-beyaz px-2 py-0.5 text-[14px] font-semibold text-karamel">
+                        <span className="rounded-full border border-ikincil bg-beyaz px-2 py-0.5 text-[14px] font-medium text-ikincil">
                           Öğretmen düzeltti
                         </span>
-                        <span className="text-[14px] text-karamel">Taslak: {o.taslak}</span>
+                        <span className="text-[14px] text-ikincil">Taslak: {o.taslak}</span>
                       </>
                     ) : null}
                   </p>
@@ -464,7 +485,7 @@ function DegerlendirSayfasi() {
                 >
                   <span
                     className={cn(
-                      "mr-1 inline-flex items-center gap-0.5 align-baseline text-[14px] font-semibold no-underline",
+                      "mr-1 inline-flex items-center gap-0.5 align-baseline text-[14px] font-medium no-underline",
                       b.yorum.tur === "guclu" ? "text-fistik" : "text-karamel",
                     )}
                   >
@@ -522,7 +543,7 @@ function DegerlendirSayfasi() {
         </div>
       </TaslakBolum>
 
-      <div className="max-w-[760px]">
+      <div>
         <TaslakBolum
           baslik="Öğrenciye not"
           onayli={kayit.onay.not}
@@ -586,7 +607,9 @@ function DegerlendirSayfasi() {
                   onClick={() => {
                     setKayit(null);
                     setMetin("");
+                    setYonerge(varsayilanYonerge);
                     setFormHata(null);
+                    setKisiselUyari(false);
                     hatayiTemizle();
                   }}
                 >
@@ -599,7 +622,7 @@ function DegerlendirSayfasi() {
             {kopyalanan ? "Panoya kopyalandı." : ""}
           </span>
         </div>
-        <p className="mt-2 text-[15px] text-karamel">
+        <p className="mt-2 text-[15px] text-ikincil">
           Onaylanmayan bölümler kopyada “(taslak)” olarak işaretlenir.
         </p>
       </div>

@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Pencil } from "lucide-react";
-import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { DersFormu } from "@/components/DersFormu";
-import { Kabuk } from "@/components/Kabuk";
+import { Kurabiye } from "@/components/Kurabiye";
 import {
   Dialog,
   DialogContent,
@@ -20,29 +19,23 @@ export const ISTASYONLAR = [
   {
     yol: "/hazirla",
     ad: "Hazırla",
-    cumle: "Konu ve sınıftan, derse hazır bir plan.",
-    kimIcin: "Öğretmen için",
   },
   {
     yol: "/sor",
     ad: "Sor",
-    cumle: "Öğrenci sorar; cevap yerine ipucu alır.",
-    kimIcin: "Öğrenci için",
   },
   {
     yol: "/degerlendir",
     ad: "Değerlendir",
-    cumle: "Kompozisyonu yapıştır, yapılandırılmış geri bildirim al.",
-    kimIcin: "Öğretmen için",
   },
 ] as const;
 
-const SUTUN = "mx-auto w-full max-w-[1080px] px-4";
+const SUTUN = "mx-auto w-full max-w-[1160px] px-4";
 
 function Hakkinda() {
   return (
     <Dialog>
-      <DialogTrigger className="inline-flex min-h-11 cursor-pointer items-center px-2 text-[15px] text-cini underline underline-offset-4 hover:text-cini-koyu">
+      <DialogTrigger className="inline-flex min-h-11 cursor-pointer items-center px-2 text-[15px] text-baglanti underline underline-offset-4 hover:text-cini-koyu">
         Hakkında
       </DialogTrigger>
       <DialogContent>
@@ -60,39 +53,38 @@ function Hakkinda() {
 }
 
 const CIP =
-  "inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full border border-cizgi bg-tereyagi px-4 text-[15px] font-semibold text-kabuk transition-colors hover:bg-hamur";
+  "inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full border border-yumusak-cizgi bg-beyaz px-4 text-[15px] font-medium text-kabuk transition-colors hover:bg-krem";
 
 function DersCipleri() {
-  const { ders, hazir, dersiAyarla } = useDers();
-  const [acik, setAcik] = useState(false);
+  const { ders, hazir, dersiAyarla, duzenleAcik, duzenleAyarla } = useDers();
 
   if (!hazir) {
     // Same-size placeholders so the strip does not jump when the saved lesson is read.
     return (
       <div className="flex min-w-0 items-center gap-2" aria-hidden="true">
-        <div className="h-11 w-[104px] rounded-full border border-cizgi bg-tereyagi" />
-        <div className="h-11 w-[176px] rounded-full border border-cizgi bg-tereyagi" />
+        <div className="h-11 w-[104px] rounded-full border border-yumusak-cizgi bg-beyaz" />
+        <div className="h-11 w-[176px] rounded-full border border-yumusak-cizgi bg-beyaz" />
       </div>
     );
   }
 
   return (
-    <Dialog open={acik} onOpenChange={setAcik}>
+    <Dialog open={duzenleAcik} onOpenChange={duzenleAyarla}>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {ders ? (
           <>
             <DialogTrigger className={CIP} aria-label={`Sınıfı değiştir: ${ders.sinif}. sınıf`}>
               {ders.sinif}. sınıf
-              <Pencil className="size-4 shrink-0 text-karamel" strokeWidth={1.75} aria-hidden />
+              <Pencil className="size-4 shrink-0 text-ikincil" strokeWidth={1.75} aria-hidden />
             </DialogTrigger>
             <DialogTrigger className={CIP} aria-label={`Konuyu değiştir: ${ders.konu}`}>
               <span className="truncate">{ders.konu}</span>
-              <Pencil className="size-4 shrink-0 text-karamel" strokeWidth={1.75} aria-hidden />
+              <Pencil className="size-4 shrink-0 text-ikincil" strokeWidth={1.75} aria-hidden />
             </DialogTrigger>
           </>
         ) : (
           <>
-            <span className="text-[15px] text-karamel">Tepsi boş.</span>
+            <span className="text-[15px] text-ikincil">Tepsi boş.</span>
             <DialogTrigger className={CIP}>Ders seç</DialogTrigger>
           </>
         )}
@@ -107,7 +99,7 @@ function DersCipleri() {
           dugmeMetni="Kaydet"
           onGonder={(d) => {
             dersiAyarla(d);
-            setAcik(false);
+            duzenleAyarla(false);
           }}
         />
       </DialogContent>
@@ -123,14 +115,15 @@ function IstasyonBaglantilari({ mobil }: { mobil: boolean }) {
           key={i.yol}
           to={i.yol}
           className={cn(
-            "inline-flex min-h-11 items-center justify-center text-kabuk transition-colors hover:text-cini",
-            mobil ? "min-h-14 flex-col gap-0.5 text-[15px]" : "gap-2 rounded-control px-3",
+            "inline-flex min-h-11 items-center justify-center text-kabuk transition-colors hover:text-baglanti",
+            mobil ? "min-h-14 flex-col gap-0.5 border-t-2 text-[15px]" : "gap-2 border-b-2 px-3",
           )}
-          activeProps={{ className: "font-semibold text-cini" }}
+          activeProps={{ className: "border-mercan font-medium" }}
+          inactiveProps={{ className: "border-transparent" }}
         >
           {({ isActive }) => (
             <>
-              <Kabuk dolu={isActive} className={isActive ? "text-cini" : "text-karamel"} />
+              <Kurabiye ince boyut={22} durum={isActive ? "pisti" : "bos"} />
               {i.ad}
             </>
           )}
@@ -149,14 +142,14 @@ export function Kabuklu({ children }: { children: ReactNode }) {
             to="/"
             className="inline-flex min-h-11 items-center gap-2 font-display text-[22px] font-semibold text-kabuk"
           >
-            <Kabuk dolu className="size-7 text-cini" />
+            <Kurabiye ince boyut={30} durum="pisti" style={{ transform: "rotate(-24deg)" }} />
             Fırından Taze
           </Link>
           <Hakkinda />
         </div>
       </header>
 
-      <div className="yazdirma-gizle sticky top-0 z-30 border-y border-cizgi bg-krem shadow-[0_2px_6px_rgb(59_36_18/0.06)]">
+      <div className="yazdirma-gizle sticky top-0 z-30 border-y border-yumusak-cizgi bg-yumusak shadow-[0_2px_6px_rgb(31_41_55/0.06)]">
         <div className={cn(SUTUN, "flex items-center justify-between gap-4 py-2")}>
           <DersCipleri />
           <nav aria-label="Araçlar" className="hidden shrink-0 items-center gap-1 md:flex">
@@ -168,7 +161,7 @@ export function Kabuklu({ children }: { children: ReactNode }) {
       <main className={cn(SUTUN, "flex-1 py-8 md:py-10")}>{children}</main>
 
       <footer className="yazdirma-gizle border-t border-cizgi">
-        <p className={cn(SUTUN, "py-6 text-[15px] text-karamel")}>
+        <p className={cn(SUTUN, "py-6 text-[15px] text-ikincil")}>
           <span className="block max-w-[70ch]">
             Madlen Growth26 case study için hazırlanmış bir prototiptir. Madlen'in resmî ürünü
             değildir. Yapay zekâ taslak üretir; son karar öğretmendedir.

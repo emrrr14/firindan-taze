@@ -16,7 +16,7 @@ export function HataKutusu({
   return (
     <div
       role="alert"
-      className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-tugla bg-beyaz p-4"
+      className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-tugla bg-tugla-acik p-4"
     >
       <AlertCircle className="mt-0.5 size-5 text-tugla" strokeWidth={1.75} aria-hidden />
       <div className="min-w-0">

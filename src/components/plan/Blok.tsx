@@ -2,6 +2,8 @@ import { Check, MoreHorizontal, Pencil, RefreshCw } from "lucide-react";
 import { useId, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
+import { AlanHatasi } from "@/components/AlanHatasi";
+import { BuyuyenMetin } from "@/components/BuyuyenMetin";
 import { Firinda } from "@/components/Firinda";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,7 +12,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Textarea } from "@/components/ui/textarea";
 import type { Alan } from "@/lib/plan-blocks";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +59,7 @@ export function Blok({
         </h3>
         <span
           className={cn(
-            "yazdirma-gizle inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[14px] font-semibold",
+            "yazdirma-gizle inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[14px] font-medium",
             onayli
               ? "border-bal bg-beyaz text-kabuk"
               : "border-karamel bg-beyaz text-karamel",
@@ -137,12 +138,12 @@ function Duzenleyici({
     <form onSubmit={gonder} noValidate className="mt-3 flex max-w-[70ch] flex-col gap-3">
       {alanlar.map((a, i) => (
         <div key={a.etiket} className="flex flex-col gap-1">
-          <label htmlFor={`${kimlik}-${i}`} className="text-[15px] font-semibold">
+          <label htmlFor={`${kimlik}-${i}`} className="text-[15px] font-medium">
             {a.etiket}
           </label>
-          <Textarea
+          <BuyuyenMetin
             id={`${kimlik}-${i}`}
-            rows={2}
+            rows={1}
             maxLength={600}
             value={degerler[i] ?? ""}
             aria-invalid={hata && (degerler[i] ?? "").trim().length === 0 ? true : undefined}
@@ -154,9 +155,9 @@ function Duzenleyici({
           />
         </div>
       ))}
-      <p id={`${kimlik}-hata`} role="alert" className="text-[15px] text-tugla">
+      <AlanHatasi id={`${kimlik}-hata`}>
         {hata ? "Boş alan kaldı. Her alanı doldurup yeniden kaydedin." : null}
-      </p>
+      </AlanHatasi>
       <div className="flex flex-wrap gap-2">
         <Button type="submit">Kaydet</Button>
         <Button type="button" variant="outline" onClick={onVazgec}>

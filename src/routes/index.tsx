@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { DersFormu } from "@/components/DersFormu";
-import { Kabuk } from "@/components/Kabuk";
-import { ISTASYONLAR } from "@/components/Kabuklu";
+import { Tepsi } from "@/components/Tepsi";
+import { Button } from "@/components/ui/button";
 import { useDers } from "@/lib/lesson-context";
 
 const BASLIK = "Fırından Taze: aynı dersi paylaşan üç yapay zekâ aracı";
@@ -23,51 +23,49 @@ export const Route = createFileRoute("/")({
   component: AnaSayfa,
 });
 
+const BASLIK_SINIFI =
+  "break-words font-display text-[clamp(34px,4.4vw,54px)] font-bold leading-[1.08]";
+
 function AnaSayfa() {
-  const { ders, hazir, dersiAyarla } = useDers();
+  const { ders, hazir, dersiAyarla, duzenleAyarla } = useDers();
 
   return (
-    <div className="max-w-[760px]">
-      <h1 className="text-[28px] md:text-[34px]">Bugün hangi dersi pişiriyoruz?</h1>
-      <p className="mt-2 max-w-[70ch]">
-        Sınıfı ve konuyu bir kez seçin; üç araç da aynı dersi kullanır.
-      </p>
-
-      <div className="mt-6 rounded-card border border-cizgi bg-beyaz p-4 sm:p-6">
-        <DersFormu
-          baslangic={ders}
-          dugmeMetni="Dersi tepsiye koy"
-          ornekleriGoster
-          onGonder={dersiAyarla}
-        />
+    <div className="grid gap-10 min-[900px]:grid-cols-[5fr_7fr] min-[900px]:items-center min-[900px]:gap-12">
+      {/* Hidden, at full size, until the saved lesson has been read: nothing jumps. */}
+      <div className={hazir ? "min-w-0" : "invisible min-w-0"}>
+        {ders ? (
+          <>
+            <p className="text-[15px] font-medium text-baglanti">Tepside</p>
+            <h1 className={BASLIK_SINIFI}>
+              {ders.sinif}. sınıf, {ders.konu}
+            </h1>
+            <p className="mt-4 max-w-[70ch]">
+              Üç araç da bu dersi biliyor. Yapay zekâ hamuru hazırlar; son söz sizde.
+            </p>
+            <Button variant="secondary" className="mt-6" onClick={() => duzenleAyarla(true)}>
+              Dersi değiştir
+            </Button>
+          </>
+        ) : (
+          <>
+            <h1 className={BASLIK_SINIFI}>Bugün hangi dersi pişiriyoruz?</h1>
+            <p className="mt-4 max-w-[70ch]">
+              Sınıfı ve konuyu bir kez yazın; üç araç da aynı dersle açılır.
+            </p>
+            <div className="mt-6">
+              <DersFormu
+                baslangic={null}
+                dugmeMetni="Dersi tepsiye koy"
+                ornekleriGoster
+                onGonder={dersiAyarla}
+              />
+            </div>
+          </>
+        )}
       </div>
-
-      {hazir && ders ? (
-        <section aria-labelledby="istasyonlar" className="mt-10">
-          <h2 id="istasyonlar" className="text-[22px]">
-            {ders.sinif}. sınıf, {ders.konu} tepside
-          </h2>
-          <ul className="mt-4 grid gap-3">
-            {ISTASYONLAR.map((i) => (
-              <li key={i.yol}>
-                <Link
-                  to={i.yol}
-                  className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 rounded-card border border-cizgi bg-beyaz p-4 transition-colors hover:bg-tereyagi sm:p-5"
-                >
-                  <Kabuk className="mt-1 size-7 text-karamel" />
-                  <span className="min-w-0">
-                    <span className="block font-display text-[20px] font-semibold text-cini">
-                      {i.ad}
-                    </span>
-                    <span className="block">{i.cumle}</span>
-                    <span className="block text-[15px] text-karamel">{i.kimIcin}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <div className="min-w-0">
+        <Tepsi ders={hazir ? ders : null} hazir={hazir} />
+      </div>
     </div>
   );
 }

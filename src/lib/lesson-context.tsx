@@ -16,6 +16,9 @@ type Deger = {
   /** False until the saved lesson has been read from the browser. */
   hazir: boolean;
   dersiAyarla: (ders: Ders) => void;
+  /** The "change lesson" dialog in the strip; any page can open it. */
+  duzenleAcik: boolean;
+  duzenleAyarla: (acik: boolean) => void;
 };
 
 const DersBaglami = createContext<Deger | null>(null);
@@ -23,6 +26,7 @@ const DersBaglami = createContext<Deger | null>(null);
 export function DersSaglayici({ children }: { children: ReactNode }) {
   const [ders, setDers] = useState<Ders | null>(null);
   const [hazir, setHazir] = useState(false);
+  const [duzenleAcik, duzenleAyarla] = useState(false);
 
   useEffect(() => {
     try {
@@ -46,7 +50,10 @@ export function DersSaglayici({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const deger = useMemo(() => ({ ders, hazir, dersiAyarla }), [ders, hazir, dersiAyarla]);
+  const deger = useMemo(
+    () => ({ ders, hazir, dersiAyarla, duzenleAcik, duzenleAyarla }),
+    [ders, hazir, dersiAyarla, duzenleAcik],
+  );
   return <DersBaglami.Provider value={deger}>{children}</DersBaglami.Provider>;
 }
 

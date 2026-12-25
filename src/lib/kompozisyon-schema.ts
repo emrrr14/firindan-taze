@@ -47,7 +47,16 @@ export type Degerlendirme =
       ogrenciye_not: string;
     };
 
-export const KISA_MESAJI = "Metin çok kısa. En az 80 kelimelik bir kompozisyon yapıştırın.";
+/** Shortest essay worth feedback, by grade: 1–4: 30 words, 5–8: 50, 9–12: 80. */
+export function enAzKelime(sinif: number): number {
+  if (sinif <= 4) return 30;
+  if (sinif <= 8) return 50;
+  return 80;
+}
+
+export function kisaMesaji(sinif: number): string {
+  return `Metin çok kısa. ${sinif}. sınıf için en az ${enAzKelime(sinif)} kelimelik bir kompozisyon yapıştırın.`;
+}
 export const KOMPOZISYON_DEGIL_MESAJI =
   "Bu metin bir kompozisyona benzemiyor. Öğrencinin yazdığı metni yapıştırın.";
 

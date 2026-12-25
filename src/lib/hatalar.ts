@@ -1,6 +1,8 @@
-export type HataKodu = "network" | "timeout" | "limit" | "invalid" | "hata";
+export const HATA_KODLARI = ["network", "timeout", "limit", "invalid", "hata"] as const;
+export type HataKodu = (typeof HATA_KODLARI)[number];
 
-export type Hatali = { ok: false; hata: HataKodu };
+/** `reddedildi`: the provider refused or filtered the content, even after the retry. */
+export type Hatali = { ok: false; hata: HataKodu; reddedildi?: true };
 export type Sonuc<T> = { ok: true; veri: T } | Hatali;
 
 export const HATA_MESAJLARI: Record<HataKodu, string> = {

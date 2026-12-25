@@ -205,7 +205,7 @@ function HazirlaSayfasi() {
   const hataKutusu = hata ? (
     <div
       role="alert"
-      className="yazdirma-gizle mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-tugla bg-beyaz p-4"
+      className="yazdirma-gizle mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-tugla bg-tugla-acik p-4"
     >
       <AlertCircle className="mt-0.5 size-5 text-tugla" strokeWidth={1.75} aria-hidden />
       <div className="min-w-0">
@@ -228,7 +228,7 @@ function HazirlaSayfasi() {
   if (!hazir || !okundu) {
     return (
       <div className="max-w-[760px]">
-        <p className="text-[15px] text-karamel">Öğretmen için</p>
+        <p className="text-[15px] text-ikincil">Öğretmen için</p>
         <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
         <div aria-hidden="true" className="mt-2 flex min-h-[54px] items-start pt-1.5 sm:min-h-[27px]">
           <div className="h-4 w-full max-w-[34rem] rounded-full bg-hamur" />
@@ -244,14 +244,14 @@ function HazirlaSayfasi() {
   if (!kayit) {
     return (
       <div className="max-w-[760px]">
-        <p className="text-[15px] text-karamel">Öğretmen için</p>
+        <p className="text-[15px] text-ikincil">Öğretmen için</p>
         <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
         {!ders ? (
           <div className="mt-6 rounded-card border border-cizgi bg-beyaz p-5">
             <p>Plan hazırlamak için önce sınıfı ve konuyu seçin.</p>
             <Link
               to="/"
-              className="mt-2 inline-flex min-h-11 items-center text-cini underline underline-offset-4 hover:text-cini-koyu"
+              className="mt-2 inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
             >
               Ders seç
             </Link>
@@ -270,10 +270,10 @@ function HazirlaSayfasi() {
               }}
             >
               <Collapsible>
-                <CollapsibleTrigger className="group inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-kabuk">
+                <CollapsibleTrigger className="group inline-flex min-h-11 cursor-pointer items-center gap-2 font-medium text-kabuk">
                   İsteğe bağlı
                   <ChevronDown
-                    className="size-5 text-karamel transition-transform group-data-[state=open]:rotate-180"
+                    className="size-5 text-ikincil transition-transform group-data-[state=open]:rotate-180"
                     strokeWidth={1.75}
                     aria-hidden
                   />
@@ -281,7 +281,7 @@ function HazirlaSayfasi() {
                 <CollapsibleContent>
                   <div className="grid gap-4 pb-4 pt-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor={`${kimlik}-ders`} className="font-semibold">
+                      <label htmlFor={`${kimlik}-ders`} className="font-medium">
                         Ders
                       </label>
                       <Input
@@ -294,7 +294,7 @@ function HazirlaSayfasi() {
                       />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor={`${kimlik}-sure`} className="font-semibold">
+                      <label htmlFor={`${kimlik}-sure`} className="font-medium">
                         Süre
                       </label>
                       <Select value={sure} onValueChange={(v) => setSure(v === "80" ? "80" : "40")}>
@@ -354,7 +354,7 @@ function HazirlaSayfasi() {
 
   return (
     <div>
-      <p className="yazdirma-gizle text-[15px] text-karamel">Öğretmen için</p>
+      <p className="yazdirma-gizle text-[15px] text-ikincil">Öğretmen için</p>
       <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
       <p className="mt-1">
         {girdi.sinif}. sınıf, {girdi.konu}
@@ -421,9 +421,9 @@ function HazirlaSayfasi() {
           </div>
 
           <div className="grid max-w-[760px] grid-cols-[auto_minmax(0,1fr)] gap-3 border-t border-cizgi pt-4">
-            <Info className="mt-1 size-5 text-karamel" strokeWidth={1.75} aria-hidden />
+            <Info className="mt-1 size-5 text-ikincil" strokeWidth={1.75} aria-hidden />
             <p>
-              <span className="font-semibold">Kontrol notu: </span>
+              <span className="font-medium">Kontrol notu: </span>
               {plan.kontrolNotu}
             </p>
           </div>
@@ -475,7 +475,7 @@ function HazirlaSayfasi() {
         </span>
       </div>
       {sayi < BLOK_IDLERI.length ? (
-        <p className="yazdirma-gizle mt-2 text-[15px] text-karamel">
+        <p className="yazdirma-gizle mt-2 text-[15px] text-ikincil">
           Onaylanmayan bölümler kopyada ve çıktıda “(taslak)” olarak işaretlenir.
         </p>
       ) : null}
@@ -484,7 +484,7 @@ function HazirlaSayfasi() {
         <li>
           <Link
             to="/sor"
-            className="inline-flex min-h-11 items-center text-cini underline underline-offset-4 hover:text-cini-koyu"
+            className="inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
           >
             Bu konuda öğrenci sohbetini aç
           </Link>
@@ -492,7 +492,7 @@ function HazirlaSayfasi() {
         <li>
           <Link
             to="/degerlendir"
-            className="inline-flex min-h-11 items-center text-cini underline underline-offset-4 hover:text-cini-koyu"
+            className="inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
           >
             Bu konuda kompozisyon değerlendir
           </Link>

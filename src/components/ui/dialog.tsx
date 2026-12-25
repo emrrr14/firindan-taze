@@ -44,7 +44,7 @@ const DialogContent = React.forwardRef<
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-control text-karamel cursor-pointer hover:bg-tereyagi">
+      <DialogPrimitive.Close className="absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-control text-ikincil cursor-pointer hover:bg-yumusak">
         <X className="h-5 w-5" strokeWidth={1.75} />
         <span className="sr-only">Kapat</span>
       </DialogPrimitive.Close>

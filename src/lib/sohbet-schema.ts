@@ -17,7 +17,8 @@ export type SohbetIstek = z.infer<typeof SohbetIstekSema>;
 
 export const SohbetYanitSema = z.object({
   yanit: z.string().trim().min(1).max(2500),
-  tur: z.enum(["aciklama", "ipucu", "kontrol", "yonlendirme"]),
+  // "destek" never comes from the model: the server returns it for a safety message.
+  tur: z.enum(["aciklama", "ipucu", "kontrol", "yonlendirme", "destek"]),
   alistirma: z.boolean(),
   ipucu_duzeyi: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
   oneriler: z.array(z.string().trim().min(1).max(160)).max(2),

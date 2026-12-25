@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
+import { AlanHatasi } from "@/components/AlanHatasi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -74,7 +75,7 @@ export function DersFormu({
     <form onSubmit={gonder} noValidate className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${kimlik}-sinif`} className="font-semibold">
+          <label htmlFor={`${kimlik}-sinif`} className="font-medium">
             Sınıf
           </label>
           <Select
@@ -100,12 +101,10 @@ export function DersFormu({
               ))}
             </SelectContent>
           </Select>
-          <p id={`${kimlik}-sinif-hata`} role="alert" className="min-h-0 text-[15px] text-tugla">
-            {hatalar.sinif}
-          </p>
+          <AlanHatasi id={`${kimlik}-sinif-hata`}>{hatalar.sinif}</AlanHatasi>
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${kimlik}-konu`} className="font-semibold">
+          <label htmlFor={`${kimlik}-konu`} className="font-medium">
             Konu
           </label>
           <Input
@@ -122,9 +121,7 @@ export function DersFormu({
               setHatalar((h) => (h.sinif ? { sinif: h.sinif } : {}));
             }}
           />
-          <p id={`${kimlik}-konu-hata`} role="alert" className="min-h-0 text-[15px] text-tugla">
-            {hatalar.konu}
-          </p>
+          <AlanHatasi id={`${kimlik}-konu-hata`}>{hatalar.konu}</AlanHatasi>
         </div>
       </div>
       <div>
@@ -134,7 +131,7 @@ export function DersFormu({
       </div>
       {ornekleriGoster ? (
         <div className="flex flex-col gap-2 pt-2">
-          <p className="text-[15px] text-karamel">Ya da bir örnekle başlayın:</p>
+          <p className="text-[15px] text-ikincil">Ya da bir örnekle başlayın:</p>
           <ul className="flex flex-wrap gap-2">
             {ORNEKLER.map((o) => (
               <li key={o.konu}>
@@ -145,7 +142,7 @@ export function DersFormu({
                     setKonu(o.konu);
                     setHatalar({});
                   }}
-                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-cizgi bg-beyaz px-4 text-[15px] text-kabuk transition-colors hover:bg-tereyagi"
+                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-yumusak-cizgi bg-yumusak px-4 text-[15px] text-kabuk transition-colors hover:bg-beyaz"
                 >
                   {o.sinif}. sınıf, {o.konu}
                 </button>

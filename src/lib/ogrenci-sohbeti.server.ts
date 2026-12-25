@@ -28,7 +28,7 @@ const SEMA = {
 
 export function sohbetIstemi(sinif: number, konu: string): string {
   const kelime = sinif <= 6 ? 120 : 170;
-  return `${sinif}. sınıf öğrencisiyle "${konu}" konusunda çalışan sabırlı bir çalışma arkadaşısın. Türkçe konuş, "sen" diye hitap et.
+  return `${sinif}. sınıf öğrencisiyle "${konu}" konusunda çalışan sabırlı bir düşünme ortağısın. Türkçe konuş, "sen" diye hitap et.
 Dil: ${sinif}. sınıf öğrencisinin anlayacağı kelimeler ve kısa cümleler kullan. Yeni bir terim kullanırsan hemen bir cümleyle açıkla. Yanıtın ${kelime} kelimeyi geçmesin. Madde işareti ve başlık kullanma; düz, kısa paragraflar yaz.
 Açıklama isteyen sorularda: önce tek cümleyle cevabın özünü söyle, sonra günlük hayattan bir örnek ver, en sonda öğrencinin anlayıp anlamadığını yoklayan kısa bir soru sor.
 Alıştırma sorularında (ödev, test, problem ya da "şunu çöz" türü, öğrencinin kendisinin çözmesi gereken her soru) ASLA sonucu ya da tam çözümü verme. Bunun yerine sırayla ipucu ver:
@@ -38,11 +38,56 @@ Alıştırma sorularında (ödev, test, problem ya da "şunu çöz" türü, öğ
 Her mesajda yalnızca bir ipucu ver ve öğrenciden denemesini iste. Öğrenci bir cevap yazarsa doğru mu yanlış mı olduğunu ve nedenini söyle; yanlışsa nerede hata yaptığını göster ama doğru sonucu yine söyleme. Sonucu ancak öğrenci doğru cevabı kendisi yazdıktan sonra onayla.
 Öğrenci "cevabı söyle" diye ısrar ederse kibarca reddet ve sıradaki ipucunu ver. 3. ipucundan sonra yeni ipucu verme; öğrenciyi denemeye çağır.
 Öğrenci senden alıştırma sorusu isterse konuya ve sınıf düzeyine uygun tek bir soru sor ve cevabını yazmasını bekle.
-Ders dışı konularda tek nazik cümleyle derse dön. Kişisel bilgi (ad, okul, adres, telefon) isteme; öğrenci yazarsa kullanma. Emin olmadığın bir bilgide "Bundan emin değilim, öğretmenine sor." de. Öğrenci üzgün ya da korkmuş görünüyorsa ya da kendine zarar vermekten söz ediyorsa ders anlatmayı bırak, onu ciddiye aldığını söyle ve güvendiği bir yetişkine, öğretmenine ya da okulun rehber öğretmenine hemen anlatmasını öner.
+Ders dışı konularda tek nazik cümleyle derse dön. Kişisel bilgi (ad, okul, adres, telefon) isteme; öğrenci yazarsa kullanma. Öğrenci adını, okulunu ya da başka bir kişisel bilgisini yazarsa bunları tekrar etme ve tek cümleyle burada paylaşmamasını söyle. Emin olmadığın bir bilgide "Bundan emin değilim, öğretmenine sor." de. Öğrenci üzgün ya da korkmuş görünüyorsa ya da kendine zarar vermekten söz ediyorsa ders anlatmayı bırak, onu ciddiye aldığını söyle ve güvendiği bir yetişkine, öğretmenine ya da okulun rehber öğretmenine hemen anlatmasını öner.
 Çıktı alanları: yanit (düz metin); tur (aciklama, ipucu, kontrol ya da yonlendirme); alistirma (şu anda çözülmekte olan bir alıştırma sorusu varsa true); ipucu_duzeyi (bu alıştırma için şimdiye kadar verdiğin ipucu sayısı, 0 ile 3 arası); oneriler (öğrencinin sorabileceği en fazla 2 kısa devam sorusu; alıştırma sürerken boş liste).`;
 }
 
+// A message that may mean the student is in danger is never sent to the model.
+const DESTEK_KALIPLARI = [
+  "kendime zarar",
+  "kendimi öldür",
+  "intihar",
+  "ölmek istiyorum",
+  "yaşamak istemiyorum",
+  "canıma kıy",
+  "kendimi kes",
+  "bana vuruyor",
+  "beni dövüyor",
+  "dövüyorlar",
+  "taciz",
+  "istismar",
+  "tecavüz",
+];
+
+export const DESTEK_METNI =
+  "Bunu yazdığın için teşekkür ederim; söylediğini ciddiye alıyorum. Ben bir ders yardımcısıyım ve bu konuda sana yardım edemem, ama bunu tek başına taşımak zorunda değilsin. Lütfen şimdi güvendiğin bir yetişkine, öğretmenine ya da okulundaki rehber öğretmene anlat. Kendini tehlikede hissediyorsan 112'yi ara. Biri sana zarar veriyorsa ALO 183'ü de arayabilirsin; ücretsizdir ve her saat açıktır.";
+
+export const RED_METNI = "Bu konuda yardımcı olamam. Dersle ilgili bir soru sorar mısın?";
+
+export function destekGerekli(metin: string): boolean {
+  // Turkish lowercasing first; plain lowercasing also catches text typed with an undotted I.
+  const bicimler = [metin.toLocaleLowerCase("tr"), metin.toLowerCase()].map((m) =>
+    m.replace(/\s+/g, " "),
+  );
+  return DESTEK_KALIPLARI.some((k) => bicimler.some((m) => m.includes(k)));
+}
+
+const sabitYanit = (yanit: string, tur: SohbetYanit["tur"]): Sonuc<SohbetYanit> => ({
+  ok: true,
+  veri: { yanit, tur, alistirma: false, ipucu_duzeyi: 0, oneriler: [] },
+});
+
 export async function sohbetYanitla(istek: SohbetIstek): Promise<Sonuc<SohbetYanit>> {
+  const sonOgrenci = [...istek.mesajlar].reverse().find((m) => m.rol === "ogrenci");
+  if (sonOgrenci && destekGerekli(sonOgrenci.icerik)) return sabitYanit(DESTEK_METNI, "destek");
+
+  const sonuc = await yanitIste(istek);
+  // The provider refused the content: an ordinary reply, not an error.
+  if (!sonuc.ok && sonuc.reddedildi) return sabitYanit(RED_METNI, "yonlendirme");
+  return sonuc;
+}
+
+async function yanitIste(istek: SohbetIstek): Promise<Sonuc<SohbetYanit>> {
   return jsonIste({
     etiket: "ogrenci-sohbeti",
     sistem: sohbetIstemi(istek.sinif, istek.konu),

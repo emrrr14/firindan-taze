@@ -24,7 +24,7 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center min-h-11 rounded-control bg-cini px-4 py-2 font-semibold text-beyaz transition-colors hover:bg-cini-koyu"
+            className="inline-flex items-center justify-center min-h-11 rounded-control bg-cini px-4 py-2 font-medium text-beyaz transition-colors hover:bg-cini-koyu"
           >
             Ana sayfaya dön
           </Link>
@@ -54,13 +54,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center min-h-11 rounded-control bg-cini px-4 py-2 font-semibold text-beyaz transition-colors hover:bg-cini-koyu"
+            className="inline-flex items-center justify-center min-h-11 rounded-control bg-cini px-4 py-2 font-medium text-beyaz transition-colors hover:bg-cini-koyu"
           >
             Yeniden dene
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center min-h-11 rounded-control border border-cizgi bg-beyaz px-4 py-2 font-semibold text-kabuk transition-colors hover:bg-tereyagi"
+            className="inline-flex items-center justify-center min-h-11 rounded-control border border-cizgi bg-beyaz px-4 py-2 font-medium text-kabuk transition-colors hover:bg-yumusak"
           >
             Ana sayfaya dön
           </a>
@@ -101,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Baloo+2:wght@500;600&subset=latin,latin-ext&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Lexend:wght@400;500&display=swap",
       },
     ],
   }),
