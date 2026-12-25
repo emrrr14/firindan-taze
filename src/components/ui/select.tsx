@@ -20,7 +20,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     data-size={size}
     className={cn(
-      "flex min-h-11 w-full items-center justify-between gap-2 whitespace-nowrap rounded-control border border-cizgi bg-beyaz px-3 py-2 text-base text-kabuk cursor-pointer data-[placeholder]:text-ikincil disabled:cursor-not-allowed disabled:bg-hamur aria-invalid:border-tugla [&>span]:line-clamp-1",
+      "flex min-h-11 w-full items-center justify-between gap-2 whitespace-nowrap rounded-control border border-cizgi bg-beyaz px-3 py-2 text-base text-kabuk cursor-pointer data-[placeholder]:text-ikincil disabled:cursor-not-allowed disabled:bg-pasif aria-invalid:border-tugla [&>span]:line-clamp-1",
       className,
     )}
     {...props}

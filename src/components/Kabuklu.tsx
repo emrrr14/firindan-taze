@@ -25,7 +25,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { ogretmenSayfasi, useGorunum } from "@/lib/gorunum";
-import { serbestMi, useDers } from "@/lib/lesson-context";
+import { dersSatiri, serbestMi, useDers } from "@/lib/lesson-context";
 import { VERI_TARIHI } from "@/lib/mufredat";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +47,7 @@ export const ISTASYONLAR = [
 const SUTUN = "mx-auto w-full max-w-[1160px] px-4";
 
 /** Shown in "Hakkında", so anyone can tell which build is on the published site. */
-export const SURUM = "2026.12.25-6";
+export const SURUM = "2026.12.26-1";
 
 function tarayiciVerileriniSil() {
   for (const depo of [window.localStorage, window.sessionStorage]) {
@@ -166,8 +166,19 @@ function DersCipleri({ ogrenci }: { ogrenci: boolean }) {
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {ders ? (
           <>
+            {/* One chip on a phone, so the strip stays a single line. */}
             <DialogTrigger
-              className={CIP}
+              className={cn(CIP, "min-w-0 md:hidden")}
+              onClick={acaniKaydet}
+              aria-label={`Dersi değiştir: ${dersSatiri(ders)}`}
+            >
+              <span className="truncate">
+                {ders.sinif}. sınıf · {ders.konu}
+              </span>
+              <Pencil className="size-4 shrink-0 text-ikincil" strokeWidth={1.75} aria-hidden />
+            </DialogTrigger>
+            <DialogTrigger
+              className={cn(CIP, "hidden md:inline-flex")}
               onClick={acaniKaydet}
               aria-label={`Sınıfı değiştir: ${ders.sinif}. sınıf`}
             >
@@ -176,7 +187,7 @@ function DersCipleri({ ogrenci }: { ogrenci: boolean }) {
             </DialogTrigger>
             {serbestMi(ders) ? null : (
               <DialogTrigger
-                className={CIP}
+                className={cn(CIP, "hidden md:inline-flex")}
                 onClick={acaniKaydet}
                 aria-label={`Dersi değiştir: ${ders.ders}`}
               >
@@ -185,7 +196,7 @@ function DersCipleri({ ogrenci }: { ogrenci: boolean }) {
               </DialogTrigger>
             )}
             <DialogTrigger
-              className={CIP}
+              className={cn(CIP, "hidden md:inline-flex")}
               onClick={acaniKaydet}
               title={ders.konu}
               aria-label={`${serbestMi(ders) ? "Konuyu" : "Temayı"} değiştir: ${ders.konu}`}
@@ -294,15 +305,15 @@ export function Kabuklu({ children }: { children: ReactNode }) {
   return (
     <div className="kabuk flex min-h-screen flex-col pb-14 md:pb-0 print:pb-0">
       <header className="yazdirma-gizle">
-        <div className={cn(SUTUN, "flex flex-wrap items-center justify-between gap-x-3 py-2")}>
+        <div className={cn(SUTUN, "flex items-center justify-between gap-x-3 py-1.5 md:py-2")}>
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center gap-2 font-display text-[22px] font-semibold text-kabuk"
+            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap font-display text-[20px] font-semibold text-kabuk sm:text-[22px]"
           >
             <Kurabiye ince boyut={30} durum="pisti" style={{ transform: "rotate(-24deg)" }} />
             Fırından Taze
           </Link>
-          <div className="flex flex-wrap items-center gap-x-2">
+          <div className="flex items-center gap-x-1 md:gap-x-2">
             {ogrenci ? null : (
               <Button
                 variant="ghost"
@@ -314,10 +325,10 @@ export function Kabuklu({ children }: { children: ReactNode }) {
               >
                 <Eye strokeWidth={1.75} aria-hidden />
                 {/* The full label does not fit beside "Hakkında" on a narrow phone. */}
-                <span className="min-[480px]:hidden" aria-hidden="true">
-                  Öğrenci görünümü
+                <span className="hidden min-[400px]:inline min-[560px]:hidden" aria-hidden="true">
+                  Öğrenci
                 </span>
-                <span className="sr-only min-[480px]:not-sr-only">Öğrenci görünümünü önizle</span>
+                <span className="sr-only min-[560px]:not-sr-only">Öğrenci görünümünü önizle</span>
               </Button>
             )}
             <Hakkinda />

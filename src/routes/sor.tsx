@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Heart } from "lucide-react";
+import { Heart, Lightbulb, SearchCheck, Send } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 
@@ -8,7 +8,7 @@ import { AlanHatasi } from "@/components/AlanHatasi";
 import { DersGerekli } from "@/components/DersGerekli";
 import { Firinda } from "@/components/Firinda";
 import { HataKutusu } from "@/components/HataKutusu";
-import { Kirintilar } from "@/components/Kirintilar";
+import { IpucuYolu } from "@/components/IpucuYolu";
 import { Kurabiye } from "@/components/Kurabiye";
 import {
   AlertDialog,
@@ -23,9 +23,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { baslangicSorulari } from "@/lib/baslangic-sorulari";
 import type { HataKodu } from "@/lib/hatalar";
 import { kisiselVeriVar } from "@/lib/kisisel-veri";
 import { dersAnahtari, dersSatiri, serbestMi, useDers } from "@/lib/lesson-context";
+import { matematikYaz } from "@/lib/matematik-yazi";
 import { ogrenciSohbeti } from "@/lib/ogrenci-sohbeti.functions";
 import { sinyalKaydet } from "@/lib/sinyaller";
 import { SohbetKayitSema, yanitiEkle, type Satir } from "@/lib/sohbet-kayit";
@@ -51,11 +53,6 @@ export const Route = createFileRoute("/sor")({
 
 const ANAHTAR = "firindan-taze:sohbet";
 const TASLAK_ANAHTARI = "firindan-taze:sohbet-taslak";
-const BASLANGICLAR = [
-  "Bu konuyu kısaca anlatır mısın?",
-  "Günlük hayattan bir örnek verir misin?",
-  "Bana bir alıştırma sorusu sorar mısın?",
-];
 const IPUCU_METNI = "Bir ipucu daha verir misin?";
 
 function sohbetOku(anahtar: string): { satirlar: Satir[]; hata: HataKodu | null } {
@@ -73,28 +70,48 @@ function sohbetOku(anahtar: string): { satirlar: Satir[]; hata: HataKodu | null 
 }
 
 const CIP =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-yumusak-cizgi bg-yumusak px-4 py-2 text-left text-[16px] text-kabuk transition-colors hover:bg-beyaz disabled:cursor-not-allowed disabled:border-cizgi disabled:bg-hamur";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-yumusak-cizgi bg-yumusak px-4 py-2 text-left text-[16px] text-kabuk transition-colors hover:bg-beyaz disabled:cursor-not-allowed disabled:border-cizgi disabled:bg-pasif";
 
 function AsistanBalonu({ children }: { children: ReactNode }) {
   return (
-    <div className="grid max-w-[92%] grid-cols-[auto_minmax(0,1fr)] gap-2 sm:max-w-[85%]">
-      <Kurabiye ince boyut={26} durum="pisti" className="mt-3" />
+    <div className="belir grid max-w-[96%] grid-cols-[auto_minmax(0,1fr)] gap-2.5 sm:max-w-[88%]">
+      <Kurabiye ince boyut={30} durum="pisti" className="mt-2" />
       <div className="min-w-0">{children}</div>
     </div>
   );
 }
 
-const ASISTAN_KUTU = "rounded-card border border-cizgi bg-beyaz px-4 py-3 text-[18px]";
+const ASISTAN_KUTU =
+  "rounded-card rounded-tl-[4px] border border-cizgi bg-beyaz px-4 py-3 text-[18px] leading-[1.6]";
+// What kind of help a reply is, said above it; an explanation needs no label.
+const YANIT_TURU = {
+  ipucu: { ad: "İpucu", Simge: Lightbulb },
+  kontrol: { ad: "Cevabına baktım", Simge: SearchCheck },
+} as const;
+
+function YanitTuru({ tur }: { tur: string }) {
+  if (tur !== "ipucu" && tur !== "kontrol") return null;
+  const { ad, Simge } = YANIT_TURU[tur];
+  return (
+    <p className="mb-1 flex items-center gap-1.5 text-[15px] font-medium text-karamel">
+      <Simge className="size-[18px]" strokeWidth={1.75} aria-hidden />
+      {ad}
+    </p>
+  );
+}
+
 const ASISTAN_ADI = "Düşünme ortağın: ";
 const KISISEL_UYARI =
   "Mesajında telefon, e-posta ya da kimlik numarası var gibi görünüyor. Onu silip tekrar gönder.";
 
 function Paragraflar({ metin }: { metin: string }) {
-  return metin.split(/\n+/).map((p, k) => (
-    <p key={k} className={k > 0 ? "mt-2" : undefined}>
-      {p}
-    </p>
-  ));
+  return matematikYaz(metin)
+    .split(/\n+/)
+    .map((p, k) => (
+      <p key={k} className={k > 0 ? "mt-3" : undefined}>
+        {p}
+      </p>
+    ));
 }
 
 function SorSayfasi() {
@@ -227,39 +244,45 @@ function SorSayfasi() {
       ) : (
         <>
           <p className="mt-1 break-words">{dersSatiri(ders)}</p>
-          <p className="mt-4 rounded-control border border-yumusak-cizgi bg-yumusak px-4 py-3">
-            Alıştırma sorularında cevabı ben söylemem; ipuçlarıyla birlikte buluruz.
-          </p>
 
           <div
             role="log"
             aria-label="Sohbet"
             aria-live="polite"
-            className="mt-6 flex min-h-[120px] flex-col gap-4"
+            className="mt-6 flex min-h-[120px] flex-col gap-5"
           >
             {okundu && satirlar.length === 0 ? (
-              <ul className="flex flex-col items-start gap-2">
-                {BASLANGICLAR.map((b) => (
-                  <li key={b}>
-                    <button
-                      type="button"
-                      className={CIP}
-                      disabled={mesgul}
-                      onClick={() => gonder(b)}
-                    >
-                      {b}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <AsistanBalonu>
+                <div className={ASISTAN_KUTU}>
+                  <p>Merhaba! Bu derste takıldığın yeri birlikte çözelim.</p>
+                  <p className="mt-2">
+                    Alıştırma sorularında cevabı ben söylemem; ipuçlarıyla sen bulursun.
+                  </p>
+                </div>
+                <p className="mt-4 text-[15px] font-medium text-ikincil">Şöyle başlayabilirsin:</p>
+                <ul className="mt-2 flex flex-col items-start gap-2">
+                  {baslangicSorulari(ders).map((b) => (
+                    <li key={b}>
+                      <button
+                        type="button"
+                        className={CIP}
+                        disabled={mesgul}
+                        onClick={() => gonder(b)}
+                      >
+                        {b}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </AsistanBalonu>
             ) : null}
 
             {satirlar.map((s, i) =>
               s.rol === "ogrenci" ? (
                 <div key={i} className="flex justify-end">
-                  <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-card border border-yumusak-cizgi bg-yumusak px-4 py-3 text-[18px]">
+                  <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-card rounded-br-[4px] border border-yumusak-cizgi bg-yumusak px-4 py-3 text-[18px] leading-[1.6]">
                     <span className="sr-only">Sen: </span>
-                    {s.icerik}
+                    {matematikYaz(s.icerik)}
                   </p>
                 </div>
               ) : s.yanit.tur === "destek" ? (
@@ -277,14 +300,12 @@ function SorSayfasi() {
                 <AsistanBalonu key={i}>
                   <div className={ASISTAN_KUTU}>
                     <span className="sr-only">{ASISTAN_ADI}</span>
+                    <YanitTuru tur={s.yanit.tur} />
                     <Paragraflar metin={s.yanit.yanit} />
                   </div>
                   {s.yanit.alistirma ? (
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <span className="inline-flex items-center gap-2 text-[15px] font-medium text-ikincil">
-                        <Kirintilar dolu={s.yanit.ipucu_duzeyi} toplam={3} />
-                        İpucu {s.yanit.ipucu_duzeyi}/3
-                      </span>
+                      <IpucuYolu duzey={s.yanit.ipucu_duzeyi} acik={i === sonSira} />
                       {i !== sonSira ? null : s.yanit.ipucu_duzeyi >= 3 ? (
                         <span className="text-[16px]">Şimdi sen dene: cevabını yaz.</span>
                       ) : (
@@ -298,7 +319,7 @@ function SorSayfasi() {
                       )}
                     </div>
                   ) : i === sonSira && s.yanit.oneriler.length > 0 ? (
-                    <ul className="mt-2 flex flex-wrap gap-2">
+                    <ul aria-label="Devam soruları" className="mt-2 flex flex-wrap gap-2">
                       {s.yanit.oneriler.map((o) => (
                         <li key={o}>
                           <button
@@ -332,7 +353,10 @@ function SorSayfasi() {
             />
           </div>
 
-          <form onSubmit={formGonder} className="mt-6 flex flex-col gap-2">
+          <form
+            onSubmit={formGonder}
+            className="mt-6 flex flex-col gap-2 rounded-card border border-cizgi bg-beyaz p-3 sm:p-4"
+          >
             <label htmlFor={`${kimlik}-soru`} className="font-medium">
               Sorun
             </label>
@@ -341,8 +365,9 @@ function SorSayfasi() {
                 id={`${kimlik}-soru`}
                 rows={2}
                 maxLength={600}
+                enterKeyHint="send"
                 value={taslak}
-                placeholder="Sorunu buraya yaz"
+                placeholder="Sorunu ya da cevabını buraya yaz"
                 aria-invalid={kisiselUyari ? true : undefined}
                 aria-describedby={`${kimlik}-uyari ${kimlik}-kisisel`}
                 className="text-[17px]"
@@ -353,6 +378,7 @@ function SorSayfasi() {
                 onKeyDown={tusBasildi}
               />
               <Button type="submit" className="h-11 sm:self-end" disabled={mesgul || !okundu}>
+                <Send strokeWidth={1.75} aria-hidden />
                 Gönder
               </Button>
             </div>

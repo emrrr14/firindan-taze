@@ -1,5 +1,15 @@
-import { Check, MoreHorizontal, Pencil, RefreshCw, Trash2, Undo2 } from "lucide-react";
-import { useId, useState } from "react";
+import {
+  Check,
+  ChartNoAxesColumn,
+  ImageOff,
+  MoreHorizontal,
+  Pencil,
+  RefreshCw,
+  SearchCheck,
+  Trash2,
+  Undo2,
+} from "lucide-react";
+import { useEffect, useId, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
 import { AlanHatasi } from "@/components/AlanHatasi";
@@ -13,12 +23,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { cizimOku } from "@/lib/cizim-metin";
 import type { Alan } from "@/lib/plan-blocks";
+import type { Uyari } from "@/lib/plan-denetim";
 import { dakikaOku } from "@/lib/sure";
 import { cn } from "@/lib/utils";
 
 export function Blok({
+  domId,
   baslik,
+  gorunenBaslik,
+  uyarilar = [],
+  onCizimKaldir,
+  onCizimEkle,
   kisaAd,
   onayli,
   uretiliyor,
@@ -35,7 +52,16 @@ export function Blok({
   onUretimiBirak,
   children,
 }: {
+  /** Anchor for the section navigation. */
+  domId?: string;
   baslik: string;
+  /** A shorter heading, when the content shows the rest itself (a slide's title). */
+  gorunenBaslik?: string;
+  /** What the check found in this section; shown until the teacher approves it. */
+  uyarilar?: Uyari[];
+  /** Takes the drawing off a slide, or makes one from the numbers it has. */
+  onCizimKaldir?: () => void;
+  onCizimEkle?: () => void;
   /** The block's name without the slide title, for the loading message. */
   kisaAd: string;
   onayli: boolean;
@@ -60,15 +86,16 @@ export function Blok({
 }) {
   return (
     <section
+      id={domId}
       aria-label={baslik}
       className={cn(
-        "blok rounded-card border p-4 transition-colors duration-200 sm:p-5",
-        onayli ? "border-solid border-bal bg-beyaz" : "border-dashed border-karamel bg-hamur",
+        "blok scroll-mt-24 rounded-card border bg-beyaz p-4 transition-colors duration-300 sm:p-5",
+        onayli ? "border-solid border-bal" : "border-dashed border-karamel",
       )}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-        <h3 className="text-[19px]">
-          {baslik}
+        <h3 className="text-[20px]">
+          {gorunenBaslik ?? baslik}
           {onayli ? null : (
             <span className="hidden font-sans font-normal print:inline"> (taslak)</span>
           )}
@@ -76,7 +103,7 @@ export function Blok({
         <span
           className={cn(
             "yazdirma-gizle inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[14px] font-medium",
-            onayli ? "border-bal bg-beyaz text-kabuk" : "border-karamel bg-beyaz text-karamel",
+            onayli ? "border-bal bg-tereyagi text-kabuk" : "border-karamel bg-hamur text-karamel",
           )}
         >
           {onayli ? (
@@ -98,7 +125,27 @@ export function Blok({
         <Duzenleyici alanlar={alanlar} onKaydet={onKaydet} onVazgec={onVazgec} />
       ) : (
         <>
-          <div className="mt-3 max-w-[70ch]">{children}</div>
+          {!onayli && uyarilar.length > 0 ? (
+            <ul className="yazdirma-gizle mt-3 flex flex-col gap-2">
+              {uyarilar.map((u) => (
+                <li
+                  key={u.kod}
+                  className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 rounded-control bg-yumusak px-3 py-2 text-[15px]"
+                >
+                  <SearchCheck
+                    className="mt-0.5 size-5 text-baglanti"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                  <span className="min-w-0 break-words">
+                    <span className="font-medium">Kontrol edin: </span>
+                    {u.mesaj}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="mt-3">{children}</div>
           <div className="yazdirma-gizle mt-4 flex flex-wrap items-center gap-2">
             {onayli ? null : (
               <Button variant="secondary" onClick={onOnayla}>
@@ -121,6 +168,18 @@ export function Blok({
                   <DropdownMenuItem disabled={kilitli} onSelect={onYeniden}>
                     <RefreshCw strokeWidth={1.75} aria-hidden />
                     Yeniden üret
+                  </DropdownMenuItem>
+                ) : null}
+                {onCizimEkle ? (
+                  <DropdownMenuItem onSelect={onCizimEkle}>
+                    <ChartNoAxesColumn strokeWidth={1.75} aria-hidden />
+                    Sayılardan çizim ekle
+                  </DropdownMenuItem>
+                ) : null}
+                {onCizimKaldir ? (
+                  <DropdownMenuItem onSelect={onCizimKaldir}>
+                    <ImageOff strokeWidth={1.75} aria-hidden />
+                    Çizimi kaldır
                   </DropdownMenuItem>
                 ) : null}
                 {onCikar ? (
@@ -157,18 +216,33 @@ function Duzenleyici({
   const [degerler, setDegerler] = useState(() => alanlar.map((a) => a.deger));
   const [hata, setHata] = useState(false);
 
+  // Unsaved writing: the browser asks before the page is refreshed or closed.
+  const degisti = degerler.some((d, i) => d !== alanlar[i]?.deger);
+  useEffect(() => {
+    if (!degisti) return;
+    const sor = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", sor);
+    return () => window.removeEventListener("beforeunload", sor);
+  }, [degisti]);
+
   const bos = (i: number) => (degerler[i] ?? "").trim().length === 0;
   // A minutes field must hold a whole number within its limit.
   const sureHatali = (i: number) => {
     const enCok = alanlar[i]?.dakika;
     return enCok !== undefined && dakikaOku(degerler[i] ?? "", enCok) === null;
   };
+  // A drawing's data must still be readable as the same kind of drawing.
+  const cizimHatali = (i: number) => {
+    const c = alanlar[i]?.cizim;
+    return c !== undefined && cizimOku(degerler[i] ?? "", c) === null;
+  };
   const bosVar = alanlar.some((_, i) => bos(i));
   const hataliSure = alanlar.findIndex((_, i) => !bos(i) && sureHatali(i));
+  const hataliCizim = alanlar.some((_, i) => !bos(i) && cizimHatali(i));
 
   function gonder(e: FormEvent) {
     e.preventDefault();
-    if (bosVar || hataliSure !== -1) {
+    if (bosVar || hataliSure !== -1 || hataliCizim) {
       setHata(true);
       return;
     }
@@ -201,9 +275,9 @@ function Duzenleyici({
             <BuyuyenMetin
               id={`${kimlik}-${i}`}
               rows={1}
-              maxLength={600}
+              maxLength={a.cizim ? 1200 : 600}
               value={degerler[i] ?? ""}
-              aria-invalid={hata && bos(i) ? true : undefined}
+              aria-invalid={hata && (bos(i) || cizimHatali(i)) ? true : undefined}
               aria-describedby={hata ? `${kimlik}-hata` : undefined}
               onChange={(e) => {
                 const v = e.target.value;
@@ -220,7 +294,9 @@ function Duzenleyici({
             ? "Boş alan kaldı. Her alanı doldurup yeniden kaydedin."
             : hataliSure !== -1
               ? `Süre 1 ile ${alanlar[hataliSure]?.dakika ?? 0} arasında tam dakika olmalıdır.`
-              : null}
+              : hataliCizim
+                ? "Çizimin verisi okunamadı. Alanın adındaki biçimi kullanın; çizimi menüden kaldırabilirsiniz."
+                : null}
       </AlanHatasi>
       <div className="flex flex-wrap gap-2">
         <Button type="submit">Kaydet</Button>

@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { FileCheck2, MessageCircle, NotebookPen } from "lucide-react";
+import { ArrowRight, Check, CornerLeftUp, Pencil, Sprout } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { z } from "zod";
 
-import { Kurabiye } from "@/components/Kurabiye";
+import { KurabiyeResmi } from "@/components/KurabiyeResmi";
 import { dersAnahtari, type Ders } from "@/lib/lesson-context";
 import { bolumSayisi, onayliSayisi } from "@/lib/plan-blocks";
 import { gorunenPlan } from "@/lib/plan-kayit";
@@ -14,24 +14,24 @@ import { usePlanlar } from "@/lib/use-planlar";
 const GOZLER = [
   {
     yol: "/hazirla",
-    simge: NotebookPen,
-    ad: "Ders planı",
+    arac: "plan",
+    ad: "Hazırla",
     kim: "Öğretmen için",
-    aciklama: "Hedefler, 5 slayt, tartışma soruları",
+    aciklama: "Hedefler, 5 slayt ve tartışma sorularıyla ders planı",
   },
   {
     yol: "/sor",
-    simge: MessageCircle,
-    ad: "Soru sor",
+    arac: "sohbet",
+    ad: "Sor",
     kim: "Öğrenci için",
-    aciklama: "Cevap yerine ipucu veren düşünme ortağı",
+    aciklama: "Cevabı söylemeyen, ipucu veren düşünme ortağı",
   },
   {
     yol: "/degerlendir",
-    simge: FileCheck2,
-    ad: "Kompozisyon",
+    arac: "yazi",
+    ad: "Değerlendir",
     kim: "Öğretmen için",
-    aciklama: "Ölçütler, metin üstü notlar, öğrenciye not",
+    aciklama: "Öğrenci yazısına ölçüt ölçüt geri bildirim taslağı",
   },
 ] as const;
 
@@ -100,75 +100,102 @@ export function Tepsi({ ders, hazir }: { ders: Ders | null; hazir: boolean }) {
 
   const gozDurumu = (
     yol: (typeof GOZLER)[number]["yol"],
-  ): { pisti: boolean; rozet: string | null; ekRozet?: string } => {
+  ): { pisti: boolean; rozet: string | null; sinyal: number } => {
     if (yol === "/hazirla") {
-      const ek = durum.sinyal > 0 ? { ekRozet: `${durum.sinyal} öğrenci sinyali` } : {};
-      if (durum.plan === null) return { pisti: false, rozet: null, ...ek };
+      if (durum.plan === null) return { pisti: false, rozet: null, sinyal: durum.sinyal };
       const { onayli, toplam } = durum.plan;
-      return { pisti: onayli === toplam, rozet: `${onayli}/${toplam} onaylandı`, ...ek };
+      return {
+        pisti: onayli === toplam,
+        rozet: `${onayli}/${toplam} onaylandı`,
+        sinyal: durum.sinyal,
+      };
     }
     if (yol === "/degerlendir") {
-      if (durum.kompozisyon === "yok") return { pisti: false, rozet: null };
+      if (durum.kompozisyon === "yok") return { pisti: false, rozet: null, sinyal: 0 };
       const onayli = durum.kompozisyon === "onayli";
-      return { pisti: onayli, rozet: onayli ? "Onaylandı" : "Taslak hazır" };
+      return { pisti: onayli, rozet: onayli ? "Onaylandı" : "Taslak hazır", sinyal: 0 };
     }
-    return { pisti: false, rozet: null };
+    return { pisti: false, rozet: null, sinyal: 0 };
   };
 
   return (
     <div>
-      <div role="group" aria-label="Araçlar" className={ders ? "tepsi" : "tepsi tepsi-bos"}>
-        {GOZLER.map((g, i) => {
-          const { pisti, rozet, ekRozet } = gozDurumu(g.yol);
-          const icerik: ReactNode = (
-            <>
-              <span className="tepsi-hucre">
-                <Kurabiye durum="bos" zemin="tepsi" className="tepsi-alt" />
-                {ders ? (
-                  <Kurabiye
-                    durum={pisti ? "pisti" : "hamur"}
-                    className="tepsi-ust"
-                    style={{ animationDelay: `${i * 70}ms` }}
-                  />
-                ) : null}
-              </span>
-              <span className="tepsi-yazi">
-                <span className="tepsi-kim">
-                  {/* One small sign per tool, so the three wells differ at a glance. */}
-                  <g.simge
-                    className="mr-1.5 inline size-4 align-[-3px]"
-                    strokeWidth={1.75}
-                    aria-hidden
-                  />
-                  {g.kim}
-                </span>
-                <span className="tepsi-ad">{g.ad}</span>
-                <span className="tepsi-aciklama">{g.aciklama}</span>
-                {rozet ? (
-                  <span className={pisti ? "tepsi-rozet tepsi-rozet-pisti" : "tepsi-rozet"}>
-                    {rozet}
+      <div role="group" aria-label="Araçlar" className="tepsi">
+        <ul className="tepsi-gozler">
+          {GOZLER.map((g, i) => {
+            const { pisti, rozet, sinyal } = gozDurumu(g.yol);
+            const icerik: ReactNode = (
+              <>
+                <KurabiyeResmi
+                  arac={g.arac}
+                  durum={!ders ? "bos" : pisti ? "pisti" : "hamur"}
+                  className="tepsi-resim"
+                />
+                <span className="tepsi-yazi">
+                  <span className="tepsi-ad">
+                    {g.ad}
+                    {ders ? <ArrowRight className="size-5" strokeWidth={2} aria-hidden /> : null}
                   </span>
+                  <span className="tepsi-kim">{g.kim}</span>
+                  <span className="tepsi-aciklama">{g.aciklama}</span>
+                  {rozet || sinyal > 0 ? (
+                    <span className="tepsi-rozetler">
+                      {rozet ? (
+                        <span className={pisti ? "tepsi-rozet tepsi-rozet-pisti" : "tepsi-rozet"}>
+                          {pisti ? (
+                            <Check className="size-4" strokeWidth={2} aria-hidden />
+                          ) : (
+                            <Pencil className="size-3.5" strokeWidth={2} aria-hidden />
+                          )}
+                          {rozet}
+                        </span>
+                      ) : null}
+                      {sinyal > 0 ? (
+                        <span className="tepsi-rozet tepsi-rozet-sinyal">
+                          <Sprout className="size-4" strokeWidth={2} aria-hidden />
+                          {sinyal} öğrenci sinyali
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
+                </span>
+              </>
+            );
+            return (
+              <li key={g.yol} className="tepsi-hucre">
+                {ders ? (
+                  <Link to={g.yol} className="tepsi-goz">
+                    {icerik}
+                  </Link>
+                ) : (
+                  <div className="tepsi-goz">{icerik}</div>
+                )}
+                {i < GOZLER.length - 1 ? (
+                  <svg viewBox="0 0 32 20" className="tepsi-gecis" aria-hidden="true">
+                    <path
+                      d="M2 10h24M19 3l8 7-8 7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 ) : null}
-                {ekRozet ? <span className="tepsi-rozet">{ekRozet}</span> : null}
-              </span>
-            </>
-          );
-          return ders ? (
-            <Link key={g.yol} to={g.yol} className="tepsi-goz">
-              {icerik}
-            </Link>
-          ) : (
-            <div key={g.yol} className="tepsi-goz">
-              {icerik}
-            </div>
-          );
-        })}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="tepsi-donus">
+          <CornerLeftUp className="mt-0.5 size-5 shrink-0 text-bal" strokeWidth={2} aria-hidden />
+          <span>Öğrencinin takıldığı yer derse döner</span>
+        </p>
       </div>
-      <p className="mt-8 min-h-[24px] text-[15px] text-ikincil">
+      <p className="mt-7 min-h-[24px] text-[15px] text-ikincil">
         {!hazir
           ? null
           : ders
-            ? "Açık renk kurabiye taslak, altın renk onayladığınız iş demek."
+            ? "Açık renk kurabiye taslak, altın renk onayladığınız iş demek. Son söz sizde."
             : "Tepsi boş. Dersi seçince üç kalıp da dolar."}
       </p>
     </div>

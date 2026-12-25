@@ -1,19 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ClipboardCheck, Copy, Info, Minus, Pencil, Plus, Undo2 } from "lucide-react";
+import { Check, ClipboardCheck, Copy, Info, Minus, Plus, Undo2 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { z } from "zod";
 
 import { AlanHatasi } from "@/components/AlanHatasi";
 import { OlcutSecimi } from "@/components/degerlendir/OlcutSecimi";
-import { Gerekce, TUR_ADI, YorumKarti } from "@/components/degerlendir/YorumKarti";
+import { SonrakiDersOnerisi } from "@/components/degerlendir/SonrakiDersOnerisi";
+import { Gerekce, YorumKarti } from "@/components/degerlendir/YorumKarti";
+import { TUR_ADI, TUR_GORUNUMU } from "@/components/degerlendir/yorum-turleri";
 import { DersGerekli } from "@/components/DersGerekli";
 import { Firinda } from "@/components/Firinda";
 import { HataKutusu } from "@/components/HataKutusu";
 import { Kirintilar } from "@/components/Kirintilar";
 import { EtkinlikEkle } from "@/components/plan/SureDiyaloglari";
-import { SinyalKarti } from "@/components/SinyalKarti";
 import { TaslakBolum } from "@/components/TaslakBolum";
 import {
   AlertDialog,
@@ -35,6 +36,7 @@ import { kompozisyon } from "@/lib/kompozisyon.functions";
 import {
   KOMPOZISYON_DEGIL_MESAJI,
   OLCUT_ADLARI,
+  YORUM_TURLERI,
   enAzKelime,
   kelimeSayisi,
   kisaMesaji,
@@ -55,7 +57,7 @@ import {
   type KompozisyonTaslagi,
 } from "@/lib/kompozisyon-taslak";
 import { dersAnahtari, dersSatiri, serbestMi, useDers } from "@/lib/lesson-context";
-import { OlcutlerSema } from "@/lib/olcutler";
+import { OLCUT_SETLERI, OlcutlerSema } from "@/lib/olcutler";
 import { ornekKompozisyon } from "@/lib/ornek-kompozisyon.functions";
 import { ekEkle } from "@/lib/plan-blocks";
 import {
@@ -67,7 +69,7 @@ import {
   sonPlanlar,
 } from "@/lib/plan-kayit";
 import { sinyalKaydet, useSinyaller } from "@/lib/sinyaller";
-import { sureleriUygula } from "@/lib/sure";
+import { EK_SURESI, sureEtiketi, sureOzeti, sureleriUygula } from "@/lib/sure";
 import { useIstek } from "@/lib/use-istek";
 import { ornekOku, ornekYaz, useKompozisyonTaslagi } from "@/lib/use-kompozisyon-taslagi";
 import { planlariDegistir, usePlanlar } from "@/lib/use-planlar";
@@ -100,7 +102,7 @@ const ANAHTAR = "firindan-taze:degerlendirme";
 const YorumSema = z.object({
   id: z.number(),
   alinti: z.string(),
-  tur: z.enum(["guclu", "gelistir"]),
+  tur: z.enum(YORUM_TURLERI),
   yorum: z.string(),
   ornek: z.string().optional(),
 });
@@ -112,6 +114,8 @@ const KayitSema = z.object({
   ders: z.string().optional(),
   /** The four criteria that were scored; missing on results made with the general ones. */
   olcutAdlari: z.array(z.string()).length(4).optional(),
+  /** The set they came from ("Fen bilimleri"); missing on older results. */
+  olcutSeti: z.string().optional(),
   yonerge: z.string(),
   metin: z.string(),
   olcutler: z
@@ -135,6 +139,9 @@ const KayitSema = z.object({
       anahtar: z.string(),
       yanilgi: z.string(),
       etkinlik: z.string(),
+      /** The words of the essay it was seen in: kept with the essay, never in the signal. */
+      kanit: z.string().optional(),
+      neden: z.string().optional(),
     })
     .optional(),
 });
@@ -283,12 +290,25 @@ function DegerlendirSayfasi() {
         : null;
       if (sinyalId) yenile();
       setKayit({
-        ...(tespit && sinyalId ? { tespit: { ...tespit, sinyalId } } : {}),
+        ...(tespit && sinyalId
+          ? {
+              tespit: {
+                ...tespit,
+                sinyalId,
+                // Shown only when the quote really is in the essay.
+                ...(veri.kanit && alintilariEsle(temiz, [veri.kanit])[0]
+                  ? { kanit: veri.kanit }
+                  : {}),
+                ...(veri.neden ? { neden: veri.neden } : {}),
+              },
+            }
+          : {}),
         sinif: ders.sinif,
         ders: dersSatirim,
         yonerge: y,
         metin: temiz,
         olcutAdlari: olcutler.data.map((o) => o.ad),
+        olcutSeti: `${OLCUT_SETLERI[tur].ad}${olcutSecimi.ozel ? " (düzenlendi)" : ""}`,
         olcutler: veri.olcutler.map((o) => ({
           taslak: o.puan,
           puan: o.puan,
@@ -412,7 +432,7 @@ function DegerlendirSayfasi() {
   }
   if (!kayit || !yerlesim) {
     return (
-      <div className="max-w-[760px]">
+      <div className={ders ? undefined : "max-w-[760px]"}>
         {baslik}
         {!ders ? (
           <DersGerekli />
@@ -426,19 +446,25 @@ function DegerlendirSayfasi() {
             <form
               onSubmit={gonder}
               noValidate
-              className="mt-6 flex flex-col gap-4 rounded-card border border-cizgi bg-beyaz p-4 sm:p-6"
+              className="mt-6 grid items-start gap-6 min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]"
             >
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5 rounded-card border border-cizgi bg-beyaz p-4 sm:p-6">
                 <div className="flex items-baseline justify-between gap-3">
                   <label htmlFor={`${kimlik}-metin`} className="font-medium">
                     Kompozisyon
                   </label>
-                  <span className="text-[15px] text-ikincil">{kelime} kelime</span>
+                  <span className="text-[15px] tabular-nums text-ikincil">
+                    {kelime} kelime
+                    {kelime < enAzKelime(ders.sinif, olcutSecimi.tur)
+                      ? ` · en az ${enAzKelime(ders.sinif, olcutSecimi.tur)}`
+                      : ""}
+                  </span>
                 </div>
                 <Textarea
                   ref={metinRef}
                   id={`${kimlik}-metin`}
-                  rows={10}
+                  rows={13}
+                  className="text-[17px] leading-[1.85]"
                   maxLength={METIN_SINIRI}
                   value={metin}
                   aria-invalid={formHata || kisiselUyari ? true : undefined}
@@ -450,7 +476,7 @@ function DegerlendirSayfasi() {
                   }}
                 />
                 <p id={`${kimlik}-ipucu`} className="text-[15px] text-ikincil">
-                  Öğrencinin adını yazmayın.
+                  Öğrencinin adını yazmayın. Metin sunucuda saklanmaz; bu sekme kapanınca silinir.
                 </p>
                 <AlanHatasi id={`${kimlik}-kisisel`}>
                   {kisiselUyari
@@ -458,110 +484,109 @@ function DegerlendirSayfasi() {
                     : null}
                 </AlanHatasi>
                 <AlanHatasi id={`${kimlik}-hata`}>{formHata}</AlanHatasi>
+                <div className="flex flex-col gap-2">
+                  <div>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="px-0"
+                      disabled={ornekIstegi.mesgul || mesgul}
+                      onClick={() => {
+                        // Asked first only when the teacher has something to lose.
+                        if (ogretmeninMetniVar(taslak)) setOrnekOnayi(true);
+                        else void ornekGetir();
+                      }}
+                    >
+                      Örnek kompozisyonu dene
+                    </Button>
+                  </div>
+                  {ornekIstegi.mesgul && ornekIstegi.hata !== "timeout" ? (
+                    <Firinda
+                      mesaj="Bu derse uygun örnek öğrenci metni hazırlanıyor…"
+                      onVazgec={() => {
+                        if (ornekIstegi.iptal()) setIptalBilgisi("Örnek isteği iptal edildi.");
+                      }}
+                    />
+                  ) : null}
+                  {ornekDurumu !== "yok" ? (
+                    <p role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      {ornekDurumu === "yuklendi"
+                        ? "Örnek kompozisyon yüklendi."
+                        : "Önceki metin ve yönerge geri yüklendi."}
+                      {ornekDurumu === "yuklendi" && geriAl ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            // Both fields go back together, exactly as they were.
+                            setTaslak(geriAl);
+                            setGeriAl(null);
+                            setOrnekDurumu("geri-alindi");
+                            setFormHata(null);
+                            setKisiselUyari(false);
+                          }}
+                        >
+                          <Undo2 strokeWidth={1.75} aria-hidden />
+                          Geri al
+                        </Button>
+                      ) : null}
+                    </p>
+                  ) : null}
+                </div>
               </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor={`${kimlik}-yonerge`} className="font-medium">
-                  Ödev yönergesi <span className="font-normal text-ikincil">(isteğe bağlı)</span>
-                </label>
-                <Input
-                  id={`${kimlik}-yonerge`}
-                  value={yonerge}
-                  maxLength={YONERGE_SINIRI}
-                  autoComplete="off"
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    setTaslak((t) => yonergeYaz(t, v));
-                    formDegisti();
+              <div className="flex flex-col gap-5 rounded-card border border-cizgi bg-beyaz p-4 sm:p-6">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={`${kimlik}-yonerge`} className="font-medium">
+                    Ödev yönergesi <span className="font-normal text-ikincil">(isteğe bağlı)</span>
+                  </label>
+                  <Input
+                    id={`${kimlik}-yonerge`}
+                    value={yonerge}
+                    maxLength={YONERGE_SINIRI}
+                    autoComplete="off"
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setTaslak((t) => yonergeYaz(t, v));
+                      formDegisti();
+                    }}
+                  />
+                </div>
+                <OlcutSecimi
+                  tur={olcutSecimi.tur}
+                  olcutler={olcutSecimi.olcutler}
+                  ozel={olcutSecimi.ozel}
+                  onerilen={olcutSecimi.onerilen}
+                  varsayilanda={taslak.olcutTuru === null && taslak.olcutler === null}
+                  onTur={(tur) => {
+                    setTaslak((t) => olcutTuruSec(t, tur));
+                    setFormHata(null);
+                  }}
+                  onOlcutler={(olcutler) => {
+                    setTaslak((t) => olcutleriYaz(t, olcutler));
+                    setFormHata(null);
+                  }}
+                  onSifirla={() => {
+                    setTaslak(olcutleriSifirla);
+                    setFormHata(null);
                   }}
                 />
-              </div>
-              <OlcutSecimi
-                tur={olcutSecimi.tur}
-                olcutler={olcutSecimi.olcutler}
-                ozel={olcutSecimi.ozel}
-                onerilen={olcutSecimi.onerilen}
-                varsayilanda={taslak.olcutTuru === null && taslak.olcutler === null}
-                onTur={(tur) => {
-                  setTaslak((t) => olcutTuruSec(t, tur));
-                  setFormHata(null);
-                }}
-                onOlcutler={(olcutler) => {
-                  setTaslak((t) => olcutleriYaz(t, olcutler));
-                  setFormHata(null);
-                }}
-                onSifirla={() => {
-                  setTaslak(olcutleriSifirla);
-                  setFormHata(null);
-                }}
-              />
-              <div className="flex flex-col gap-2">
-                <div>
-                  <Button
-                    type="button"
-                    variant="link"
-                    className="px-0"
-                    disabled={ornekIstegi.mesgul || mesgul}
-                    onClick={() => {
-                      // Asked first only when the teacher has something to lose.
-                      if (ogretmeninMetniVar(taslak)) setOrnekOnayi(true);
-                      else void ornekGetir();
-                    }}
-                  >
-                    Örnek kompozisyonu dene
+                <div className="flex flex-wrap items-center gap-4">
+                  <Button type="submit" disabled={mesgul || ornekIstegi.mesgul} className="w-full">
+                    Geri bildirim hazırla
                   </Button>
+                  {mesgul && hata !== "timeout" ? (
+                    <Firinda
+                      mesaj="Metin analiz ediliyor, geri bildirim hazırlanıyor…"
+                      onVazgec={() => {
+                        if (iptal())
+                          setIptalBilgisi("Değerlendirme iptal edildi; metniniz duruyor.");
+                      }}
+                    />
+                  ) : null}
+                  {iptalBilgisi && !mesgul && !ornekIstegi.mesgul ? (
+                    <p role="status">{iptalBilgisi}</p>
+                  ) : null}
                 </div>
-                {ornekIstegi.mesgul && ornekIstegi.hata !== "timeout" ? (
-                  <Firinda
-                    mesaj="Bu derse uygun örnek öğrenci metni hazırlanıyor…"
-                    onVazgec={() => {
-                      if (ornekIstegi.iptal()) setIptalBilgisi("Örnek isteği iptal edildi.");
-                    }}
-                  />
-                ) : null}
-                {ornekDurumu !== "yok" ? (
-                  <p role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    {ornekDurumu === "yuklendi"
-                      ? "Örnek kompozisyon yüklendi."
-                      : "Önceki metin ve yönerge geri yüklendi."}
-                    {ornekDurumu === "yuklendi" && geriAl ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          // Both fields go back together, exactly as they were.
-                          setTaslak(geriAl);
-                          setGeriAl(null);
-                          setOrnekDurumu("geri-alindi");
-                          setFormHata(null);
-                          setKisiselUyari(false);
-                        }}
-                      >
-                        <Undo2 strokeWidth={1.75} aria-hidden />
-                        Geri al
-                      </Button>
-                    ) : null}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap items-center gap-4">
-                <Button
-                  type="submit"
-                  disabled={mesgul || ornekIstegi.mesgul}
-                  className="w-full sm:w-auto"
-                >
-                  Geri bildirim hazırla
-                </Button>
-                {mesgul && hata !== "timeout" ? (
-                  <Firinda
-                    mesaj="Metin analiz ediliyor, geri bildirim hazırlanıyor…"
-                    onVazgec={() => {
-                      if (iptal()) setIptalBilgisi("Değerlendirme iptal edildi; metniniz duruyor.");
-                    }}
-                  />
-                ) : null}
-                {iptalBilgisi && !mesgul && !ornekIstegi.mesgul ? (
-                  <p role="status">{iptalBilgisi}</p>
-                ) : null}
               </div>
             </form>
             {ornekIstegi.hata ? (
@@ -689,6 +714,8 @@ function DegerlendirSayfasi() {
         : `Bu etkinlik ${kayit.ders ? `“${kayit.ders}”` : "değerlendirilen"} dersi için oluşturuldu. Şu anda ${ders ? `“${dersSatiri(ders)}”` : "başka bir ders"} seçili. Hangi plana eklemek istediğinizi seçin.`;
   const eklenenPlan = eklenenPlanId ? depo.planlar.find((p) => p.id === eklenenPlanId) : undefined;
 
+  const onayliBolum = Object.values(kayit.onay).filter(Boolean).length;
+
   function puanla(i: number, fark: number) {
     guncelle((k) => ({
       ...k,
@@ -703,22 +730,40 @@ function DegerlendirSayfasi() {
     <div className="flex flex-col gap-6">
       <div>
         {baslik}
-        <p className="mt-1">
-          {kayit.sinif}. sınıf{kayit.yonerge ? `, ${kayit.yonerge}` : ""}
+        <p className="mt-1 break-words">
+          {kayit.ders ?? `${kayit.sinif}. sınıf`}
+          {kayit.yonerge && !kayit.ders?.includes(kayit.yonerge.replace(/^Konu: /, ""))
+            ? ` · ${kayit.yonerge}`
+            : ""}
         </p>
-        <nav aria-label="Değerlendirmenin bölümleri" className="mt-4 flex flex-col gap-2">
-          <p className="font-medium">
-            {kayit.yorumlar.filter((y) => y.tur === "guclu").length} güçlü yön ·{" "}
-            {kayit.yorumlar.filter((y) => y.tur === "gelistir").length} geliştirme önerisi
-          </p>
+        <dl className="mt-4 grid gap-x-8 gap-y-3 rounded-card border border-cizgi bg-beyaz p-4 sm:grid-cols-[auto_auto_minmax(0,1fr)] sm:p-5">
+          <div>
+            <dt className="text-[15px] text-ikincil">Yorumlar</dt>
+            <dd className="font-medium">
+              {kayit.yorumlar.filter((y) => y.tur === "guclu").length} güçlü yön ·{" "}
+              {kayit.yorumlar.filter((y) => y.tur !== "guclu").length} geliştirme önerisi
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[15px] text-ikincil">Ölçüt türü</dt>
+            <dd className="font-medium">{kayit.olcutSeti ?? "Genel yazma"}</dd>
+          </div>
+          <div>
+            <dt className="text-[15px] text-ikincil">Onayınız</dt>
+            <dd className="font-medium" aria-live="polite">
+              {onayliBolum === 3 ? "Üç bölüm de onaylandı" : `3 bölümden ${onayliBolum} onaylı`}
+            </dd>
+          </div>
+        </dl>
+        <nav aria-label="Değerlendirmenin bölümleri" className="mt-3">
           <ul className="flex flex-wrap gap-2">
             {[
+              ...(tespit && (sinyalDurumu === "yeni" || sinyalDurumu === "eklendi")
+                ? [["pekistirme", "Bir sonraki ders için öneri"]]
+                : []),
               ["olcutler", "Ölçütler"],
               ["metin-geri-bildirim", "Metin üzerinde geri bildirim"],
               ["ogrenciye-not", "Öğrenciye not"],
-              ...(tespit && (sinyalDurumu === "yeni" || sinyalDurumu === "eklendi")
-                ? [["pekistirme", "Pekiştirme etkinliği"]]
-                : []),
             ].map(([hedef, ad]) => (
               <li key={hedef}>
                 <a href={`#${hedef}`} className={BOLUM_BAGI}>
@@ -742,6 +787,61 @@ function DegerlendirSayfasi() {
         ) : null}
       </div>
 
+      {tespit && (sinyalDurumu === "yeni" || sinyalDurumu === "eklendi") ? (
+        <SonrakiDersOnerisi
+          yanilgi={tespit.yanilgi}
+          kanit={tespit.kanit}
+          neden={tespit.neden}
+          etkinlik={tespit.etkinlik}
+          sureDk={EK_SURESI}
+          hedefPlan={sinyalDurumu === "yeni" ? eslesenPlanlar[0]?.ad : undefined}
+        >
+          {sinyalDurumu === "eklendi" ? (
+            <p role="status" className="belir rounded-control bg-fistik-acik px-3 py-2">
+              <Check
+                className="mr-1.5 inline size-5 align-[-4px] text-fistik"
+                strokeWidth={2}
+                aria-hidden
+              />
+              {eklenenPlan ? `“${eklenenPlan.ad}” planına eklendi.` : "Plana eklendi."}{" "}
+              {eklenenPlan
+                ? `Yeni süre ${sureEtiketi(sureOzeti(eklenenPlan.plan, eklenenPlan.ekler, eklenenPlan.girdi.sure))}. `
+                : ""}
+              <Link
+                to="/hazirla"
+                onClick={() => {
+                  // The plan page follows the lesson in the strip: open that plan's lesson.
+                  if (!eklenenPlan) return;
+                  planlariDegistir((d) => planAc(d, eklenenPlan.id));
+                  const planDersi = planinDersi(eklenenPlan.girdi);
+                  if (planDersi && dersAnahtari(planDersi) !== anahtar) dersiAyarla(planDersi);
+                }}
+                className="inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
+              >
+                Planı aç
+              </Link>
+            </p>
+          ) : (
+            <>
+              {adayPlanlar.length > 0 ? (
+                <Button onClick={() => setPlanaEkleAcik(true)}>Ders planına ekle</Button>
+              ) : (
+                <p className="text-[15px]">
+                  Bu ders için henüz plan yok. Plan hazırlanınca bu etkinlik Hazırla sayfasında
+                  görünür.
+                </p>
+              )}
+              <Button
+                variant="outline"
+                onClick={() => durumDegistir(tespit.sinyalId, "yoksayildi")}
+              >
+                Yok say
+              </Button>
+            </>
+          )}
+        </SonrakiDersOnerisi>
+      ) : null}
+
       <div>
         <TaslakBolum
           id="olcutler"
@@ -760,7 +860,9 @@ function DegerlendirSayfasi() {
                   <h3 className="text-[18px]">{ad}</h3>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <Kirintilar dolu={o.puan} toplam={5} />
-                    <span className="font-medium">{o.puan} / 5</span>
+                    <span className="font-display text-[22px] font-semibold leading-none">
+                      {o.puan} / 5
+                    </span>
                     {o.puan !== o.taslak ||
                     (o.taslakGerekce !== undefined && o.gerekce !== o.taslakGerekce) ? (
                       <span className="rounded-full border border-ikincil bg-beyaz px-2 py-0.5 text-[14px] font-medium text-ikincil">
@@ -814,17 +916,15 @@ function DegerlendirSayfasi() {
             for (const b of buradaki) {
               const son = Math.min(b.son, p.son);
               if (b.bas > imlec) parcalar.push(kayit.metin.slice(imlec, b.bas));
-              const Simge = b.yorum.tur === "guclu" ? Check : Pencil;
+              const { Simge, isaret } = TUR_GORUNUMU[b.yorum.tur];
               parcalar.push(
                 <mark
                   key={b.yorum.id}
                   onMouseEnter={() => setUzerinde(b.yorum.id)}
                   onMouseLeave={() => setUzerinde(null)}
                   className={cn(
-                    "rounded-[4px] box-decoration-clone px-0.5 py-0.5 text-kabuk",
-                    b.yorum.tur === "guclu"
-                      ? "bg-fistik-acik"
-                      : "bg-tereyagi underline decoration-karamel decoration-2 underline-offset-4",
+                    "rounded-[4px] box-decoration-clone px-0.5 py-0.5 text-kabuk transition-shadow duration-200",
+                    isaret,
                     secili === b.yorum.id
                       ? "ring-2 ring-kabuk"
                       : uzerinde === b.yorum.id
@@ -841,7 +941,13 @@ function DegerlendirSayfasi() {
                     className={cn(
                       // Small in the line of text; the touch area around it is 44 px.
                       "relative mr-1 inline-flex cursor-pointer items-center gap-0.5 rounded-[4px] px-1 align-baseline text-[14px] font-medium no-underline after:absolute after:left-1/2 after:top-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2 hover:bg-beyaz",
-                      b.yorum.tur === "guclu" ? "text-fistik" : "text-karamel",
+                      b.yorum.tur === "guclu"
+                        ? "text-fistik"
+                        : b.yorum.tur === "yanilgi"
+                          ? "text-tugla"
+                          : b.yorum.tur === "yazim"
+                            ? "text-kabuk"
+                            : "text-karamel",
                     )}
                   >
                     <Simge className="size-3.5" strokeWidth={2} aria-hidden />
@@ -857,9 +963,9 @@ function DegerlendirSayfasi() {
             return (
               <div
                 key={p.bas}
-                className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6"
+                className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-6"
               >
-                <p className="max-w-[70ch] rounded-control bg-beyaz px-3 py-2 leading-[1.9] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
+                <p className="min-w-0 max-w-[70ch] break-words rounded-control border border-cizgi bg-krem px-4 py-3 text-[17px] leading-[2] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
                   {parcalar}
                 </p>
                 {buradaki.length > 0 ? (
@@ -927,49 +1033,6 @@ function DegerlendirSayfasi() {
             }}
           />
         </TaslakBolum>
-        {tespit && (sinyalDurumu === "yeni" || sinyalDurumu === "eklendi") ? (
-          <div id="pekistirme" className="mt-4 max-w-[760px] scroll-mt-28">
-            <SinyalKarti yanilgi={tespit.yanilgi} etkinlik={tespit.etkinlik}>
-              {sinyalDurumu === "eklendi" ? (
-                <p role="status">
-                  {eklenenPlan ? `“${eklenenPlan.ad}” planına eklendi.` : "Plana eklendi."}{" "}
-                  <Link
-                    to="/hazirla"
-                    onClick={() => {
-                      // The plan page follows the lesson in the strip: open that plan's lesson.
-                      if (!eklenenPlan) return;
-                      planlariDegistir((d) => planAc(d, eklenenPlan.id));
-                      const planDersi = planinDersi(eklenenPlan.girdi);
-                      if (planDersi && dersAnahtari(planDersi) !== anahtar) dersiAyarla(planDersi);
-                    }}
-                    className="inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
-                  >
-                    Planı aç
-                  </Link>
-                </p>
-              ) : (
-                <>
-                  {adayPlanlar.length > 0 ? (
-                    <Button variant="secondary" onClick={() => setPlanaEkleAcik(true)}>
-                      Ders planına ekle
-                    </Button>
-                  ) : (
-                    <p className="text-[15px]">
-                      Bu ders için henüz plan yok. Plan hazırlanınca bu etkinlik Hazırla sayfasında
-                      görünür.
-                    </p>
-                  )}
-                  <Button
-                    variant="outline"
-                    onClick={() => durumDegistir(tespit.sinyalId, "yoksayildi")}
-                  >
-                    Yok say
-                  </Button>
-                </>
-              )}
-            </SinyalKarti>
-          </div>
-        ) : null}
       </div>
 
       <div>

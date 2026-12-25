@@ -3,8 +3,10 @@ import { ChevronLeft, ChevronRight, Pencil, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { KeyboardEvent } from "react";
 
+import { Kurabiye } from "@/components/Kurabiye";
+import { SlaytYuzu } from "@/components/plan/SlaytYuzu";
 import { Button } from "@/components/ui/button";
-import type { OnayDurumu } from "@/lib/plan-blocks";
+import { cizimNotlari, type OnayDurumu } from "@/lib/plan-blocks";
 import { BLOK_IDLERI, type Plan } from "@/lib/plan-schema";
 
 /**
@@ -75,17 +77,19 @@ export function Sunum({
             e.preventDefault();
             onOdakDonsun();
           }}
-          className="yazdirma-gizle fixed inset-0 z-50 flex flex-col bg-krem text-kabuk outline-hidden"
+          className="yazdirma-gizle fixed inset-0 z-50 flex flex-col bg-[#e9e3db] text-kabuk outline-hidden"
         >
           <Dialog.Title className="sr-only">Sunum</Dialog.Title>
           <p aria-live="polite" className="sr-only">
             {slayt ? `Slayt ${sira + 1} / ${toplam}: ${slayt.baslik}` : ""}
           </p>
 
-          <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-8">
-            <p className="flex items-center gap-3 text-[18px] font-medium tabular-nums">
-              <span aria-hidden="true">
-                {sira + 1} / {toplam}
+          <div className="flex items-center justify-between gap-3 bg-beyaz px-4 py-1.5 sm:px-8">
+            <p className="flex items-center gap-3 text-[17px] font-medium tabular-nums">
+              <span className="flex items-center gap-1" aria-hidden="true">
+                {plan.slaytlar.map((_, i) => (
+                  <Kurabiye key={i} ince boyut={20} durum={i <= sira ? "pisti" : "bos"} />
+                ))}
               </span>
               {onayli ? null : (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-karamel bg-beyaz px-2.5 py-0.5 text-[14px] font-medium text-karamel">
@@ -102,35 +106,27 @@ export function Sunum({
             </Dialog.Close>
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto px-5 py-4 sm:px-[6vw]">
+          <div className="sahne">
             {slayt ? (
-              <div className="mx-auto w-full max-w-[1400px]">
-                <h2 className="break-words font-display text-[clamp(30px,6vw,84px)] font-semibold leading-[1.1]">
-                  {slayt.baslik}
-                </h2>
-                <ul className="mt-[clamp(16px,3vw,48px)] list-disc space-y-[clamp(8px,1.4vw,24px)] pl-[1.2em] text-[clamp(21px,3.3vw,46px)] leading-[1.3]">
-                  {slayt.maddeler.map((m, i) => (
-                    <li key={i} className="break-words">
-                      {m}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <SlaytYuzu key={sira} slayt={slayt} sira={sira} toplam={toplam} sunumda />
             ) : null}
           </div>
 
           {notlar && slayt ? (
-            <div className="max-h-[32vh] overflow-y-auto border-t border-cizgi bg-beyaz px-4 py-3 text-[16.5px] sm:px-8">
+            <div className="belir max-h-[32vh] overflow-y-auto border-t border-cizgi bg-beyaz px-4 py-3 text-[16.5px] sm:px-8">
               {slayt.sureDk ? (
                 <p>
                   <span className="font-medium text-ikincil">Süre: </span>
                   {slayt.sureDk} dk
                 </p>
               ) : null}
-              <p className={slayt.sureDk ? "mt-1" : undefined}>
-                <span className="font-medium text-ikincil">Görsel önerisi: </span>
-                {slayt.gorsel}
-              </p>
+              {cizimNotlari(slayt, sira)
+                .filter((n) => !n.startsWith("Çizim:"))
+                .map((n) => (
+                  <p key={n} className="mt-1">
+                    {n}
+                  </p>
+                ))}
               {slayt.ogretmenNotu ? (
                 <p className="mt-1">
                   <span className="font-medium text-ikincil">Öğretmen notu: </span>
@@ -144,7 +140,7 @@ export function Sunum({
             Previous / Next sit in the middle. The bottom right corner (about 11rem by 3rem)
             holds nothing to click: on the published site a badge can cover it.
           */}
-          <div className="flex flex-col gap-2 border-t border-cizgi px-4 py-3 sm:grid sm:grid-cols-[minmax(11rem,1fr)_auto_minmax(11rem,1fr)] sm:items-center sm:px-8">
+          <div className="flex flex-col gap-1 border-t border-cizgi bg-beyaz px-4 py-1.5 sm:grid sm:grid-cols-[minmax(11rem,1fr)_auto_minmax(11rem,1fr)] sm:items-center sm:px-8">
             <div className="flex items-center justify-center gap-2 sm:order-2">
               <Button
                 variant="outline"

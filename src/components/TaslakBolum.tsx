@@ -8,8 +8,8 @@ export function DurumRozeti({ onayli }: { onayli: boolean }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-beyaz px-2.5 py-0.5 text-[14px] font-medium",
-        onayli ? "border-bal text-kabuk" : "border-karamel text-karamel",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[14px] font-medium",
+        onayli ? "border-bal bg-tereyagi text-kabuk" : "border-karamel bg-hamur text-karamel",
       )}
     >
       {onayli ? (
@@ -45,8 +45,8 @@ export function TaslakBolum({
       id={id}
       aria-label={baslik}
       className={cn(
-        "scroll-mt-28 rounded-card border p-4 transition-colors duration-200 sm:p-5",
-        onayli ? "border-solid border-bal bg-beyaz" : "border-dashed border-karamel bg-hamur",
+        "scroll-mt-28 rounded-card border bg-beyaz p-4 transition-colors duration-300 sm:p-5",
+        onayli ? "border-solid border-bal" : "border-dashed border-karamel",
       )}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">

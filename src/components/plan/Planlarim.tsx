@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { dersSatiri } from "@/lib/ders";
-import { ilerlemeMetni } from "@/lib/plan-blocks";
+import { bolumSayisi, ilerlemeMetni, onayliSayisi } from "@/lib/plan-blocks";
 import {
   AD_SINIRI,
   PLAN_SINIRI,
@@ -110,7 +110,7 @@ export function Planlarim({
   return (
     <>
       <Dialog open={acik} onOpenChange={onAcikDegis}>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-[640px]">
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-[720px]">
           <DialogHeader>
             <DialogTitle>Planlarım</DialogTitle>
             <DialogDescription>
@@ -207,21 +207,35 @@ export function Planlarim({
                           </div>
                         </form>
                       ) : (
-                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2">
+                        <div className="grid items-start gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
                           <div className="min-w-0">
                             <p className="break-words font-medium">
-                              {p.ad}
+                              {p.ad === satir ? p.girdi.konu : p.ad}
                               {acikPlan ? (
                                 <span className="ml-2 inline-flex rounded-full border border-bal bg-beyaz px-2 py-0.5 align-middle text-[14px] font-medium">
                                   Açık
                                 </span>
                               ) : null}
                             </p>
-                            <p className="mt-0.5 break-words text-[15px] text-ikincil">
-                              {p.ad === satir ? "" : `${satir}. `}
-                              {sureEtiketi(sureOzeti(p.plan, p.ekler, p.girdi.sure))}.{" "}
-                              {ilerlemeMetni(p.onay, p.ekler)}. Son değişiklik: {tarih(p.degisim)}.
+                            <p className="mt-0.5 break-words text-[15px]">
+                              {p.girdi.sinif}. sınıf{p.girdi.ders ? ` ${p.girdi.ders}` : ""} ·{" "}
+                              {sureEtiketi(sureOzeti(p.plan, p.ekler, p.girdi.sure))}
                             </p>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-ikincil">
+                              <span
+                                aria-hidden="true"
+                                className="h-1.5 w-24 overflow-hidden rounded-full bg-cizgi"
+                              >
+                                <span
+                                  className="block h-full rounded-full bg-bal"
+                                  style={{
+                                    width: `${(onayliSayisi(p.onay, p.ekler) / bolumSayisi(p.ekler)) * 100}%`,
+                                  }}
+                                />
+                              </span>
+                              <span>{ilerlemeMetni(p.onay, p.ekler)}</span>
+                              <span>Son değişiklik: {tarih(p.degisim)}</span>
+                            </div>
                           </div>
                           <div className="flex items-center gap-1">
                             <Button

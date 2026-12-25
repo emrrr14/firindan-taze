@@ -1,29 +1,29 @@
-import { Check, LocateFixed, Pencil, X } from "lucide-react";
+import { LocateFixed, Pencil, X } from "lucide-react";
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 
 import { AlanHatasi } from "@/components/AlanHatasi";
 import { BuyuyenMetin } from "@/components/BuyuyenMetin";
+import { TUR_ADI, TUR_GORUNUMU } from "@/components/degerlendir/yorum-turleri";
 import { Button } from "@/components/ui/button";
+import type { YorumTuru } from "@/lib/kompozisyon-schema";
 import { cn } from "@/lib/utils";
 
 export type Yorum = {
   id: number;
   alinti: string;
-  tur: "guclu" | "gelistir";
+  tur: YorumTuru;
   yorum: string;
   ornek?: string | undefined;
 };
 
-export const TUR_ADI = { guclu: "Güçlü", gelistir: "Geliştir" } as const;
-
 function TurRozeti({ tur, no }: { tur: Yorum["tur"]; no: number }) {
-  const Simge = tur === "guclu" ? Check : Pencil;
+  const { Simge, rozet } = TUR_GORUNUMU[tur];
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[14px] font-medium",
-        tur === "guclu" ? "bg-fistik-acik text-fistik" : "bg-tereyagi text-karamel",
+        rozet,
       )}
     >
       <Simge className="size-4" strokeWidth={1.75} aria-hidden />
