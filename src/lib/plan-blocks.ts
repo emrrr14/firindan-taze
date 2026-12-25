@@ -1,3 +1,6 @@
+import { cevapAnahtari, cizimAciklamasi } from "./cizim-hesap";
+import { cizimAlanEtiketi, cizimMetni, cizimOku } from "./cizim-metin";
+import type { Cizim } from "./cizim-schema";
 import { dersSatiri } from "./ders";
 import { BLOK_IDLERI, type BlokId, type Ek, type Plan, type Slayt, type Yama } from "./plan-schema";
 import {
@@ -9,6 +12,7 @@ import {
   sureEtiketi,
   sureOzeti,
 } from "./sure";
+import { slaytCizimi, slaytDuzeni } from "./slayt-duzeni";
 
 export type OnayDurumu = Record<BlokId, boolean>;
 
@@ -181,8 +185,11 @@ export function yamaUygula(plan: Plan, id: BlokId, yama: Yama): Plan {
   return plan;
 }
 
-/** `dakika`: the field holds whole minutes, at most this many. */
-export type Alan = { etiket: string; deger: string; dakika?: number };
+/**
+ * `dakika`: the field holds whole minutes, at most this many. `cizim`: it holds the data of
+ * this drawing as text (see `cizim-metin.ts`).
+ */
+export type Alan = { etiket: string; deger: string; dakika?: number; cizim?: Cizim };
 
 export const SURE_ETIKETI = "Süre (dk)";
 
@@ -190,6 +197,7 @@ export const SURE_ETIKETI = "Süre (dk)";
 export function blokAlanlari(plan: Plan, id: BlokId): Alan[] {
   const slayt = slaytAl(plan, id);
   if (slayt) {
+    const cizim = slaytCizimi(slayt, slaytSirasi(id) ?? 0);
     return [
       { etiket: "Başlık", deger: slayt.baslik },
       ...slayt.maddeler.map((m, i) => ({ etiket: `${i + 1}. madde`, deger: m })),
@@ -201,6 +209,7 @@ export function blokAlanlari(plan: Plan, id: BlokId): Alan[] {
       ...(slayt.sureDk !== undefined
         ? [{ etiket: SURE_ETIKETI, deger: String(slayt.sureDk), dakika: EN_COK_SLAYT_SURESI }]
         : []),
+      ...(cizim ? [{ etiket: cizimAlanEtiketi(cizim), deger: cizimMetni(cizim), cizim }] : []),
     ];
   }
   if (id === "hedefler") {
@@ -237,12 +246,17 @@ export function alanlariUygula(plan: Plan, id: BlokId, degerler: string[]): Plan
       eski.sureDk !== undefined
         ? (dakikaOku(degerler[n + 2 + (notVar ? 1 : 0)] ?? "", EN_COK_SLAYT_SURESI) ?? eski.sureDk)
         : undefined;
+    // Unreadable drawing data keeps the drawing the slide had (the form checks it as well).
+    const cizim = slaytCizimi(eski, i);
+    const cizimYeri = n + 2 + (notVar ? 1 : 0) + (sureDk !== undefined ? 1 : 0);
     const yeni: Slayt = {
       baslik: d(0),
       maddeler: eski.maddeler.map((_, k) => d(k + 1)),
       gorsel: d(n + 1),
       ...(notVar ? { ogretmenNotu: d(n + 2) } : {}),
       ...(sureDk !== undefined ? { sureDk } : {}),
+      ...(eski.cizim !== undefined ? { cizim: eski.cizim } : {}),
+      ...(cizim ? { cizim: cizimOku(degerler[cizimYeri] ?? "", cizim) ?? cizim } : {}),
     };
     return { ...plan, slaytlar: plan.slaytlar.map((s, k) => (k === i ? yeni : s)) };
   }
@@ -260,6 +274,32 @@ export function alanlariUygula(plan: Plan, id: BlokId, degerler: string[]): Plan
     };
   }
   return { ...plan, yanilgi: { yanilgi: d(0), cozum: d(1) } };
+}
+
+/** Puts a drawing on a slide or takes it off; the slide goes back to draft. */
+export function cizimDegistir(
+  plan: Plan,
+  onay: OnayDurumu,
+  id: BlokId,
+  cizim: Cizim | null,
+): { plan: Plan; onay: OnayDurumu } {
+  const i = slaytSirasi(id);
+  if (i === null) return { plan, onay };
+  return {
+    plan: { ...plan, slaytlar: plan.slaytlar.map((s, k) => (k === i ? { ...s, cizim } : s)) },
+    onay: { ...onay, [id]: false },
+  };
+}
+
+/** A slide's drawing in words for the teacher, with the answers of a practice slide. */
+export function cizimNotlari(slayt: Slayt, sira: number): string[] {
+  const { cizim, cevapsiz } = slaytDuzeni(slayt, sira);
+  if (!cizim) return [];
+  const cevap = cevapsiz ? cevapAnahtari(cizim) : null;
+  return [
+    `Çizim: ${cizimAciklamasi(cizim, cevapsiz)}`,
+    ...(cevap ? [`Cevap anahtarı (hesaplandı): ${cevap}`] : []),
+  ];
 }
 
 export type PlanBasligi = { sinif: number; konu: string; ders?: string | undefined; sure: number };
@@ -294,6 +334,7 @@ export function planMetni(
       "",
       `${i + 1}. slayt: ${s.baslik}${id ? isaret(id) : ""}`,
       ...s.maddeler.map((m) => `- ${m}`),
+      ...cizimNotlari(s, i),
       `Görsel önerisi: ${s.gorsel}`,
       ...(s.sureDk ? [`Süre: ${s.sureDk} dk`] : []),
       ...(s.ogretmenNotu ? [`Öğretmen notu: ${s.ogretmenNotu}`] : []),

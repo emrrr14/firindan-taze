@@ -62,9 +62,9 @@ describe("planSunumu", () => {
     const slaytlar = Object.keys(zip.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f));
     expect(slaytlar).toHaveLength(6);
 
-    expect(await oku("ppt/slides/slide1.xml")).toContain(
-      "7. sınıf, Fen Bilimleri · Kuvvet ve Enerjiyi Keşfedelim",
-    );
+    const kapak = await oku("ppt/slides/slide1.xml");
+    expect(kapak).toContain("7. sınıf, Fen Bilimleri");
+    expect(kapak).toContain("Kuvvet ve Enerjiyi Keşfedelim");
     const ikinci = await oku("ppt/slides/slide2.xml");
     expect(ikinci).toContain("Güçlü çocuk çığlığı: İş nedir?");
     expect(ikinci).toContain("Ağır çantayı kim taşıdı?");
@@ -114,5 +114,31 @@ describe("planSunumu", () => {
       (await yalin.write({ outputType: "uint8array" })) as Uint8Array,
     );
     expect(await yalinZip.file("ppt/slides/slide1.xml")?.async("string")).toContain(">40 dk<");
+  });
+
+  it("çizimler düzenlenebilir yerel şekillerdir; hesaplanan değerler ve cevaplar doğru yerde", async () => {
+    const { matematikPlani } = await import("./ornek-plan");
+    const { bosOnay } = await import("@/lib/plan-blocks");
+    const sunum = await planSunumu(matematikPlani(), bosOnay(), {
+      sinif: 7,
+      konu: "Veri",
+      sure: 40,
+    });
+    const { default: JSZip } = await import("jszip");
+    const zip = await JSZip.loadAsync(
+      (await sunum.write({ outputType: "arraybuffer" })) as ArrayBuffer,
+    );
+    const oku = async (yol: string) => (await zip.file(yol)?.async("string")) ?? "";
+    const ornek = await oku("ppt/slides/slide4.xml");
+    expect(ornek).toContain("Ortalama 30 dakika");
+    expect(ornek).toContain("Ortanca 20 dakika");
+    expect(ornek).toContain("roundRect");
+    expect(Object.keys(zip.files).some((f) => /media\/.+\.(png|jpe?g|svg)$/.test(f))).toBe(false);
+    // The practice slide hides the answers; the teacher finds them in the notes.
+    const alistirma = await oku("ppt/slides/slide5.xml");
+    expect(alistirma).toContain("Ortanca = ?");
+    expect(alistirma).not.toMatch(/Ortanca 20|= 30/);
+    expect(await oku("ppt/notesSlides/notesSlide5.xml")).toContain("= 30 dakika");
+    expect(await oku("ppt/slides/slide6.xml")).toContain("Çıkış sorusu");
   });
 });

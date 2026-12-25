@@ -17,6 +17,10 @@ export const KompozisyonIstekSema = z.object({
 });
 export type KompozisyonIstek = z.infer<typeof KompozisyonIstekSema>;
 
+/** What a comment on the text is about. The first two are the only kinds older results have. */
+export const YORUM_TURLERI = ["guclu", "gelistir", "yanilgi", "yazim"] as const;
+export type YorumTuru = (typeof YORUM_TURLERI)[number];
+
 const metin = z.string().trim().min(1).max(1200);
 
 // What the model must return when durum is "tamam".
@@ -28,7 +32,7 @@ export const ModelDegerlendirmeSema = z.object({
     .array(
       z.object({
         alinti: metin,
-        tur: z.enum(["guclu", "gelistir"]),
+        tur: z.enum(YORUM_TURLERI),
         yorum: metin,
         ornek: z.string().trim().max(1200).nullish(),
       }),
@@ -40,7 +44,7 @@ export const ModelDegerlendirmeSema = z.object({
 
 export type GeriBildirim = {
   alinti: string;
-  tur: "guclu" | "gelistir";
+  tur: YorumTuru;
   yorum: string;
   ornek?: string;
 };
@@ -56,6 +60,9 @@ export type Degerlendirme =
       /** A misconception about the assignment topic seen in the essay, for the teacher. */
       yanilgi: string | null;
       etkinlik: string | null;
+      /** Where in the essay it was seen (exact words) and why it matters later. */
+      kanit: string | null;
+      neden: string | null;
     };
 
 /** Sets that judge what is said (a short explanation can be enough), not how it is composed. */

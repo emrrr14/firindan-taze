@@ -12,9 +12,12 @@ import {
   type BlokId,
   type DersPlaniIstek,
   type DersPlaniSonuc,
+  type Plan,
   type Yama,
 } from "./plan-schema";
-import { slaytSirasi } from "./plan-blocks";
+import { CIZIM_JSON_SEMASI } from "./cizim-schema";
+import { slaytSirasi, yamaUygula } from "./plan-blocks";
+import { planDenetle, planOnar, slaytOnar, yenilenecekBolum, type Uyari } from "./plan-denetim";
 import { EN_AZ_SLAYT_SURESI, sureleriHedefeGetir } from "./sure";
 import { programBilgisi, type ProgramBilgisi } from "./mufredat";
 import { konuBlogu, programBlogu } from "./mufredat-istem.server";
@@ -57,6 +60,7 @@ const SEMALAR = {
       type: "integer",
       description: `Bu slayta ayrılan süre, tam dakika (en az ${EN_AZ_SLAYT_SURESI}). Beş slaytın toplamı dersin süresine eşit olur.`,
     },
+    cizim: CIZIM_JSON_SEMASI,
   }),
   sorular: dizi(
     nesne({
@@ -114,6 +118,12 @@ function ortakKurallar(sinif: number, sure: number): string {
 - Giriş slaytının soruları bu dersin kavramlarına götürsün; dersin kapsamında olmayan bir kavramı sorma. Örnek slaytında sayılarla ya da somut bir durumla gerçek bir örnek ver. Uygulama slaytında öğrencinin üzerinde çalışacağı veriyi ya da durumu maddelerin içine yaz; elde olmayan bir listeye, tabloya ya da çalışma kâğıdına gönderme yapma. Beşinci slaytın son maddesi, öğrencinin tek cümleyle yanıtlayacağı ve soru işaretiyle biten bir çıkış sorusu olsun.
 - Slayt maddeleri sınıfa yansıtılır ve öğrenci okur: öğrenciye doğrudan seslenen kısa bilgi ya da sorular yaz (doğru örnek: "Top her sıçrayışta neden daha az yükseliyor?"). Maddelerde süre, "öğrenciler", "öğrencilerden" ya da öğretmene yönerge geçmesin (yanlış örnek: "Öğrenciler tahminlerini bir cümleyle yazsın."). Her slaytta tek bir ana düşünce olsun; uzun paragraf yazma.
 - Öğretmenin yapacaklarını yalnızca ogretmenNotu alanına yaz. Her slaytın süresini sureDk alanına tam dakika olarak yaz: beş slaytın sureDk toplamı ${sure} dakika olsun ve hiçbir slayt ${EN_AZ_SLAYT_SURESI} dakikadan kısa olmasın.
+- Çizim (cizim alanı) yalnızca 2., 3. ve 4. slaytta kullanılabilir; 1. ve 5. slaytta null yaz. Konuyu anlamaya yardım ediyorsa en az birine, özellikle örnek slaytına bir çizim koy; yardım etmiyorsa null yaz, zorlama.
+- Çizim türünü içeriğe göre seç: veri grubu, ortalama ya da ortanca için sayi_dagilimi; sayıları sıralamak için sayi_dogrusu; miktarları karşılaştırmak için sutun; kesirler için kesir; dönüşüm, süreç ya da neden-sonuç için akis; iki kavramın benzerlik ve farkları için karsilastirma; tarih ya da olay sırası için zaman.
+- Çizimdeki sayılar ve birim, aynı slaytın maddelerindekilerle birebir aynı olsun. Çizime hesap sonucu yazma; toplamı, ortalamayı ve ortancayı uygulama hesaplar. Uygulama slaytının çiziminde cevabı verme.
+- Bir kavramı nasıl hesaplandığını ya da nasıl anlaşıldığını söyleyerek açık tanımla (doğru örnek: "Aritmetik ortalama, sayıların toplamının sayı adedine bölünmesiyle bulunur."). Alıştırmanın gerektirdiği her kural önceki slaytlarda anlatılmış olsun; örneğin veri sayısı çift olacaksa ortadaki iki değerin ortalamasının alındığını önce söyle.
+- Örneklerdeki durum ve birim dersin konusundan gelsin ve ders boyunca değişmesin (konu okuma süresiyse sayfa sayısına geçme). Maddelere yazdığın her işlemin sonucunu doğru yaz.
+- Enerjinin yok olduğunu ya da bittiğini söyleme; hangi türe dönüştüğünü ve çevreye yayıldığını anlat.
 - Tartışma soruları tek doğru cevabı olmayan, öğrenciyi düşündüren sorular olsun.
 - Bu konuda öğrencilerin sık düştüğü bir kavram yanılgısını ve nasıl ele alınacağını yaz.
 - Emin olmadığın bir bilgi varsa kontrol notunda belirt. Bu bir taslaktır; öğretmen düzenleyip onaylayacak.
@@ -154,6 +164,20 @@ const BOLUM_ADLARI: Record<Exclude<BlokId, `slayt${number}`>, string> = {
   yanilgi: "Sık yapılan yanlış",
 };
 
+/** The same schema without the drawing field, in case the provider refuses the larger one. */
+export function cizimsiz(sema: JsonSema): JsonSema {
+  const gez = (d: unknown): unknown => {
+    if (Array.isArray(d)) return d.map(gez);
+    if (typeof d !== "object" || d === null) return d;
+    const o = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, gez(v)]));
+    const p = o["properties"] as Record<string, unknown> | undefined;
+    if (!p || !("cizim" in p)) return o;
+    const { cizim: _cizim, ...kalan } = p;
+    return { ...o, properties: kalan, required: Object.keys(kalan) };
+  };
+  return gez(sema) as JsonSema;
+}
+
 type Hedef = {
   ad: string;
   sema: JsonSema;
@@ -161,8 +185,8 @@ type Hedef = {
   dogrula: (ham: unknown) => DersPlaniSonuc | null;
 };
 
-function hedefSec(istek: DersPlaniIstek): Hedef {
-  const hedef = mebHedefi(istek);
+function hedefSec(istek: DersPlaniIstek, sorun?: string): Hedef {
+  const hedef = mebHedefi(istek, sorun);
   if (istek.konu === undefined) return hedef;
   // A typed topic: the model first says whether the topic can be taught at school.
   const tam = hedef.ad === "ders_plani";
@@ -185,7 +209,8 @@ function hedefSec(istek: DersPlaniIstek): Hedef {
   };
 }
 
-function mebHedefi(istek: DersPlaniIstek): Hedef {
+/** `sorun`: what the check found in the section that is being written again. */
+function mebHedefi(istek: DersPlaniIstek, sorun?: string): Hedef {
   const { sadece, plan } = istek;
   if (!sadece || !plan) {
     return {
@@ -208,7 +233,7 @@ function mebHedefi(istek: DersPlaniIstek): Hedef {
   const eskiSure = sira !== null ? plan.slaytlar[sira]?.sureDk : undefined;
   const bolum =
     sira !== null
-      ? `${sira + 1}. slayt (başlık, 2 ile 4 madde, tek görsel önerisi, öğretmen notu${
+      ? `${sira + 1}. slayt (başlık, 2 ile 4 madde, tek görsel önerisi, çizim ya da null, öğretmen notu${
           eskiSure ? `; sureDk ${eskiSure} olarak kalsın` : ""
         })`
       : BOLUM_ADLARI[anahtar as keyof typeof BOLUM_ADLARI];
@@ -223,14 +248,21 @@ function mebHedefi(istek: DersPlaniIstek): Hedef {
   return {
     ad: "ders_plani_bolumu",
     sema: nesne({ [anahtar]: SEMALAR[anahtar] }),
-    kullanici: `Mevcut plan taslağı (JSON):\n${JSON.stringify(plan)}\n\nYalnızca şu bölümü yeniden yaz: ${bolum}. Öncekinden farklı bir öneri olsun ve planın geri kalanıyla tutarlı kalsın.`,
+    kullanici: `Mevcut plan taslağı (JSON):\n${JSON.stringify(plan)}\n\nYalnızca şu bölümü yeniden yaz: ${bolum}. ${
+      sorun ? `Şu sorunu gider: ${sorun}` : "Öncekinden farklı bir öneri olsun"
+    } ve planın geri kalanıyla tutarlı kalsın.`,
     dogrula: (ham) => {
       const r = parcaSemasi.safeParse(ham);
       if (!r.success || r.data[anahtar] === undefined) return null;
       const yama: Yama = planBicimi<Yama>({ [anahtar]: r.data[anahtar] });
-      if (yama.slayt) {
+      if (yama.slayt && sira !== null) {
+        // The same certain repairs a new plan gets (see `plan-denetim.ts`).
+        const onarilan = slaytOnar(yama.slayt, sira, "");
         yama.slayt = {
           ...yama.slayt,
+          maddeler: onarilan.maddeler,
+          ogretmenNotu: onarilan.ogretmenNotu ?? yama.slayt.ogretmenNotu,
+          cizim: onarilan.cizim ?? null,
           baslik: baslikBicimi(yama.slayt.baslik),
           ...(eskiSure ? { sureDk: eskiSure } : {}),
         };
@@ -240,9 +272,45 @@ function mebHedefi(istek: DersPlaniIstek): Hedef {
   };
 }
 
+const kesinSayisi = (u: Uyari[]) => u.filter((x) => x.kesin).length;
+
+/**
+ * The check between the model and the teacher: certain repairs first, then at most ONE more
+ * request, for the one section that needs it most. The new section is kept only when the plan
+ * has fewer findings with it; every other section stays as it was. What is left is shown to
+ * the teacher as a note on the section (`planDenetle` runs on the page as well).
+ */
+async function denetleVeDuzelt(plan: Plan, istek: DersPlaniIstek, sistem: string, konu: string) {
+  const onarilan = planOnar(plan, konu);
+  const serbest = istek.konu !== undefined;
+  const uyarilar = planDenetle(onarilan, konu, serbest);
+  const hedef = yenilenecekBolum(uyarilar);
+  if (!hedef) return onarilan;
+  const bolumIstegi: DersPlaniIstek = { ...istek, sadece: hedef.blok, plan: onarilan };
+  const secim = hedefSec(bolumIstegi, hedef.istek);
+  const sonuc = await jsonIste({
+    etiket: "ders-plani-duzeltme",
+    hizli: true,
+    denemeSayisi: 1,
+    sistem,
+    girdi: [{ role: "user", content: secim.kullanici }],
+    ad: secim.ad,
+    sema: secim.sema,
+    dogrula: secim.dogrula,
+  });
+  if (!sonuc.ok || !sonuc.veri.ok || sonuc.veri.tur !== "yama") return onarilan;
+  const yeni = yamaUygula(onarilan, hedef.blok, sonuc.veri.yama);
+  const yeniUyarilar = planDenetle(yeni, konu, serbest);
+  const dahaIyi =
+    yeniUyarilar.length < uyarilar.length && kesinSayisi(yeniUyarilar) <= kesinSayisi(uyarilar);
+  return dahaIyi ? yeni : onarilan;
+}
+
 export async function dersPlaniUret(istek: DersPlaniIstek): Promise<DersPlaniSonuc> {
   let sistem: string;
+  let konu: string;
   if (istek.konu !== undefined) {
+    konu = istek.konu;
     sistem = serbestSistemIstemi(istek.sinif, istek.konu, istek.sure);
   } else {
     // The theme and outcome are looked up in the bundled programme data, never taken from the client.
@@ -250,6 +318,7 @@ export async function dersPlaniUret(istek: DersPlaniIstek): Promise<DersPlaniSon
       ? await programBilgisi(istek.sinif, istek.temaId, istek.ciktiKodu)
       : null;
     if (!bilgi) return { ok: false, hata: "hata" };
+    konu = bilgi.odak ? `${bilgi.tema.ad} ${bilgi.odak.metin}` : bilgi.tema.ad;
     sistem = sistemIstemi(bilgi, istek.sure);
   }
   const hedef = hedefSec(istek);
@@ -260,9 +329,13 @@ export async function dersPlaniUret(istek: DersPlaniIstek): Promise<DersPlaniSon
     girdi: [{ role: "user", content: hedef.kullanici }],
     ad: hedef.ad,
     sema: hedef.sema,
+    yedekSema: cizimsiz(hedef.sema),
     dogrula: hedef.dogrula,
   });
-  if (sonuc.ok) return sonuc.veri;
+  if (sonuc.ok) {
+    if (!sonuc.veri.ok || sonuc.veri.tur !== "plan") return sonuc.veri;
+    return { ...sonuc.veri, plan: await denetleVeDuzelt(sonuc.veri.plan, istek, sistem, konu) };
+  }
   // The provider refused a typed topic: the same message as an unsuitable topic.
   if (sonuc.reddedildi && istek.konu !== undefined) return { ok: false, hata: "konu" };
   return { ok: false, hata: sonuc.hata };

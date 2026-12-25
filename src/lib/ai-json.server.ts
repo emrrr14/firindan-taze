@@ -81,14 +81,20 @@ export async function jsonIste<T>(o: {
   girdi: Ileti[];
   ad: string;
   sema: JsonSema;
+  /** A plainer schema to fall back to if the provider does not accept the first one. */
+  yedekSema?: JsonSema;
   /** The fast model without reasoning: lesson plans and sample essays. Chat and evaluation never. */
   hizli?: boolean;
+  /** How many times the model may be asked: 2 unless the call is itself a correction. */
+  denemeSayisi?: 1 | 2;
   dogrula: (ham: unknown) => T | null;
 }): Promise<Sonuc<T>> {
   const girdideYabanciYazi = yabanciYaziVar([o.sistem, o.girdi]);
-  for (let deneme = 0; deneme < 2; deneme++) {
+  const enCok = o.denemeSayisi ?? 2;
+  let sema = o.sema;
+  for (let deneme = 0; deneme < enCok; deneme++) {
     try {
-      const ham = await modelCagir(o.sistem, o.girdi, o.ad, o.sema, o.hizli === true);
+      const ham = await modelCagir(o.sistem, o.girdi, o.ad, sema, o.hizli === true);
       if (!girdideYabanciYazi && yabanciYaziVar(ham)) {
         console.error(`${o.etiket}: answer had a word in another alphabet; asking again`);
         continue;
@@ -99,8 +105,12 @@ export async function jsonIste<T>(o: {
       // Log only the error kind: never the user's text or the model's output.
       if (e instanceof GatewayError) {
         console.error(`${o.etiket} gateway error:`, e.name, e.code, e.httpStatus ?? "");
+        if (e.httpStatus === 400 && !icerikReddi(e) && o.yedekSema && sema !== o.yedekSema) {
+          sema = o.yedekSema;
+          if (deneme + 1 < enCok) continue;
+        }
         if (icerikReddi(e)) {
-          if (deneme === 0) continue;
+          if (deneme + 1 < enCok) continue;
           return { ok: false, hata: "hata", reddedildi: true };
         }
         return { ok: false, hata: hataKodu(e) };

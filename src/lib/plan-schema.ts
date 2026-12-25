@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { SlaytCizimiSema, type Cizim } from "./cizim-schema";
 import { SerbestKonuSema } from "./ders";
 import type { HataKodu } from "./hatalar";
 
@@ -15,6 +16,7 @@ export const SlaytSema = z.object({
   gorsel: metin,
   ogretmenNotu: metin,
   sureDk: z.number().int().min(1).max(120),
+  cizim: SlaytCizimiSema,
 });
 const KavramSema = z.object({ terim: metin, tanim: metin });
 const SoruSema = z.object({ soru: metin, dusundurur: metin });
@@ -34,9 +36,11 @@ export const PlanSema = z.object({
 });
 // A plan saved before teacher notes existed has slides without `ogretmenNotu`; one saved
 // before minutes were stored has none until it is read (see `sureleriTamamla`).
-export type Slayt = Omit<z.infer<typeof SlaytSema>, "ogretmenNotu" | "sureDk"> & {
+// One saved before drawings existed has no `cizim`; null means the slide has none.
+export type Slayt = Omit<z.infer<typeof SlaytSema>, "ogretmenNotu" | "sureDk" | "cizim"> & {
   ogretmenNotu?: string | undefined;
   sureDk?: number | undefined;
+  cizim?: Cizim | null | undefined;
 };
 export type Plan = Omit<z.infer<typeof PlanSema>, "slaytlar"> & { slaytlar: Slayt[] };
 
@@ -53,6 +57,7 @@ export const GevsekPlanSema = z.object({
         gorsel: gevsek,
         ogretmenNotu: gevsek.optional(),
         sureDk: z.number().int().min(1).max(240).optional(),
+        cizim: SlaytCizimiSema,
       }),
     )
     .length(5),
