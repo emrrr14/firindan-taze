@@ -46,6 +46,9 @@ export const ISTASYONLAR = [
 
 const SUTUN = "mx-auto w-full max-w-[1160px] px-4";
 
+/** Shown in "Hakkında", so anyone can tell which build is on the published site. */
+export const SURUM = "2026.12.25-5";
+
 function tarayiciVerileriniSil() {
   for (const depo of [window.localStorage, window.sessionStorage]) {
     const anahtarlar: string[] = [];
@@ -93,6 +96,7 @@ function Hakkinda() {
           “Öğrenci görünümünü önizle” ekranı öğrencinin göreceği hâle getirir ve öğretmen araçlarını
           gizler. Bu bir arayüz kolaylığıdır; giriş ya da güvenlik sınırı değildir.
         </p>
+        <p className="text-[15px] text-ikincil">Sürüm: {SURUM}</p>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="outline" className="min-h-11">
