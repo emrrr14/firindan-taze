@@ -331,11 +331,11 @@ describe("pekiştirme etkinliği: plana eklenen bölüm", () => {
     );
     const ekli = planMetni(sureliPlan, bosOnay(), girdi, null, ekEkle([], "s1", tespit));
     expect(ekli).toContain(
-      "Ders planı: 7. sınıf · Kuvvet ve enerji (45 dk (40 dk ders + 5 dk pekiştirme))",
+      "Ders planı: 7. sınıf · Kuvvet ve enerji (45 dk: 40 dk ders + 5 dk pekiştirme)",
     );
     expect(ekli).toContain("Görsel önerisi: Görsel 2\nSüre: 7 dk\nÖğretmen notu: Birlikte okuyun.");
     const uzunEk = planMetni(sureliPlan, bosOnay(), girdi, null, ekEkle([], "s1", tespit, 10));
-    expect(uzunEk).toContain("(50 dk (40 dk ders + 10 dk pekiştirme))");
+    expect(uzunEk).toContain("(50 dk: 40 dk ders + 10 dk pekiştirme)");
     expect(uzunEk).toContain("Etkinlik (10 dk): Tahtada iki örnek çözün.");
   });
 

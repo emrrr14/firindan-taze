@@ -39,9 +39,9 @@ export function sureOzeti(plan: Pick<Plan, "slaytlar">, ekler: Ek[], hedef: numb
   return { hedef, ders, ek, toplam: ders + ek, dersHedefte: ders === hedef };
 }
 
-/** "40 dk", or "45 dk (40 dk ders + 5 dk pekiştirme)" once an activity is added. */
+/** "40 dk", or "45 dk: 40 dk ders + 5 dk pekiştirme" once an activity is added. */
 export function sureEtiketi(o: SureOzeti): string {
-  return o.ek > 0 ? `${o.toplam} dk (${o.ders} dk ders + ${o.ek} dk pekiştirme)` : `${o.toplam} dk`;
+  return o.ek > 0 ? `${o.toplam} dk: ${o.ders} dk ders + ${o.ek} dk pekiştirme` : `${o.toplam} dk`;
 }
 
 /** Splits `toplam` minutes into `adet` whole parts that differ by at most one. */

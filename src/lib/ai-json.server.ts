@@ -11,7 +11,7 @@ async function modelCagir(
   girdi: Ileti[],
   ad: string,
   sema: JsonSema,
-  hizliPlan: boolean,
+  hizli: boolean,
 ): Promise<unknown> {
   const ortak = {
     instructions: sistem,
@@ -25,7 +25,7 @@ async function modelCagir(
     ),
     text: { format: { type: "json_schema" as const, name: ad, schema: sema, strict: true } },
   };
-  const akis = hizliPlan
+  const akis = hizli
     ? await streamResponse({
         ...ortak,
         model: PLAN_MODELI,
@@ -77,15 +77,13 @@ export async function jsonIste<T>(o: {
   girdi: Ileti[];
   ad: string;
   sema: JsonSema;
-  /** Faster model only for lesson-plan generation and regeneration. */
-  hizliPlan?: boolean;
+  /** The fast model without reasoning: lesson plans and sample essays. Chat and evaluation never. */
+  hizli?: boolean;
   dogrula: (ham: unknown) => T | null;
 }): Promise<Sonuc<T>> {
   for (let deneme = 0; deneme < 2; deneme++) {
     try {
-      const veri = o.dogrula(
-        await modelCagir(o.sistem, o.girdi, o.ad, o.sema, o.hizliPlan === true),
-      );
+      const veri = o.dogrula(await modelCagir(o.sistem, o.girdi, o.ad, o.sema, o.hizli === true));
       if (veri !== null) return { ok: true, veri };
     } catch (e) {
       // Log only the error kind: never the user's text or the model's output.

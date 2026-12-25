@@ -8,6 +8,8 @@ import {
   ClipboardCheck,
   Copy,
   Download,
+  Clock,
+  FolderOpen,
   Info,
   Presentation,
   Printer,
@@ -17,6 +19,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Firinda } from "@/components/Firinda";
 import { Blok } from "@/components/plan/Blok";
 import { BlokIcerigi } from "@/components/plan/BlokIcerigi";
+import { Planlarim } from "@/components/plan/Planlarim";
+import { EtkinlikEkle, SureDuzeni } from "@/components/plan/SureDiyaloglari";
 import { Sunum } from "@/components/plan/Sunum";
 import { SinyalKarti } from "@/components/SinyalKarti";
 import {
@@ -42,13 +46,11 @@ import {
 import { dersPlani } from "@/lib/ders-plani.functions";
 import {
   SERBEST_SATIRI,
-  SerbestDersSema,
   SerbestKonuSema,
   dersAnahtari,
   dersSatiri,
   serbestMi,
   useDers,
-  type Ders,
 } from "@/lib/lesson-context";
 import {
   blokAlanlari,
@@ -71,9 +73,32 @@ import {
   tumunuOnayla,
   yamaUygula,
 } from "@/lib/plan-blocks";
-import { planKaydiOku, planKaydiYaz, type PlanKaydi } from "@/lib/plan-kayit";
+import {
+  PLAN_SINIRI,
+  dersinPlanlari,
+  gorunenPlan,
+  planAc,
+  planAdlandir,
+  planDegistir,
+  planEkle,
+  planKopyala,
+  planSil,
+  planinDersi,
+  yeniKimlik,
+  type PlanIcerigi,
+  type PlanKaydi,
+} from "@/lib/plan-kayit";
 import { HATA_MESAJLARI, type BlokId, type HataKodu, type PlanGirdi } from "@/lib/plan-schema";
-import { KAYNAK_ADLARI, dersinYeniSinyalleri, useSinyaller } from "@/lib/sinyaller";
+import { KAYNAK_ADLARI, dersinYeniSinyalleri, useSinyaller, type Sinyal } from "@/lib/sinyaller";
+import {
+  EN_AZ_SLAYT_SURESI,
+  ekSuresi,
+  hedefiKorumaOnerisi,
+  sureEtiketi,
+  sureOzeti,
+  sureleriUygula,
+} from "@/lib/sure";
+import { planlariDegistir, planlariOku, usePlanlar } from "@/lib/use-planlar";
 import { resmiDayanak } from "@/lib/mufredat";
 import { pptxIndir } from "@/lib/pptx";
 import { useProgramBilgisi } from "@/lib/use-program";
@@ -106,43 +131,84 @@ const saat = (zaman: number) =>
 function HazirlaSayfasi() {
   const { ders, hazir, dersiAyarla, duzenleAyarla } = useDers();
   const { sinyaller, durumDegistir } = useSinyaller();
+  const { okundu, depo, okunamayan, durum: depoDurumu, yazilamadi } = usePlanlar();
   const cagir = useServerFn(dersPlani);
   const istek = useMutation({ mutationFn: cagir });
 
-  const [kayit, setKayit] = useState<Kayit | null>(null);
-  const [okundu, setOkundu] = useState(false);
   const [sure, setSure] = useState<"40" | "80">("40");
   const [mesgul, setMesgul] = useState<Hedef | null>(null);
   const [hata, setHata] = useState<HataKodu | null>(null);
   // A block id, or the id of an added activity.
   const [duzenlenen, setDuzenlenen] = useState<string | null>(null);
   const [kopyalandi, setKopyalandi] = useState(false);
-  const [silAcik, setSilAcik] = useState(false);
   const [sunumAcik, setSunumAcik] = useState(false);
   const sunumDugmesi = useRef<HTMLButtonElement>(null);
   const sunumOncesi = useRef(0);
   const [pptx, setPptx] = useState<"bos" | "hazirlaniyor" | "hata">("bos");
   const mesgulRef = useRef(false);
   const sonHedef = useRef<Hedef>("plan");
-  const kayitRef = useRef<Kayit | null>(null);
-  kayitRef.current = kayit;
   const kimlik = useId();
+  const [planlarimAcik, setPlanlarimAcik] = useState(false);
+  // The form for a new plan is on screen although the lesson already has a plan.
+  const [yeniPlan, setYeniPlan] = useState(false);
+  // A plan opened from "Planlarım" whose lesson cannot be put in the strip.
+  const [acilanId, setAcilanId] = useState<string | null>(null);
+  // Said once when something happened to a plan that is not the one on screen.
+  const [bilgi, setBilgi] = useState<string | null>(null);
+  // The signal the teacher is adding to the plan, while the dialog asks how.
+  const [eklenecek, setEklenecek] = useState<Sinyal | null>(null);
+  const [sureDuzeniAcik, setSureDuzeniAcik] = useState(false);
 
-  useEffect(() => {
-    setKayit(planKaydiOku());
-    setOkundu(true);
-  }, []);
-
-  useEffect(() => {
-    if (!okundu) return;
-    planKaydiYaz(kayit);
-  }, [kayit, okundu]);
-
-  // A topic that could not be used is fixed by changing the lesson: its error goes with it.
+  // The page follows the lesson in the strip: its plan, or the form for a new one. A topic
+  // that could not be used is fixed by changing the lesson, so its error goes with it.
   const seciliAnahtar = ders ? dersAnahtari(ders) : null;
+  const seciliAnahtarRef = useRef(seciliAnahtar);
+  seciliAnahtarRef.current = seciliAnahtar;
   useEffect(() => {
     setHata((h) => (h === "konu" ? null : h));
+    setYeniPlan(false);
+    setAcilanId(null);
+    setDuzenlenen(null);
   }, [seciliAnahtar]);
+
+  const kayit: Kayit | null = yeniPlan
+    ? null
+    : acilanId !== null
+      ? (depo.planlar.find((p) => p.id === acilanId) ?? null)
+      : gorunenPlan(depo, seciliAnahtar);
+  const kayitRef = useRef<Kayit | null>(null);
+  kayitRef.current = kayit;
+
+  const planiDegistir = (id: string, degisim: (k: Kayit) => PlanIcerigi) =>
+    planlariDegistir((d) => planDegistir(d, id, degisim, Date.now()));
+
+  /** Opens a saved plan and puts its lesson in the strip, so the other tools follow it. */
+  function planiAc(id: string) {
+    const hedef = planlariOku().planlar.find((p) => p.id === id);
+    if (!hedef) return;
+    planlariDegistir((d) => planAc(d, id));
+    setHata(null);
+    setBilgi(null);
+    setDuzenlenen(null);
+    setYeniPlan(false);
+    const planDersi = planinDersi(hedef.girdi);
+    if (!planDersi) {
+      setAcilanId(id);
+    } else {
+      setAcilanId(null);
+      if (dersAnahtari(planDersi) !== seciliAnahtarRef.current) dersiAyarla(planDersi);
+    }
+    window.scrollTo({ top: 0 });
+  }
+
+  function yeniPlanFormu() {
+    setAcilanId(null);
+    setYeniPlan(true);
+    setHata(null);
+    setBilgi(null);
+    setDuzenlenen(null);
+    window.scrollTo({ top: 0 });
+  }
 
   // The official basis shown with the plan comes from the programme data, never from the model.
   const planGirdisi = kayit?.girdi;
@@ -161,6 +227,8 @@ function HazirlaSayfasi() {
     let girdi: PlanGirdi;
     if (hedef === "plan") {
       if (!ders) return;
+      // An older plan is never dropped to make room: at the limit the teacher deletes one first.
+      if (planlariOku().planlar.length >= PLAN_SINIRI) return;
       const dakika = sure === "80" ? 80 : 40;
       girdi = serbestMi(ders)
         ? { sinif: ders.sinif, konu: ders.konu, sure: dakika }
@@ -197,6 +265,7 @@ function HazirlaSayfasi() {
     sonHedef.current = hedef;
     setMesgul(hedef);
     setHata(null);
+    setBilgi(null);
     setDuzenlenen(null);
     // After 45 s the wait ends for the teacher; a late answer is still shown.
     const sayac = window.setTimeout(() => setHata("timeout"), BEKLEME_MS);
@@ -208,19 +277,40 @@ function HazirlaSayfasi() {
         setHata(sonuc.hata);
       } else if (sonuc.tur === "plan") {
         setHata(null);
-        setKayit({ plan: sonuc.plan, onay: bosOnay(), girdi, ekler: [] });
-      } else if (hedef !== "plan") {
+        // The answer becomes a plan of its own, for the lesson it was asked for: it never
+        // lands on another lesson's plan, and no saved plan is replaced by it.
+        const id = yeniKimlik();
+        let eklenen: string | null = null;
+        planlariDegistir((d) => {
+          const yeni = planEkle(
+            d,
+            { plan: sonuc.plan, onay: bosOnay(), girdi, ekler: [] },
+            id,
+            Date.now(),
+          );
+          if (yeni === "dolu") return d;
+          eklenen = yeni.planlar.find((p) => p.id === id)?.ad ?? "";
+          return yeni;
+        });
+        if (eklenen === null) {
+          setBilgi(
+            `${PLAN_SINIRI} plan dolu olduğu için hazırlanan plan kaydedilemedi. Planlarım'dan bir planı silip yeniden deneyin.`,
+          );
+        } else {
+          setYeniPlan(false);
+          if (dersAnahtari(girdi) !== seciliAnahtarRef.current) {
+            setBilgi(`Hazırlanan plan “${eklenen}” adıyla Planlarım'a kaydedildi.`);
+          }
+        }
+      } else if (hedef !== "plan" && mevcut) {
         setHata(null);
         const yama = sonuc.yama;
-        setKayit((k) =>
-          k
-            ? {
-                ...k,
-                plan: yamaUygula(k.plan, hedef, yama),
-                onay: { ...k.onay, [hedef]: false },
-              }
-            : k,
-        );
+        // Into the plan the section was asked for, whichever plan is on screen by now.
+        planiDegistir(mevcut.id, (k) => ({
+          ...k,
+          plan: yamaUygula(k.plan, hedef, yama),
+          onay: { ...k.onay, [hedef]: false },
+        }));
       }
     } catch {
       setHata("network");
@@ -264,7 +354,7 @@ function HazirlaSayfasi() {
     if (!kayit || pptx === "hazirlaniyor") return;
     setPptx("hazirlaniyor");
     try {
-      await pptxIndir(kayit.plan, kayit.onay, kayit.girdi);
+      await pptxIndir(kayit.plan, kayit.onay, kayit.girdi, kayit.ekler);
       setPptx("bos");
     } catch {
       setPptx("hata");
@@ -303,6 +393,74 @@ function HazirlaSayfasi() {
     </div>
   ) : null;
 
+  const planSayisi = depo.planlar.length;
+  const planlarDolu = planSayisi >= PLAN_SINIRI;
+  const planlarimDugmesi = (
+    <Button variant="outline" className="yazdirma-gizle" onClick={() => setPlanlarimAcik(true)}>
+      <FolderOpen strokeWidth={1.75} aria-hidden />
+      Planlarım{planSayisi > 0 ? ` (${planSayisi})` : ""}
+    </Button>
+  );
+  const ustBaslik = (
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+      <div>
+        <p className="yazdirma-gizle text-[15px] text-ikincil">Öğretmen için</p>
+        <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
+      </div>
+      {planlarimDugmesi}
+    </div>
+  );
+  // Storage refused the last save: the teacher is told at once, nothing is lost silently.
+  const depoUyarisi = yazilamadi ? (
+    <div
+      role="alert"
+      className="yazdirma-gizle mt-4 grid max-w-[760px] grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-tugla bg-tugla-acik p-4"
+    >
+      <AlertCircle className="mt-0.5 size-5 text-tugla" strokeWidth={1.75} aria-hidden />
+      <p className="min-w-0">
+        Son değişiklik bu tarayıcıya kaydedilemedi: depolama dolu ya da kapalı. Plan bu sekmede açık
+        kalır; kaybetmemek için kopyalayın ya da PPTX olarak indirin. Yer açmak için Planlarım'dan
+        eski bir planı silebilirsiniz.
+      </p>
+    </div>
+  ) : null;
+  const bilgiSatiri = bilgi ? (
+    <p
+      role="status"
+      className="yazdirma-gizle mt-4 grid max-w-[760px] grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-yumusak-cizgi bg-yumusak p-4"
+    >
+      <Info className="mt-0.5 size-5 text-kabuk" strokeWidth={1.75} aria-hidden />
+      <span className="min-w-0">{bilgi}</span>
+    </p>
+  ) : null;
+  const planlarim = (
+    <Planlarim
+      acik={planlarimAcik}
+      onAcikDegis={setPlanlarimAcik}
+      depo={depo}
+      gorunenId={kayit?.id ?? null}
+      okunamayan={okunamayan}
+      durum={depoDurumu}
+      dersSecili={ders !== null}
+      onAc={planiAc}
+      onYeni={yeniPlanFormu}
+      onKopyala={(id) => {
+        const yeniId = yeniKimlik();
+        planlariDegistir((d) => {
+          const yeni = planKopyala(d, id, yeniId, Date.now());
+          return yeni === "dolu" ? d : yeni;
+        });
+        planiAc(yeniId);
+      }}
+      onAdlandir={(id, ad) => planlariDegistir((d) => planAdlandir(d, id, ad, Date.now()))}
+      onSil={(id) => {
+        planlariDegistir((d) => planSil(d, id));
+        if (acilanId === id) setAcilanId(null);
+        setDuzenlenen(null);
+      }}
+    />
+  );
+
   if (!hazir || !okundu) {
     return (
       <div className="max-w-[760px]">
@@ -323,10 +481,12 @@ function HazirlaSayfasi() {
   }
 
   if (!kayit) {
+    const dersinPlanSayisi = seciliAnahtar ? dersinPlanlari(depo, seciliAnahtar).length : 0;
     return (
       <div className="max-w-[760px]">
-        <p className="text-[15px] text-ikincil">Öğretmen için</p>
-        <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
+        {ustBaslik}
+        {depoUyarisi}
+        {bilgiSatiri}
         {!ders ? (
           <div className="mt-6 rounded-card border border-cizgi bg-beyaz p-5">
             <p>Plan hazırlamak için önce sınıfı ve konuyu seçin.</p>
@@ -343,6 +503,23 @@ function HazirlaSayfasi() {
               {dersSatiri(ders)} için bir plan taslağı hazırlanır. Her bölümü siz düzenler ve
               onaylarsınız.
             </p>
+            {dersinPlanSayisi > 0 ? (
+              <p className="mt-2 max-w-[70ch] text-[15px] text-ikincil">
+                Bu ders için kayıtlı {dersinPlanSayisi} plan var. Yeni plan onların yanına eklenir;
+                hiçbiri silinmez.{" "}
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 cursor-pointer items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
+                  onClick={() => setYeniPlan(false)}
+                >
+                  Kayıtlı plana dön
+                </button>
+              </p>
+            ) : planSayisi > 0 ? (
+              <p className="mt-2 max-w-[70ch] text-[15px] text-ikincil">
+                Bu ders için henüz plan yok. Diğer derslerin planları Planlarım'da duruyor.
+              </p>
+            ) : null}
             {dersinYeniSinyalleri(sinyaller, seciliAnahtar).length > 0 ? (
               <p className="mt-2 max-w-[70ch] text-[15px] text-ikincil">
                 Bu ders için öğrencilerden {dersinYeniSinyalleri(sinyaller, seciliAnahtar).length}{" "}
@@ -385,17 +562,28 @@ function HazirlaSayfasi() {
                 </CollapsibleContent>
               </Collapsible>
               <div className="mt-2 flex flex-wrap items-center gap-4">
-                <Button type="submit" disabled={mesgul !== null} className="w-full sm:w-auto">
+                <Button
+                  type="submit"
+                  disabled={mesgul !== null || planlarDolu}
+                  className="w-full sm:w-auto"
+                >
                   Ders planını hazırla
                 </Button>
                 {mesgul && hata !== "timeout" ? (
                   <Firinda mesaj="Ders hedefleri, slayt içerikleri ve tartışma soruları hazırlanıyor…" />
                 ) : null}
               </div>
+              {planlarDolu ? (
+                <p className="mt-3 text-[15px] text-ikincil">
+                  {PLAN_SINIRI} plan doldu. Yeni plan için önce Planlarım'dan bir planı silin;
+                  hiçbir plan kendiliğinden silinmez.
+                </p>
+              ) : null}
             </form>
             {hataKutusu}
           </>
         )}
+        {planlarim}
       </div>
     );
   }
@@ -411,9 +599,10 @@ function HazirlaSayfasi() {
     ),
   ];
   const yeniSinyaller = dersinYeniSinyalleri(sinyaller, dersAnahtari(girdi));
+  const degistir = (degisim: (k: Kayit) => PlanIcerigi) => planiDegistir(kayit.id, degisim);
   const ekleriDegistir = (degisim: (e: Kayit["ekler"]) => Kayit["ekler"]) =>
-    setKayit((k) => (k ? { ...k, ekler: degisim(k.ekler) } : k));
-  // The saved plan can belong to a lesson other than the one in the strip.
+    degistir((k) => ({ ...k, ekler: degisim(k.ekler) }));
+  // Only a plan opened from "Planlarım" can belong to a lesson other than the one in the strip.
   const baskaDers = ders !== null && dersAnahtari(ders) !== dersAnahtari(girdi);
   // Same theme, different outcome: the notice names the outcome so the two lines differ.
   const ayniTemaBaska =
@@ -422,24 +611,9 @@ function HazirlaSayfasi() {
     `${d.sinif}. sınıf, ${d.konu}${
       d.ciktiKodu ? ` (${d.ciktiKodu})` : ayniTemaBaska ? " (temanın geneli)" : ""
     }`;
-  const serbestPlanDersi = SerbestDersSema.safeParse({
-    sinif: girdi.sinif,
-    serbest: true,
-    konu: girdi.konu,
-  });
-  const planDersi: Ders | null =
-    girdi.temaId && girdi.dersKodu && girdi.ders
-      ? {
-          sinif: girdi.sinif,
-          dersKodu: girdi.dersKodu,
-          ders: girdi.ders,
-          temaId: girdi.temaId,
-          konu: girdi.konu,
-          ...(girdi.ciktiKodu ? { ciktiKodu: girdi.ciktiKodu } : {}),
-        }
-      : !girdi.temaId && serbestPlanDersi.success
-        ? serbestPlanDersi.data
-        : null;
+  // One place for the lesson's length: the header, the notice and the dialogs read it here.
+  const sureDurumu = sureOzeti(plan, ekler, girdi.sure);
+  const sureOnerisi = hedefiKorumaOnerisi(plan, sureDurumu.ek, girdi.sure);
 
   const blok = (id: BlokId) => (
     <Blok
@@ -454,12 +628,12 @@ function HazirlaSayfasi() {
       // Opening the editor keeps the approval; only a real change sends the block back to draft.
       onDuzenle={() => setDuzenlenen(id)}
       onKaydet={(degerler) => {
-        setKayit((k) => (k ? { ...k, ...duzenlemeyiKaydet(k.plan, k.onay, id, degerler) } : k));
+        degistir((k) => ({ ...k, ...duzenlemeyiKaydet(k.plan, k.onay, id, degerler) }));
         setDuzenlenen(null);
       }}
       onVazgec={() => setDuzenlenen(null)}
-      onOnayla={() => setKayit((k) => (k ? { ...k, onay: { ...k.onay, [id]: true } } : k))}
-      onOnayiGeriAl={() => setKayit((k) => (k ? { ...k, onay: { ...k.onay, [id]: false } } : k))}
+      onOnayla={() => degistir((k) => ({ ...k, onay: { ...k.onay, [id]: true } }))}
+      onOnayiGeriAl={() => degistir((k) => ({ ...k, onay: { ...k.onay, [id]: false } }))}
       onYeniden={() => void iste(id)}
     >
       <BlokIcerigi plan={plan} id={id} />
@@ -468,11 +642,13 @@ function HazirlaSayfasi() {
 
   return (
     <div>
-      <p className="yazdirma-gizle text-[15px] text-ikincil">Öğretmen için</p>
-      <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
+      {ustBaslik}
       <p className="mt-1">
-        {dersSatiri(girdi)} ({girdi.sure} dk)
+        {dersSatiri(girdi)} ({sureEtiketi(sureDurumu)})
       </p>
+      {kayit.ad !== dersSatiri(girdi) ? (
+        <p className="mt-1 max-w-[760px] break-words text-[15px] text-ikincil">Plan: {kayit.ad}</p>
+      ) : null}
       {serbestPlan ? (
         <p className="mt-1 max-w-[760px] text-[15px] text-ikincil">{SERBEST_SATIRI}</p>
       ) : planBilgisi?.odak ? (
@@ -501,6 +677,8 @@ function HazirlaSayfasi() {
           <p className="mt-1 hidden text-[15px] print:block">{resmi}</p>
         </>
       ) : null}
+      {depoUyarisi}
+      {bilgiSatiri}
 
       {baskaDers && ders ? (
         <div
@@ -513,23 +691,49 @@ function HazirlaSayfasi() {
               Bu plan {ozet(girdi)} için hazırlandı. Seçili ders: {ozet(ders)}.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {planDersi ? (
-                <Button
-                  variant="outline"
-                  disabled={mesgul !== null}
-                  onClick={() => dersiAyarla(planDersi)}
-                >
-                  Planın dersine dön
-                </Button>
-              ) : null}
-              <Button variant="outline" disabled={mesgul !== null} onClick={() => setSilAcik(true)}>
-                Seçili ders için yeni plan hazırla
+              <Button
+                variant="outline"
+                disabled={mesgul !== null}
+                onClick={() => setAcilanId(null)}
+              >
+                Seçili dersin planına dön
               </Button>
             </div>
           </div>
         </div>
       ) : null}
 
+      {sureDurumu.toplam !== girdi.sure ? (
+        <div
+          role="status"
+          className="yazdirma-gizle mt-4 grid max-w-[760px] grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-yumusak-cizgi bg-yumusak p-4"
+        >
+          <Clock className="mt-0.5 size-5 text-kabuk" strokeWidth={1.75} aria-hidden />
+          <div className="min-w-0">
+            <p>
+              {sureDurumu.ek > 0 && sureDurumu.dersHedefte
+                ? `Pekiştirme etkinliğiyle plan ${sureDurumu.toplam} dakika sürüyor; ders süresi ${girdi.sure} dakika.`
+                : `Plandaki süreler ${sureDurumu.toplam} dakika ediyor; ders süresi ${girdi.sure} dakika.`}
+            </p>
+            {sureOnerisi ? (
+              <Button
+                variant="outline"
+                className="mt-3"
+                disabled={mesgul !== null}
+                onClick={() => setSureDuzeniAcik(true)}
+              >
+                Süreleri {girdi.sure} dakikaya sığdır
+              </Button>
+            ) : (
+              <p className="mt-1 text-[15px] text-ikincil">
+                Slaytlar {EN_AZ_SLAYT_SURESI} dakikadan kısa olamadığı için süreler kendiliğinden
+                düzenlenemiyor. Slaytların ya da etkinliğin süresini “Düzenle” ile
+                değiştirebilirsiniz.
+              </p>
+            )}
+          </div>
+        </div>
+      ) : null}
       <div className="yazdirma-gizle mt-5 max-w-[760px]">
         <p id={`${kimlik}-ilerleme`} aria-live="polite">
           {ilerlemeMetni(onay, ekler)}
@@ -629,7 +833,7 @@ function HazirlaSayfasi() {
                       {ek.yanilgi}
                     </p>
                     <p className="mt-2">
-                      <span className="font-medium">Etkinlik (5 dk): </span>
+                      <span className="font-medium">Etkinlik ({ekSuresi(ek)} dk): </span>
                       {ek.etkinlik}
                     </p>
                   </Blok>
@@ -664,13 +868,7 @@ function HazirlaSayfasi() {
                   etkinlik={s.etkinlik}
                   ust={`Kaynak: ${KAYNAK_ADLARI[s.kaynak]} · ${saat(s.zaman)}`}
                 >
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      ekleriDegistir((e) => ekEkle(e, s.id, s));
-                      durumDegistir(s.id, "eklendi");
-                    }}
-                  >
+                  <Button variant="secondary" onClick={() => setEklenecek(s)}>
                     Ders planına ekle
                   </Button>
                   <Button variant="outline" onClick={() => durumDegistir(s.id, "yoksayildi")}>
@@ -714,9 +912,11 @@ function HazirlaSayfasi() {
                 <AlertDialogCancel>Vazgeç</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() =>
-                    setKayit((k) =>
-                      k ? { ...k, onay: tumunuOnayla(k.onay), ekler: tumEkleriOnayla(k.ekler) } : k,
-                    )
+                    degistir((k) => ({
+                      ...k,
+                      onay: tumunuOnayla(k.onay),
+                      ekler: tumEkleriOnayla(k.ekler),
+                    }))
                   }
                 >
                   {onaysiz.length} bölümü onayla
@@ -748,34 +948,9 @@ function HazirlaSayfasi() {
           <Download strokeWidth={1.75} aria-hidden />
           {pptx === "hazirlaniyor" ? "PPTX hazırlanıyor…" : "PPTX indir"}
         </Button>
-        <AlertDialog open={silAcik} onOpenChange={setSilAcik}>
-          <AlertDialogTrigger asChild>
-            <Button variant="ghost" disabled={mesgul !== null}>
-              Yeni plan
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Bu plan silinsin mi?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Yeni plan için bu plan ve onaylarınız silinir. Saklamak isterseniz önce kopyalayın.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Vazgeç</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={() => {
-                  setKayit(null);
-                  setHata(null);
-                  setDuzenlenen(null);
-                  window.scrollTo({ top: 0 });
-                }}
-              >
-                Planı sil
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <Button variant="ghost" disabled={mesgul !== null} onClick={yeniPlanFormu}>
+          Yeni plan oluştur
+        </Button>
         <span aria-live="polite" className="sr-only">
           {kopyalandi ? "Plan panoya kopyalandı." : ""}
         </span>
@@ -826,6 +1001,32 @@ function HazirlaSayfasi() {
           </li>
         </ul>
       ) : null}
+      <EtkinlikEkle
+        acik={eklenecek !== null}
+        adaylar={[kayit]}
+        onKapat={() => setEklenecek(null)}
+        onEkle={(planId, sureler) => {
+          const sinyal = eklenecek;
+          if (!sinyal) return;
+          planiDegistir(planId, (k) => ({
+            ...k,
+            plan: sureler ? sureleriUygula(k.plan, sureler) : k.plan,
+            ekler: ekEkle(k.ekler, sinyal.id, sinyal),
+          }));
+          durumDegistir(sinyal.id, "eklendi");
+          setEklenecek(null);
+        }}
+      />
+      <SureDuzeni
+        acik={sureDuzeniAcik}
+        kayit={kayit}
+        onKapat={() => setSureDuzeniAcik(false)}
+        onUygula={(sureler) => {
+          degistir((k) => ({ ...k, plan: sureleriUygula(k.plan, sureler) }));
+          setSureDuzeniAcik(false);
+        }}
+      />
+      {planlarim}
     </div>
   );
 }

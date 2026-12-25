@@ -103,7 +103,7 @@ describe("planSunumu", () => {
     const veri = (await sunum.write({ outputType: "uint8array" })) as Uint8Array;
     const zip = await JSZip.loadAsync(veri);
     const oku = async (yol: string) => (await zip.file(yol)?.async("string")) ?? "";
-    expect(await oku("ppt/slides/slide1.xml")).toContain("45 dk (40 dk ders + 5 dk pekiştirme)");
+    expect(await oku("ppt/slides/slide1.xml")).toContain("45 dk: 40 dk ders + 5 dk pekiştirme");
     expect(await oku("ppt/notesSlides/notesSlide2.xml")).toContain("Süre: 5 dk");
     const sonNot = await oku("ppt/notesSlides/notesSlide6.xml");
     expect(sonNot).toContain("Süre: 7 dk");

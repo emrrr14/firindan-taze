@@ -5,8 +5,10 @@ import { z } from "zod";
 
 import { Kurabiye } from "@/components/Kurabiye";
 import { dersAnahtari, type Ders } from "@/lib/lesson-context";
-import { BLOK_IDLERI } from "@/lib/plan-schema";
+import { bolumSayisi, onayliSayisi } from "@/lib/plan-blocks";
+import { gorunenPlan } from "@/lib/plan-kayit";
 import { dersinYeniSinyalleri, sinyalleriOku } from "@/lib/sinyaller";
+import { usePlanlar } from "@/lib/use-planlar";
 
 const GOZLER = [
   {
@@ -29,30 +31,22 @@ const GOZLER = [
   },
 ] as const;
 
-const PlanOzetiSema = z.object({
-  girdi: z.object({
-    sinif: z.number(),
-    konu: z.string(),
-    temaId: z.string().optional(),
-    ciktiKodu: z.string().optional(),
-  }),
-  onay: z.record(z.string(), z.boolean()),
-  ekler: z.array(z.object({ onayli: z.boolean() })).optional(),
-});
 const DegerlendirmeOzetiSema = z.object({
   sinif: z.number(),
   onay: z.object({ olcutler: z.boolean(), yorumlar: z.boolean(), not: z.boolean() }),
 });
 
-type Durum = {
-  /** Approved sections of the saved plan for this lesson, or null when there is none. */
-  plan: { onayli: number; toplam: number } | null;
+type OturumDurumu = {
   kompozisyon: "yok" | "taslak" | "onayli";
   /** Student signals for this lesson the teacher has not acted on. */
   sinyal: number;
 };
+type Durum = OturumDurumu & {
+  /** Approved sections of this lesson's plan (the one the plan page shows), or null. */
+  plan: { onayli: number; toplam: number } | null;
+};
 
-const BOS_DURUM: Durum = { plan: null, kompozisyon: "yok", sinyal: 0 };
+const BOS_DURUM: OturumDurumu = { kompozisyon: "yok", sinyal: 0 };
 
 function oku(depo: Storage, anahtar: string): unknown {
   try {
@@ -65,7 +59,8 @@ function oku(depo: Storage, anahtar: string): unknown {
 
 /** What the saved work says about each well: only read, never changed, here. */
 function useTepsiDurumu(ders: Ders | null): Durum {
-  const [durum, setDurum] = useState<Durum>(BOS_DURUM);
+  const [durum, setDurum] = useState<OturumDurumu>(BOS_DURUM);
+  const { depo } = usePlanlar();
   const sinif = ders?.sinif;
   const anahtar = ders ? dersAnahtari(ders) : null;
 
@@ -74,30 +69,26 @@ function useTepsiDurumu(ders: Ders | null): Durum {
       setDurum(BOS_DURUM);
       return;
     }
-    const plan = PlanOzetiSema.safeParse(oku(window.localStorage, "firindan-taze:plan"));
     const sonuc = DegerlendirmeOzetiSema.safeParse(
       oku(window.sessionStorage, "firindan-taze:degerlendirme"),
     );
     // The essay badge shows only for an evaluation made at this lesson's grade.
     const onay = sonuc.success && sonuc.data.sinif === sinif ? sonuc.data.onay : null;
-    const ekler = plan.success ? (plan.data.ekler ?? []) : [];
     setDurum({
       sinyal: dersinYeniSinyalleri(sinyalleriOku(), anahtar).length,
-      // Sections the teacher added from signals count like the nine blocks.
-      plan:
-        plan.success && dersAnahtari(plan.data.girdi) === anahtar
-          ? {
-              onayli:
-                BLOK_IDLERI.filter((id) => plan.data.onay[id] === true).length +
-                ekler.filter((e) => e.onayli).length,
-              toplam: BLOK_IDLERI.length + ekler.length,
-            }
-          : null,
       kompozisyon: !onay ? "yok" : onay.olcutler && onay.yorumlar && onay.not ? "onayli" : "taslak",
     });
   }, [sinif, anahtar]);
 
-  return durum;
+  // The plan badge follows the saved plans: the same plan the plan page opens for this lesson.
+  // Sections the teacher added from signals count like the nine blocks.
+  const kayit = anahtar === null ? null : gorunenPlan(depo, anahtar);
+  return {
+    ...durum,
+    plan: kayit
+      ? { onayli: onayliSayisi(kayit.onay, kayit.ekler), toplam: bolumSayisi(kayit.ekler) }
+      : null,
+  };
 }
 
 export function Tepsi({ ders, hazir }: { ders: Ders | null; hazir: boolean }) {

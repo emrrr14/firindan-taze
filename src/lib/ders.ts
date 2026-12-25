@@ -5,13 +5,38 @@ import { z } from "zod";
 
 const SATIR_SONU = /[\r\n\u2028\u2029]/;
 
+export const KONU_EN_AZ = 3;
+export const KONU_EN_COK = 80;
+
 /** A typed topic: no line breaks, spaces collapsed and trimmed, then 3 to 80 characters. */
 export const SerbestKonuSema = z
   .string()
   .max(400)
   .refine((v) => !SATIR_SONU.test(v), { message: "Konu tek satır olmalıdır." })
   .transform((v) => v.replace(/\s+/g, " ").trim())
-  .pipe(z.string().min(3).max(80));
+  .pipe(z.string().min(KONU_EN_AZ).max(KONU_EN_COK));
+
+export type KonuHatasi = "bos" | "kisa" | "uzun" | "satir";
+
+export const KONU_MESAJLARI: Record<KonuHatasi, string> = {
+  bos: "Konuyu yazın.",
+  kisa: `En az ${KONU_EN_AZ} karakter girin.`,
+  uzun: `Konu en fazla ${KONU_EN_COK} karakter olabilir.`,
+  satir: "Konu tek satır olmalıdır.",
+};
+
+/**
+ * A typed topic while it is being written: its length as it will be saved (spaces collapsed
+ * and trimmed, as `SerbestKonuSema` does) and what is wrong with it, if anything.
+ */
+export function konuDurumu(ham: string): { uzunluk: number; hata: KonuHatasi | null } {
+  const uzunluk = ham.replace(/\s+/g, " ").trim().length;
+  if (uzunluk === 0) return { uzunluk, hata: "bos" };
+  if (SATIR_SONU.test(ham)) return { uzunluk, hata: "satir" };
+  if (uzunluk < KONU_EN_AZ) return { uzunluk, hata: "kisa" };
+  if (uzunluk > KONU_EN_COK || ham.length > 400) return { uzunluk, hata: "uzun" };
+  return { uzunluk, hata: null };
+}
 
 const SinifSema = z.number().int().min(1).max(12);
 

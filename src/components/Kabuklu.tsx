@@ -80,8 +80,8 @@ function Hakkinda() {
           programına bağlanmaz.
         </p>
         <p>
-          Bu tarayıcıda kalanlar: seçili ders ve ders planı siz silene kadar, sohbet ve kompozisyon
-          değerlendirmesi sekme kapanana kadar.
+          Bu tarayıcıda kalanlar: seçili ders ve ders planlarınız (Planlarım) siz silene kadar;
+          sohbet, kompozisyon taslağı ve değerlendirmesi sekme kapanana kadar.
         </p>
         <p>
           Sohbette ya da kompozisyonda görülen kavram yanılgıları öğretmene kişisiz bir not olarak
@@ -98,8 +98,8 @@ function Hakkinda() {
             <AlertDialogHeader>
               <AlertDialogTitle>Bu tarayıcıdaki veriler silinsin mi?</AlertDialogTitle>
               <AlertDialogDescription>
-                Seçili ders, ders planı, sohbet ve kompozisyon değerlendirmesi bu tarayıcıdan
-                silinir. Geri alınamaz.
+                Seçili ders, bütün ders planlarınız, sohbet ve kompozisyon değerlendirmesi bu
+                tarayıcıdan silinir. Geri alınamaz.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

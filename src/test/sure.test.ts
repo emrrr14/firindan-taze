@@ -50,7 +50,7 @@ describe("sureOzeti", () => {
     const o = sureOzeti(planYap([5, 7, 8, 13, 7]), [ek(5)], 40);
     expect(o.toplam).toBe(45);
     expect(o.dersHedefte).toBe(true);
-    expect(sureEtiketi(o)).toBe("45 dk (40 dk ders + 5 dk pekiştirme)");
+    expect(sureEtiketi(o)).toBe("45 dk: 40 dk ders + 5 dk pekiştirme");
   });
 
   it("an activity saved before minutes were stored counts as 5 minutes", () => {

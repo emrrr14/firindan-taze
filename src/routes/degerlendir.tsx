@@ -1,16 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ClipboardCheck, Copy, Info, Minus, Pencil, Plus } from "lucide-react";
+import { Check, ClipboardCheck, Copy, Info, Minus, Pencil, Plus, Undo2 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { z } from "zod";
 
 import { AlanHatasi } from "@/components/AlanHatasi";
+import { OlcutSecimi } from "@/components/degerlendir/OlcutSecimi";
 import { Gerekce, TUR_ADI, YorumKarti } from "@/components/degerlendir/YorumKarti";
 import { DersGerekli } from "@/components/DersGerekli";
 import { Firinda } from "@/components/Firinda";
 import { HataKutusu } from "@/components/HataKutusu";
 import { Kirintilar } from "@/components/Kirintilar";
+import { EtkinlikEkle } from "@/components/plan/SureDiyaloglari";
 import { SinyalKarti } from "@/components/SinyalKarti";
 import { TaslakBolum } from "@/components/TaslakBolum";
 import {
@@ -37,13 +39,38 @@ import {
   kelimeSayisi,
   kisaMesaji,
 } from "@/lib/kompozisyon-schema";
-import { dersAnahtari, dersSatiri, useDers } from "@/lib/lesson-context";
-import { ORNEK_KOMPOZISYON, ORNEK_YONERGE } from "@/lib/ornek-kompozisyon";
+import {
+  METIN_SINIRI,
+  YONERGE_SINIRI,
+  etkinOlcutler,
+  metinYaz,
+  ogretmeninMetniVar,
+  olcutTuruSec,
+  olcutleriSifirla,
+  olcutleriYaz,
+  ornekYukle,
+  taslakSifirla,
+  varsayilanYonerge,
+  yonergeYaz,
+  type KompozisyonTaslagi,
+} from "@/lib/kompozisyon-taslak";
+import { dersAnahtari, dersSatiri, serbestMi, useDers } from "@/lib/lesson-context";
+import { OlcutlerSema } from "@/lib/olcutler";
+import { ornekKompozisyon } from "@/lib/ornek-kompozisyon.functions";
 import { ekEkle } from "@/lib/plan-blocks";
-import { planKaydiOku, planKaydiYaz } from "@/lib/plan-kayit";
+import {
+  dersinPlanlari,
+  planAc,
+  planAnahtari,
+  planDegistir,
+  planinDersi,
+  sonPlanlar,
+} from "@/lib/plan-kayit";
 import { sinyalKaydet, useSinyaller } from "@/lib/sinyaller";
+import { sureleriUygula } from "@/lib/sure";
 import { useIstek } from "@/lib/use-istek";
-import { useOturumTaslagi } from "@/lib/use-taslak";
+import { ornekOku, ornekYaz, useKompozisyonTaslagi } from "@/lib/use-kompozisyon-taslagi";
+import { planlariDegistir, usePlanlar } from "@/lib/use-planlar";
 import { cn } from "@/lib/utils";
 
 const BASLIK = "Kompozisyon değerlendirme | Fırından Taze";
@@ -63,10 +90,9 @@ export const Route = createFileRoute("/degerlendir")({
   component: DegerlendirSayfasi,
 });
 
-// sessionStorage only: the result contains student writing.
+// sessionStorage only: the result contains student writing. (The form before it is sent is
+// kept by `useKompozisyonTaslagi`, in sessionStorage too.)
 const ANAHTAR = "firindan-taze:degerlendirme";
-// The essay being pasted, before it is sent: it survives a move to another tool.
-const TASLAK_ANAHTARI = "firindan-taze:kompozisyon-taslak";
 
 const YorumSema = z.object({
   id: z.number(),
@@ -79,6 +105,10 @@ type Yorum = z.infer<typeof YorumSema>;
 
 const KayitSema = z.object({
   sinif: z.number(),
+  /** The lesson the evaluation was made for, as a line of text; missing on older results. */
+  ders: z.string().optional(),
+  /** The four criteria that were scored; missing on results made with the general ones. */
+  olcutAdlari: z.array(z.string()).length(4).optional(),
   yonerge: z.string(),
   metin: z.string(),
   olcutler: z
@@ -124,7 +154,9 @@ function tumMetin(k: Kayit, sirali: { yorum: Yorum; no: number }[]): string {
     `Kompozisyon geri bildirimi: ${k.sinif}. sınıf${k.yonerge ? `, ${k.yonerge}` : ""}`,
     "",
     `Ölçütler${isaret(k.onay.olcutler)}`,
-    ...k.olcutler.map((o, i) => `- ${OLCUT_ADLARI[i] ?? ""}: ${o.puan} / 5. ${o.gerekce}`),
+    ...k.olcutler.map(
+      (o, i) => `- ${k.olcutAdlari?.[i] ?? OLCUT_ADLARI[i] ?? ""}: ${o.puan} / 5. ${o.gerekce}`,
+    ),
     "",
     `Metin üzerinde geri bildirim${isaret(k.onay.yorumlar)}`,
     ...sirali.map(
@@ -138,15 +170,15 @@ function tumMetin(k: Kayit, sirali: { yorum: Yorum; no: number }[]): string {
 }
 
 function DegerlendirSayfasi() {
-  const { ders, hazir } = useDers();
+  const { ders, hazir, dersiAyarla } = useDers();
   const cagir = useServerFn(kompozisyon);
   const { mesgul, hata, calistir, hatayiTemizle } = useIstek(cagir);
+  const ornekCagir = useServerFn(ornekKompozisyon);
+  const ornekIstegi = useIstek(ornekCagir);
   const kimlik = useId();
 
   const [kayit, setKayit] = useState<Kayit | null>(null);
   const [okundu, setOkundu] = useState(false);
-  const [metin, setMetin] = useOturumTaslagi(TASLAK_ANAHTARI, 6000);
-  const [yonerge, setYonerge] = useState("");
   const [formHata, setFormHata] = useState<string | null>(null);
   const [kopyalanan, setKopyalanan] = useState<"not" | "tum" | null>(null);
   const [kisiselUyari, setKisiselUyari] = useState(false);
@@ -155,13 +187,18 @@ function DegerlendirSayfasi() {
   const [uzerinde, setUzerinde] = useState<number | null>(null);
   const metinRef = useRef<HTMLTextAreaElement>(null);
   const { sinyaller, durumDegistir, yenile } = useSinyaller();
-  // The lesson of the saved plan, to know whether a finding can go straight into it.
-  const [planAnahtari, setPlanAnahtari] = useState<string | null>(null);
+  // The saved plans, to know where a finding can go.
+  const { depo } = usePlanlar();
+  // Loading a sample: the question asked before it replaces the teacher's text, and the way back.
+  const [ornekOnayi, setOrnekOnayi] = useState(false);
+  const [geriAl, setGeriAl] = useState<KompozisyonTaslagi | null>(null);
+  const [ornekDurumu, setOrnekDurumu] = useState<"yok" | "yuklendi" | "geri-alindi">("yok");
+  const [planaEkleAcik, setPlanaEkleAcik] = useState(false);
+  // The plan the activity went into, while this page stays open: "Planı aç" opens that one.
+  const [eklenenPlanId, setEklenenPlanId] = useState<string | null>(null);
 
   useEffect(() => {
     setKayit(kayitOku());
-    const plan = planKaydiOku();
-    setPlanAnahtari(plan ? dersAnahtari(plan.girdi) : null);
     setOkundu(true);
   }, []);
 
@@ -175,12 +212,28 @@ function DegerlendirSayfasi() {
     }
   }, [kayit, okundu]);
 
-  const konu = ders?.konu;
-  // The assignment prompt follows the lesson: it resets whenever the topic changes.
-  const varsayilanYonerge = konu ? `Konu: ${konu}`.slice(0, 200) : "";
-  useEffect(() => {
-    setYonerge(varsayilanYonerge);
-  }, [varsayilanYonerge]);
+  // The form's draft: text, assignment prompt and criteria together. The prompt starts from
+  // the lesson; once the teacher types in it, it is theirs and is never rewritten.
+  const anahtar = ders ? dersAnahtari(ders) : null;
+  const varsayilan = varsayilanYonerge(ders?.konu);
+  const {
+    taslak,
+    setTaslak,
+    okundu: taslakOkundu,
+  } = useKompozisyonTaslagi(anahtar, varsayilan, hazir);
+  const taslakRef = useRef(taslak);
+  taslakRef.current = taslak;
+  const metin = taslak.metin;
+  const yonerge = taslak.yonerge;
+  const olcutSecimi = etkinOlcutler(taslak, ders && !serbestMi(ders) ? ders.dersKodu : undefined);
+
+  // Typing in either field ends the chance to undo a loaded sample: the form has moved on.
+  function formDegisti() {
+    setFormHata(null);
+    setKisiselUyari(false);
+    setGeriAl(null);
+    setOrnekDurumu("yok");
+  }
 
   const kelime = kelimeSayisi(metin);
 
@@ -194,10 +247,23 @@ function DegerlendirSayfasi() {
     }
     const temiz = metin.trim();
     const y = yonerge.trim();
-    const veri = await calistir({ sinif: ders.sinif, yonerge: y, metin: temiz });
+    const { tur } = olcutSecimi;
+    const olcutler = OlcutlerSema.safeParse(olcutSecimi.olcutler);
+    if (!olcutler.success) {
+      setFormHata("Ölçütlerde eksik ya da yinelenen ad var. Ölçütleri düzenleyip yeniden deneyin.");
+      return;
+    }
+    const dersSatirim = dersSatiri(ders);
+    const veri = await calistir({
+      sinif: ders.sinif,
+      yonerge: y,
+      metin: temiz,
+      olcutler: olcutler.data,
+      olcutTuru: tur,
+    });
     if (!veri) return;
     if (!("olcutler" in veri)) {
-      setFormHata(veri.durum === "kisa" ? kisaMesaji(ders.sinif) : KOMPOZISYON_DEGIL_MESAJI);
+      setFormHata(veri.durum === "kisa" ? kisaMesaji(ders.sinif, tur) : KOMPOZISYON_DEGIL_MESAJI);
     } else {
       // A finding becomes a signal for this lesson; the essay itself is not part of it.
       const tespit =
@@ -211,8 +277,10 @@ function DegerlendirSayfasi() {
       setKayit({
         ...(tespit && sinyalId ? { tespit: { ...tespit, sinyalId } } : {}),
         sinif: ders.sinif,
+        ders: dersSatirim,
         yonerge: y,
         metin: temiz,
+        olcutAdlari: olcutler.data.map((o) => o.ad),
         olcutler: veri.olcutler.map((o) => ({
           taslak: o.puan,
           puan: o.puan,
@@ -223,21 +291,64 @@ function DegerlendirSayfasi() {
         not: veri.ogrenciye_not,
         onay: { olcutler: false, yorumlar: false, not: false },
       });
-      // The essay now lives in the result; the draft copy is no longer needed.
-      setMetin("");
+      // The essay now lives in the result; the form is empty for the next one, criteria kept.
+      setTaslak((t) => taslakSifirla(t, varsayilan));
+      setGeriAl(null);
+      setOrnekDurumu("yok");
+      setEklenenPlanId(null);
     }
   }
 
   function gonder(e: FormEvent) {
     e.preventDefault();
     if (!ders) return;
-    if (kelime < enAzKelime(ders.sinif)) {
-      setFormHata(kisaMesaji(ders.sinif));
+    // Clearly too short: said here, without asking the model.
+    if (kelime < enAzKelime(ders.sinif, olcutSecimi.tur)) {
+      setFormHata(kisaMesaji(ders.sinif, olcutSecimi.tur));
       metinRef.current?.focus();
       return;
     }
     setFormHata(null);
     void hazirla();
+  }
+
+  /**
+   * Loads a sample student text written for the lesson in the strip. It is asked for once
+   * per lesson; after that it comes from this visit's cache. When it cannot be made, the
+   * teacher's own text stays exactly as it was.
+   */
+  async function ornekGetir() {
+    setOrnekOnayi(false);
+    if (!ders || !anahtar || ornekIstegi.mesgul) return;
+    let ornek = ornekOku(anahtar);
+    if (!ornek) {
+      const veri = await ornekIstegi.calistir(
+        serbestMi(ders)
+          ? { sinif: ders.sinif, konu: ders.konu }
+          : {
+              sinif: ders.sinif,
+              temaId: ders.temaId,
+              ...(ders.ciktiKodu ? { ciktiKodu: ders.ciktiKodu } : {}),
+            },
+      );
+      if (!veri) return;
+      ornek = veri;
+      ornekYaz(anahtar, veri);
+    }
+    const simdiki = taslakRef.current;
+    // The lesson changed while the sample was being written: it belongs to the other lesson.
+    if (simdiki.anahtar !== null && simdiki.anahtar !== anahtar) return;
+    // The same sample is already on screen, untouched: nothing to replace, and "Geri al"
+    // still leads back to what the teacher had before it.
+    if (simdiki.ornekMetin && simdiki.metin === ornek.metin && simdiki.yonerge === ornek.yonerge) {
+      setOrnekDurumu("yuklendi");
+      return;
+    }
+    setGeriAl((onceki) => (simdiki.ornekMetin && onceki ? onceki : simdiki));
+    setTaslak(ornekYukle(simdiki, ornek));
+    setOrnekDurumu("yuklendi");
+    setFormHata(null);
+    setKisiselUyari(false);
   }
 
   async function kopyala(tur: "not" | "tum", yazi: string) {
@@ -277,7 +388,7 @@ function DegerlendirSayfasi() {
     </>
   );
 
-  if (!hazir || !okundu) {
+  if (!hazir || !okundu || !taslakOkundu) {
     return (
       <div className="max-w-[760px]">
         {baslik}
@@ -291,7 +402,6 @@ function DegerlendirSayfasi() {
       </div>
     );
   }
-
   if (!kayit || !yerlesim) {
     return (
       <div className="max-w-[760px]">
@@ -321,14 +431,14 @@ function DegerlendirSayfasi() {
                   ref={metinRef}
                   id={`${kimlik}-metin`}
                   rows={10}
-                  maxLength={6000}
+                  maxLength={METIN_SINIRI}
                   value={metin}
                   aria-invalid={formHata || kisiselUyari ? true : undefined}
                   aria-describedby={`${kimlik}-ipucu ${kimlik}-kisisel ${kimlik}-hata`}
                   onChange={(e) => {
-                    setMetin(e.target.value);
-                    setFormHata(null);
-                    setKisiselUyari(false);
+                    const v = e.target.value;
+                    setTaslak((t) => metinYaz(t, v));
+                    formDegisti();
                   }}
                 />
                 <p id={`${kimlik}-ipucu`} className="text-[15px] text-ikincil">
@@ -348,30 +458,83 @@ function DegerlendirSayfasi() {
                 <Input
                   id={`${kimlik}-yonerge`}
                   value={yonerge}
-                  maxLength={200}
+                  maxLength={YONERGE_SINIRI}
                   autoComplete="off"
                   onChange={(e) => {
-                    setYonerge(e.target.value);
+                    const v = e.target.value;
+                    setTaslak((t) => yonergeYaz(t, v));
+                    formDegisti();
                   }}
                 />
               </div>
-              <div>
-                <Button
-                  type="button"
-                  variant="link"
-                  className="px-0"
-                  onClick={() => {
-                    setMetin(ORNEK_KOMPOZISYON);
-                    setYonerge(ORNEK_YONERGE);
-                    setFormHata(null);
-                    setKisiselUyari(false);
-                  }}
-                >
-                  Örnek kompozisyonu dene
-                </Button>
+              <OlcutSecimi
+                tur={olcutSecimi.tur}
+                olcutler={olcutSecimi.olcutler}
+                ozel={olcutSecimi.ozel}
+                varsayilanda={taslak.olcutTuru === null && taslak.olcutler === null}
+                onTur={(tur) => {
+                  setTaslak((t) => olcutTuruSec(t, tur));
+                  setFormHata(null);
+                }}
+                onOlcutler={(olcutler) => {
+                  setTaslak((t) => olcutleriYaz(t, olcutler));
+                  setFormHata(null);
+                }}
+                onSifirla={() => {
+                  setTaslak(olcutleriSifirla);
+                  setFormHata(null);
+                }}
+              />
+              <div className="flex flex-col gap-2">
+                <div>
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="px-0"
+                    disabled={ornekIstegi.mesgul || mesgul}
+                    onClick={() => {
+                      // Asked first only when the teacher has something to lose.
+                      if (ogretmeninMetniVar(taslak)) setOrnekOnayi(true);
+                      else void ornekGetir();
+                    }}
+                  >
+                    Örnek kompozisyonu dene
+                  </Button>
+                </div>
+                {ornekIstegi.mesgul && ornekIstegi.hata !== "timeout" ? (
+                  <Firinda mesaj="Bu derse uygun örnek öğrenci metni hazırlanıyor…" />
+                ) : null}
+                {ornekDurumu !== "yok" ? (
+                  <p role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {ornekDurumu === "yuklendi"
+                      ? "Örnek kompozisyon yüklendi."
+                      : "Önceki metin ve yönerge geri yüklendi."}
+                    {ornekDurumu === "yuklendi" && geriAl ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          // Both fields go back together, exactly as they were.
+                          setTaslak(geriAl);
+                          setGeriAl(null);
+                          setOrnekDurumu("geri-alindi");
+                          setFormHata(null);
+                          setKisiselUyari(false);
+                        }}
+                      >
+                        <Undo2 strokeWidth={1.75} aria-hidden />
+                        Geri al
+                      </Button>
+                    ) : null}
+                  </p>
+                ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-4">
-                <Button type="submit" disabled={mesgul} className="w-full sm:w-auto">
+                <Button
+                  type="submit"
+                  disabled={mesgul || ornekIstegi.mesgul}
+                  className="w-full sm:w-auto"
+                >
                   Geri bildirim hazırla
                 </Button>
                 {mesgul && hata !== "timeout" ? (
@@ -379,9 +542,36 @@ function DegerlendirSayfasi() {
                 ) : null}
               </div>
             </form>
+            {ornekIstegi.hata ? (
+              <div className="mt-4">
+                <p className="mb-2">Örnek hazırlanamadı; yazdıklarınız değişmedi.</p>
+                <HataKutusu
+                  hata={ornekIstegi.hata}
+                  mesgul={ornekIstegi.mesgul}
+                  onYeniden={() => void ornekGetir()}
+                />
+              </div>
+            ) : null}
             <div className="mt-4">
               <HataKutusu hata={hata} mesgul={mesgul} onYeniden={() => void hazirla()} />
             </div>
+            <AlertDialog open={ornekOnayi} onOpenChange={setOrnekOnayi}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Mevcut metin değiştirilsin mi?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Örnek kompozisyonu açarsanız yazdığınız metin ve ödev yönergesi değiştirilecek.
+                    Yükledikten sonra “Geri al” ile eski hâline dönebilirsiniz.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => void ornekGetir()}>
+                    Örneği yükle
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </>
         )}
       </div>
@@ -460,18 +650,22 @@ function DegerlendirSayfasi() {
   const sinyalDurumu = tespit
     ? (sinyaller.find((s) => s.id === tespit.sinyalId)?.durum ?? null)
     : null;
+  const olcutAdi = (i: number) => kayit.olcutAdlari?.[i] ?? OLCUT_ADLARI[i] ?? "";
 
-  // Straight into the plan saved for the same lesson, as a draft section.
-  function planaEkle() {
-    if (!tespit) return;
-    const plan = planKaydiOku();
-    if (!plan || dersAnahtari(plan.girdi) !== tespit.anahtar) {
-      setPlanAnahtari(plan ? dersAnahtari(plan.girdi) : null);
-      return;
-    }
-    planKaydiYaz({ ...plan, ekler: ekEkle(plan.ekler, tespit.sinyalId, tespit) });
-    durumDegistir(tespit.sinyalId, "eklendi");
-  }
+  // Where the activity can go: the plans of the lesson it was found in first, then the rest.
+  const eslesenPlanlar = tespit ? dersinPlanlari(depo, tespit.anahtar) : [];
+  const digerPlanlar = tespit
+    ? sonPlanlar(depo).filter((p) => planAnahtari(p) !== tespit.anahtar)
+    : [];
+  const adayPlanlar = [...eslesenPlanlar, ...digerPlanlar];
+  // Said in the dialog when the choice is not the obvious one.
+  const planAciklamasi =
+    !tespit || (eslesenPlanlar.length > 0 && anahtar === tespit.anahtar)
+      ? undefined
+      : eslesenPlanlar.length === 0
+        ? `Bu etkinlik ${kayit.ders ? `“${kayit.ders}”` : "değerlendirilen"} dersi için oluşturuldu ve o dersin kayıtlı planı yok. Eklerseniz başka bir dersin planına girer.`
+        : `Bu etkinlik ${kayit.ders ? `“${kayit.ders}”` : "değerlendirilen"} dersi için oluşturuldu. Şu anda ${ders ? `“${dersSatiri(ders)}”` : "başka bir ders"} seçili. Hangi plana eklemek istediğinizi seçin.`;
+  const eklenenPlan = eklenenPlanId ? depo.planlar.find((p) => p.id === eklenenPlanId) : undefined;
 
   function puanla(i: number, fark: number) {
     guncelle((k) => ({
@@ -512,7 +706,7 @@ function DegerlendirSayfasi() {
         >
           <ul className="grid gap-3 sm:grid-cols-2 min-[68.75rem]:grid-cols-4">
             {kayit.olcutler.map((o, i) => {
-              const ad = OLCUT_ADLARI[i] ?? "";
+              const ad = olcutAdi(i);
               return (
                 <li
                   key={ad}
@@ -691,9 +885,16 @@ function DegerlendirSayfasi() {
             <SinyalKarti yanilgi={tespit.yanilgi} etkinlik={tespit.etkinlik}>
               {sinyalDurumu === "eklendi" ? (
                 <p role="status">
-                  Plana eklendi.{" "}
+                  {eklenenPlan ? `“${eklenenPlan.ad}” planına eklendi.` : "Plana eklendi."}{" "}
                   <Link
                     to="/hazirla"
+                    onClick={() => {
+                      // The plan page follows the lesson in the strip: open that plan's lesson.
+                      if (!eklenenPlan) return;
+                      planlariDegistir((d) => planAc(d, eklenenPlan.id));
+                      const planDersi = planinDersi(eklenenPlan.girdi);
+                      if (planDersi && dersAnahtari(planDersi) !== anahtar) dersiAyarla(planDersi);
+                    }}
                     className="inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
                   >
                     Planı aç
@@ -701,13 +902,14 @@ function DegerlendirSayfasi() {
                 </p>
               ) : (
                 <>
-                  {planAnahtari === tespit.anahtar ? (
-                    <Button variant="secondary" onClick={planaEkle}>
+                  {adayPlanlar.length > 0 ? (
+                    <Button variant="secondary" onClick={() => setPlanaEkleAcik(true)}>
                       Ders planına ekle
                     </Button>
                   ) : (
                     <p className="text-[15px]">
-                      Ders planı hazırlanınca Hazırla sayfasında görünecek.
+                      Bu ders için henüz plan yok. Plan hazırlanınca bu etkinlik Hazırla sayfasında
+                      görünür.
                     </p>
                   )}
                   <Button
@@ -750,8 +952,10 @@ function DegerlendirSayfasi() {
                 <AlertDialogAction
                   onClick={() => {
                     setKayit(null);
-                    setMetin("");
-                    setYonerge(varsayilanYonerge);
+                    setTaslak((t) => taslakSifirla(t, varsayilan));
+                    setGeriAl(null);
+                    setOrnekDurumu("yok");
+                    setEklenenPlanId(null);
                     setFormHata(null);
                     setKisiselUyari(false);
                     hatayiTemizle();
@@ -771,6 +975,32 @@ function DegerlendirSayfasi() {
           Onaylanmayan bölümler kopyada “(taslak)” olarak işaretlenir.
         </p>
       </div>
+      {tespit ? (
+        <EtkinlikEkle
+          acik={planaEkleAcik}
+          adaylar={adayPlanlar}
+          aciklama={planAciklamasi}
+          onKapat={() => setPlanaEkleAcik(false)}
+          onEkle={(planId, sureler) => {
+            // Into the chosen plan, as a draft section; the same finding is never added twice.
+            planlariDegistir((d) =>
+              planDegistir(
+                d,
+                planId,
+                (k) => ({
+                  ...k,
+                  plan: sureler ? sureleriUygula(k.plan, sureler) : k.plan,
+                  ekler: ekEkle(k.ekler, tespit.sinyalId, tespit),
+                }),
+                Date.now(),
+              ),
+            );
+            durumDegistir(tespit.sinyalId, "eklendi");
+            setEklenenPlanId(planId);
+            setPlanaEkleAcik(false);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

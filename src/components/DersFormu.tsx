@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { KONU_EN_COK, KONU_MESAJLARI, konuDurumu } from "@/lib/ders";
 import { kisiselVeriVar } from "@/lib/kisisel-veri";
 import { SerbestKonuSema, serbestMi, type Ders } from "@/lib/lesson-context";
 import {
@@ -167,11 +168,17 @@ export function DersFormu({
     setHatalar({});
   }
 
+  const konuUzunlugu = konuDurumu(konu).uzunluk;
+  const konuFazla = konuDurumu(konu).hata === "uzun";
+
   function serbestGonder() {
     const yeni: Hatalar = {};
     const temiz = SerbestKonuSema.safeParse(konu);
+    const durum = konuDurumu(konu);
     if (!sinif) yeni.sinif = "Sınıf seçin.";
-    if (!temiz.success) yeni.konu = "Konuyu yazın (en az 3 karakter).";
+    // Empty, too short and too long are different problems: each gets its own message.
+    if (durum.hata) yeni.konu = KONU_MESAJLARI[durum.hata];
+    else if (!temiz.success) yeni.konu = "Lütfen geçerli bir konu yazın.";
     else if (kisiselVeriVar(temiz.data)) {
       yeni.konu = "Konuda telefon, e-posta ya da kimlik numarası olmamalı.";
     }
@@ -238,17 +245,34 @@ export function DersFormu({
               ref={konuRef}
               id={`${kimlik}-konu`}
               value={konu}
-              maxLength={80}
+              // No hard stop at 80: a longer paste stays whole, and the counter and the
+              // message say why it cannot be saved. Nothing is cut silently.
+              maxLength={400}
               autoComplete="off"
               placeholder="Örnek: Mevsimler nasıl oluşur?"
-              aria-invalid={hatalar.konu ? true : undefined}
-              aria-describedby={`${kimlik}-konu-not ${kimlik}-konu-hata`}
+              aria-invalid={hatalar.konu || konuFazla ? true : undefined}
+              aria-describedby={`${kimlik}-konu-sayac ${kimlik}-konu-not ${kimlik}-konu-hata`}
               onChange={(e) => {
                 setKonu(e.target.value);
                 setHatalar({});
               }}
             />
-            <AlanHatasi id={`${kimlik}-konu-hata`}>{hatalar.konu}</AlanHatasi>
+            <div className="flex items-start justify-between gap-3">
+              <AlanHatasi id={`${kimlik}-konu-hata`}>
+                {hatalar.konu ?? (konuFazla ? KONU_MESAJLARI.uzun : null)}
+              </AlanHatasi>
+              <p
+                id={`${kimlik}-konu-sayac`}
+                className={
+                  konuFazla
+                    ? "shrink-0 text-[15px] font-medium tabular-nums text-tugla"
+                    : "shrink-0 text-[15px] tabular-nums text-ikincil"
+                }
+              >
+                <span className="sr-only">Karakter sayısı: </span>
+                {konuUzunlugu} / {KONU_EN_COK}
+              </p>
+            </div>
           </div>
         ) : (
           <div className="flex min-w-0 flex-col gap-1.5">
@@ -399,7 +423,8 @@ export function DersFormu({
       )}
 
       <div>
-        <Button type="submit" className="w-full sm:w-auto">
+        {/* A topic over the limit cannot be saved; the reason is already under the field. */}
+        <Button type="submit" className="w-full sm:w-auto" disabled={serbest && konuFazla}>
           {dugmeMetni}
         </Button>
       </div>
