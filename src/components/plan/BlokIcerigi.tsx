@@ -21,8 +21,14 @@ export function BlokIcerigi({ plan, id }: { plan: Plan; id: BlokId }) {
             {slayt.gorsel}
           </p>
         </div>
-        {slayt.ogretmenNotu ? (
+        {slayt.sureDk ? (
           <p className="mt-3 text-[15px]">
+            <span className="font-medium text-ikincil">Süre: </span>
+            {slayt.sureDk} dk
+          </p>
+        ) : null}
+        {slayt.ogretmenNotu ? (
+          <p className={slayt.sureDk ? "mt-1 text-[15px]" : "mt-3 text-[15px]"}>
             <span className="font-medium text-ikincil">Öğretmen notu: </span>
             {slayt.ogretmenNotu}
           </p>

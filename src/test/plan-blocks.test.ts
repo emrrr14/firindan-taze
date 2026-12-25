@@ -72,11 +72,26 @@ describe("progress line", () => {
 describe("regenerating or editing one block keeps the rest", () => {
   it("replaces only the named slide", () => {
     const yeni = yamaUygula(plan, "slayt3", {
-      slayt: { baslik: "Yeni", maddeler: ["A", "B"], gorsel: "G", ogretmenNotu: "5 dk. Not." },
+      slayt: { baslik: "Yeni", maddeler: ["A", "B"], gorsel: "G", ogretmenNotu: "Not.", sureDk: 5 },
     });
     expect(yeni.slaytlar[2]?.baslik).toBe("Yeni");
+    expect(yeni.slaytlar[2]?.sureDk).toBe(5);
     expect(yeni.slaytlar[1]).toEqual(plan.slaytlar[1]);
     expect(yeni.hedefler).toEqual(plan.hedefler);
+  });
+
+  it("a rewritten slide keeps the minutes the plan had given it", () => {
+    const yeni = yamaUygula(sureliPlan, "slayt3", {
+      slayt: {
+        baslik: "Yeni",
+        maddeler: ["A", "B"],
+        gorsel: "G",
+        ogretmenNotu: "Not.",
+        sureDk: 12,
+      },
+    });
+    expect(yeni.slaytlar[2]?.baslik).toBe("Yeni");
+    expect(yeni.slaytlar.map((s) => s.sureDk)).toEqual([6, 7, 8, 9, 10]);
   });
 
   it("round-trips a block through its edit fields", () => {
@@ -98,9 +113,19 @@ describe("request validation", () => {
   });
 });
 
+// A plan as it was saved before minutes were stored on their own: the time is in the note.
 const notluPlan: Plan = {
   ...plan,
   slaytlar: plan.slaytlar.map((s, i) => ({ ...s, ogretmenNotu: `${i + 6} dk. Birlikte okuyun.` })),
+};
+// A plan as the model returns it now: 6 + 7 + 8 + 9 + 10 = 40 minutes.
+const sureliPlan: Plan = {
+  ...plan,
+  slaytlar: plan.slaytlar.map((s, i) => ({
+    ...s,
+    ogretmenNotu: "Birlikte okuyun.",
+    sureDk: i + 6,
+  })),
 };
 
 describe("toplu onay", () => {
@@ -158,9 +183,11 @@ describe("öğretmen notu", () => {
     expect(GevsekPlanSema.safeParse(plan).success).toBe(true);
   });
 
-  it("modelden gelen slaytta öğretmen notu zorunludur", () => {
-    expect(PlanSema.safeParse(notluPlan).success).toBe(true);
+  it("modelden gelen slaytta öğretmen notu ve dakika zorunludur", () => {
+    expect(PlanSema.safeParse(sureliPlan).success).toBe(true);
+    expect(PlanSema.safeParse(notluPlan).success).toBe(false);
     expect(PlanSema.safeParse(plan).success).toBe(false);
+    expect(GevsekPlanSema.safeParse(sureliPlan).success).toBe(true);
   });
 
   it("düzenleyicide alanı vardır, eski slaytta yoktur; kopyada satırı çıkar", () => {
@@ -178,6 +205,35 @@ describe("öğretmen notu", () => {
   });
 });
 
+describe("slayt süresi", () => {
+  it("düzenleyicide son alandır ve tam dakika olarak kaydedilir", () => {
+    expect(blokAlanlari(sureliPlan, "slayt2").at(-1)).toEqual({
+      etiket: "Süre (dk)",
+      deger: "7",
+      dakika: 120,
+    });
+    const degerler = blokAlanlari(sureliPlan, "slayt2").map((a) => a.deger);
+    expect(alanlariUygula(sureliPlan, "slayt2", degerler)).toEqual(sureliPlan);
+    degerler[degerler.length - 1] = " 10 ";
+    expect(alanlariUygula(sureliPlan, "slayt2", degerler).slaytlar[1]?.sureDk).toBe(10);
+  });
+
+  it("süresi değişen onaylı slayt taslağa döner; değişmeyen onaylı kalır", () => {
+    const onay = { ...bosOnay(), slayt2: true, slayt3: true };
+    const degerler = blokAlanlari(sureliPlan, "slayt2").map((a) => a.deger);
+    expect(duzenlemeyiKaydet(sureliPlan, onay, "slayt2", degerler).onay.slayt2).toBe(true);
+    degerler[degerler.length - 1] = "9";
+    const sonuc = duzenlemeyiKaydet(sureliPlan, onay, "slayt2", degerler);
+    expect(sonuc.onay.slayt2).toBe(false);
+    expect(sonuc.onay.slayt3).toBe(true);
+    expect(sonuc.plan.slaytlar[1]?.sureDk).toBe(9);
+  });
+
+  it("dakikası olmayan (eski) slaytta süre alanı yoktur", () => {
+    expect(blokAlanlari(notluPlan, "slayt2").map((a) => a.etiket)).not.toContain("Süre (dk)");
+  });
+});
+
 describe("pekiştirme etkinliği: plana eklenen bölüm", () => {
   const tespit = {
     yanilgi: "İş hesaplanırken kuvvet ile yol toplanıyor.",
@@ -186,7 +242,7 @@ describe("pekiştirme etkinliği: plana eklenen bölüm", () => {
 
   it("taslak olarak eklenir; aynı sinyal ikinci kez eklenmez", () => {
     const ekler = ekEkle([], "s1", tespit);
-    expect(ekler).toEqual([{ id: "s1", ...tespit, onayli: false }]);
+    expect(ekler).toEqual([{ id: "s1", ...tespit, onayli: false, sureDk: 5 }]);
     expect(ekEkle(ekler, "s1", tespit)).toBe(ekler);
     expect(ekEkle(ekler, "s2", tespit)).toHaveLength(2);
   });
@@ -212,8 +268,27 @@ describe("pekiştirme etkinliği: plana eklenen bölüm", () => {
     ).toEqual(onayli);
     const degisen = ekiDuzenle(onayli, "s1", [tespit.yanilgi, "Sırada ikili çalışma yapın."]);
     expect(degisen).toEqual([
-      { id: "s1", yanilgi: tespit.yanilgi, etkinlik: "Sırada ikili çalışma yapın.", onayli: false },
+      {
+        id: "s1",
+        yanilgi: tespit.yanilgi,
+        etkinlik: "Sırada ikili çalışma yapın.",
+        onayli: false,
+        sureDk: 5,
+      },
     ]);
+  });
+
+  it("süresi düzenlenir; yalnızca süre değişse de taslağa döner", () => {
+    const onayli = ekOnayla(ekEkle([], "s1", tespit), "s1");
+    expect(ekAlanlari(onayli[0]!).at(-1)).toEqual({ etiket: "Süre (dk)", deger: "5", dakika: 40 });
+    const uzun = ekiDuzenle(onayli, "s1", [tespit.yanilgi, tespit.etkinlik, "8"]);
+    expect(uzun[0]).toMatchObject({ sureDk: 8, onayli: false });
+    // An unreadable number leaves the minutes as they were.
+    expect(ekiDuzenle(onayli, "s1", [tespit.yanilgi, tespit.etkinlik, "sekiz"])).toEqual(onayli);
+    // An activity saved before minutes were stored reads as 5 minutes.
+    const eski = [{ id: "s0", ...tespit, onayli: true }];
+    expect(ekAlanlari(eski[0]!).at(-1)?.deger).toBe("5");
+    expect(ekiDuzenle(eski, "s0", [tespit.yanilgi, tespit.etkinlik, "5"])).toEqual(eski);
   });
 
   it("plandan çıkarılır", () => {
@@ -248,6 +323,20 @@ describe("pekiştirme etkinliği: plana eklenen bölüm", () => {
       "Pekiştirme etkinliği (taslak)",
     );
     expect(planMetni(plan, bosOnay(), girdi)).not.toContain("Pekiştirme etkinliği");
+  });
+
+  it("kopyalanan metin toplam süreyi ve her slaytın dakikasını yazar", () => {
+    expect(planMetni(sureliPlan, bosOnay(), girdi)).toContain(
+      "Ders planı: 7. sınıf · Kuvvet ve enerji (40 dk)",
+    );
+    const ekli = planMetni(sureliPlan, bosOnay(), girdi, null, ekEkle([], "s1", tespit));
+    expect(ekli).toContain(
+      "Ders planı: 7. sınıf · Kuvvet ve enerji (45 dk (40 dk ders + 5 dk pekiştirme))",
+    );
+    expect(ekli).toContain("Görsel önerisi: Görsel 2\nSüre: 7 dk\nÖğretmen notu: Birlikte okuyun.");
+    const uzunEk = planMetni(sureliPlan, bosOnay(), girdi, null, ekEkle([], "s1", tespit, 10));
+    expect(uzunEk).toContain("(50 dk (40 dk ders + 10 dk pekiştirme))");
+    expect(uzunEk).toContain("Etkinlik (10 dk): Tahtada iki örnek çözün.");
   });
 
   it("ek bölümü olmayan (eski) kayıt okunur", () => {

@@ -1,5 +1,14 @@
 import { dersSatiri } from "./ders";
 import { BLOK_IDLERI, type BlokId, type Ek, type Plan, type Slayt, type Yama } from "./plan-schema";
+import {
+  EK_SURESI,
+  EN_COK_EK_SURESI,
+  EN_COK_SLAYT_SURESI,
+  dakikaOku,
+  ekSuresi,
+  sureEtiketi,
+  sureOzeti,
+} from "./sure";
 
 export type OnayDurumu = Record<BlokId, boolean>;
 
@@ -52,9 +61,13 @@ export function ekEkle(
   ekler: Ek[],
   id: string,
   tespit: { yanilgi: string; etkinlik: string },
+  sureDk: number = EK_SURESI,
 ): Ek[] {
   if (ekler.some((e) => e.id === id)) return ekler;
-  return [...ekler, { id, yanilgi: tespit.yanilgi, etkinlik: tespit.etkinlik, onayli: false }];
+  return [
+    ...ekler,
+    { id, yanilgi: tespit.yanilgi, etkinlik: tespit.etkinlik, onayli: false, sureDk },
+  ];
 }
 
 export function ekOnayla(ekler: Ek[], id: string, onayli = true): Ek[] {
@@ -72,7 +85,8 @@ export function tumEkleriOnayla(ekler: Ek[]): Ek[] {
 export function ekAlanlari(ek: Ek): Alan[] {
   return [
     { etiket: "Kavram yanılgısı", deger: ek.yanilgi },
-    { etiket: "Etkinlik (5 dk)", deger: ek.etkinlik },
+    { etiket: "Etkinlik", deger: ek.etkinlik },
+    { etiket: SURE_ETIKETI, deger: String(ekSuresi(ek)), dakika: EN_COK_EK_SURESI },
   ];
 }
 
@@ -80,10 +94,14 @@ export function ekAlanlari(ek: Ek): Alan[] {
 export function ekiDuzenle(ekler: Ek[], id: string, degerler: string[]): Ek[] {
   const yanilgi = (degerler[0] ?? "").trim();
   const etkinlik = (degerler[1] ?? "").trim();
+  const yazilanSure = dakikaOku(degerler[2] ?? "", EN_COK_EK_SURESI);
   return ekler.map((e) => {
     if (e.id !== id) return e;
-    if (e.yanilgi.trim() === yanilgi && e.etkinlik.trim() === etkinlik) return e;
-    return { ...e, yanilgi, etkinlik, onayli: false };
+    const sureDk = yazilanSure ?? ekSuresi(e);
+    if (e.yanilgi.trim() === yanilgi && e.etkinlik.trim() === etkinlik && ekSuresi(e) === sureDk) {
+      return e;
+    }
+    return { ...e, yanilgi, etkinlik, sureDk, onayli: false };
   });
 }
 
@@ -148,7 +166,13 @@ export function yamaUygula(plan: Plan, id: BlokId, yama: Yama): Plan {
   if (i !== null) {
     const yeni = yama.slayt;
     if (!yeni) return plan;
-    return { ...plan, slaytlar: plan.slaytlar.map((s, n) => (n === i ? yeni : s)) };
+    // A rewritten slide keeps the minutes the plan had given it: the lesson's total stays put.
+    return {
+      ...plan,
+      slaytlar: plan.slaytlar.map((s, n) =>
+        n === i ? { ...yeni, sureDk: s.sureDk ?? yeni.sureDk } : s,
+      ),
+    };
   }
   if (id === "hedefler" && yama.hedefler) return { ...plan, hedefler: yama.hedefler };
   if (id === "kavramlar" && yama.kavramlar) return { ...plan, kavramlar: yama.kavramlar };
@@ -157,7 +181,10 @@ export function yamaUygula(plan: Plan, id: BlokId, yama: Yama): Plan {
   return plan;
 }
 
-export type Alan = { etiket: string; deger: string };
+/** `dakika`: the field holds whole minutes, at most this many. */
+export type Alan = { etiket: string; deger: string; dakika?: number };
+
+export const SURE_ETIKETI = "Süre (dk)";
 
 // Every text of a block as a flat list of labelled fields, for inline editing.
 export function blokAlanlari(plan: Plan, id: BlokId): Alan[] {
@@ -170,6 +197,9 @@ export function blokAlanlari(plan: Plan, id: BlokId): Alan[] {
       // A slide saved before teacher notes existed has no such field to edit.
       ...(slayt.ogretmenNotu !== undefined
         ? [{ etiket: "Öğretmen notu", deger: slayt.ogretmenNotu }]
+        : []),
+      ...(slayt.sureDk !== undefined
+        ? [{ etiket: SURE_ETIKETI, deger: String(slayt.sureDk), dakika: EN_COK_SLAYT_SURESI }]
         : []),
     ];
   }
@@ -201,11 +231,18 @@ export function alanlariUygula(plan: Plan, id: BlokId, degerler: string[]): Plan
     const eski = plan.slaytlar[i];
     if (!eski) return plan;
     const n = eski.maddeler.length;
+    const notVar = eski.ogretmenNotu !== undefined;
+    // An unreadable number keeps the minutes the slide had (the form checks it before saving).
+    const sureDk =
+      eski.sureDk !== undefined
+        ? (dakikaOku(degerler[n + 2 + (notVar ? 1 : 0)] ?? "", EN_COK_SLAYT_SURESI) ?? eski.sureDk)
+        : undefined;
     const yeni: Slayt = {
       baslik: d(0),
       maddeler: eski.maddeler.map((_, k) => d(k + 1)),
       gorsel: d(n + 1),
-      ...(eski.ogretmenNotu !== undefined ? { ogretmenNotu: d(n + 2) } : {}),
+      ...(notVar ? { ogretmenNotu: d(n + 2) } : {}),
+      ...(sureDk !== undefined ? { sureDk } : {}),
     };
     return { ...plan, slaytlar: plan.slaytlar.map((s, k) => (k === i ? yeni : s)) };
   }
@@ -240,7 +277,7 @@ export function planMetni(
   const isaret = (id: BlokId) => (onay[id] ? "" : " (taslak)");
   const satirlar: string[] = [];
   satirlar.push(
-    `Ders planı: ${dersSatiri(girdi)} (${girdi.sure} dk)`,
+    `Ders planı: ${dersSatiri(girdi)} (${sureEtiketi(sureOzeti(plan, ekler, girdi.sure))})`,
     ...(resmi ? [resmi] : []),
     "",
     `Hedefler${isaret("hedefler")}`,
@@ -258,6 +295,7 @@ export function planMetni(
       `${i + 1}. slayt: ${s.baslik}${id ? isaret(id) : ""}`,
       ...s.maddeler.map((m) => `- ${m}`),
       `Görsel önerisi: ${s.gorsel}`,
+      ...(s.sureDk ? [`Süre: ${s.sureDk} dk`] : []),
       ...(s.ogretmenNotu ? [`Öğretmen notu: ${s.ogretmenNotu}`] : []),
     );
   });
@@ -276,7 +314,7 @@ export function planMetni(
       "",
       `${ekBasligi(i, ekler.length)}${e.onayli ? "" : " (taslak)"}`,
       `Kavram yanılgısı: ${e.yanilgi}`,
-      `Etkinlik (5 dk): ${e.etkinlik}`,
+      `Etkinlik (${ekSuresi(e)} dk): ${e.etkinlik}`,
     ]),
     "",
     `Kontrol notu: ${plan.kontrolNotu}`,

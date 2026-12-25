@@ -6,6 +6,7 @@ import { AlanHatasi } from "@/components/AlanHatasi";
 import { BuyuyenMetin } from "@/components/BuyuyenMetin";
 import { Firinda } from "@/components/Firinda";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Alan } from "@/lib/plan-blocks";
+import { dakikaOku } from "@/lib/sure";
 import { cn } from "@/lib/utils";
 
 export function Blok({
@@ -148,9 +150,18 @@ function Duzenleyici({
   const [degerler, setDegerler] = useState(() => alanlar.map((a) => a.deger));
   const [hata, setHata] = useState(false);
 
+  const bos = (i: number) => (degerler[i] ?? "").trim().length === 0;
+  // A minutes field must hold a whole number within its limit.
+  const sureHatali = (i: number) => {
+    const enCok = alanlar[i]?.dakika;
+    return enCok !== undefined && dakikaOku(degerler[i] ?? "", enCok) === null;
+  };
+  const bosVar = alanlar.some((_, i) => bos(i));
+  const hataliSure = alanlar.findIndex((_, i) => !bos(i) && sureHatali(i));
+
   function gonder(e: FormEvent) {
     e.preventDefault();
-    if (degerler.some((d) => d.trim().length === 0)) {
+    if (bosVar || hataliSure !== -1) {
       setHata(true);
       return;
     }
@@ -164,22 +175,45 @@ function Duzenleyici({
           <label htmlFor={`${kimlik}-${i}`} className="text-[15px] font-medium">
             {a.etiket}
           </label>
-          <BuyuyenMetin
-            id={`${kimlik}-${i}`}
-            rows={1}
-            maxLength={600}
-            value={degerler[i] ?? ""}
-            aria-invalid={hata && (degerler[i] ?? "").trim().length === 0 ? true : undefined}
-            aria-describedby={hata ? `${kimlik}-hata` : undefined}
-            onChange={(e) => {
-              const v = e.target.value;
-              setDegerler((d) => d.map((x, k) => (k === i ? v : x)));
-            }}
-          />
+          {a.dakika !== undefined ? (
+            <Input
+              id={`${kimlik}-${i}`}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={3}
+              className="w-24"
+              value={degerler[i] ?? ""}
+              aria-invalid={hata && (bos(i) || sureHatali(i)) ? true : undefined}
+              aria-describedby={hata ? `${kimlik}-hata` : undefined}
+              onChange={(e) => {
+                const v = e.target.value;
+                setDegerler((d) => d.map((x, k) => (k === i ? v : x)));
+              }}
+            />
+          ) : (
+            <BuyuyenMetin
+              id={`${kimlik}-${i}`}
+              rows={1}
+              maxLength={600}
+              value={degerler[i] ?? ""}
+              aria-invalid={hata && bos(i) ? true : undefined}
+              aria-describedby={hata ? `${kimlik}-hata` : undefined}
+              onChange={(e) => {
+                const v = e.target.value;
+                setDegerler((d) => d.map((x, k) => (k === i ? v : x)));
+              }}
+            />
+          )}
         </div>
       ))}
       <AlanHatasi id={`${kimlik}-hata`}>
-        {hata ? "Boş alan kaldı. Her alanı doldurup yeniden kaydedin." : null}
+        {!hata
+          ? null
+          : bosVar
+            ? "Boş alan kaldı. Her alanı doldurup yeniden kaydedin."
+            : hataliSure !== -1
+              ? `Süre 1 ile ${alanlar[hataliSure]?.dakika ?? 0} arasında tam dakika olmalıdır.`
+              : null}
       </AlanHatasi>
       <div className="flex flex-wrap gap-2">
         <Button type="submit">Kaydet</Button>

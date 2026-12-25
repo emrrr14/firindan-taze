@@ -1,6 +1,7 @@
 import { dersSatiri } from "./ders";
-import { BLOK_IDLERI, type Plan } from "./plan-schema";
-import type { OnayDurumu, PlanBasligi } from "./plan-blocks";
+import { BLOK_IDLERI, type Ek, type Plan } from "./plan-schema";
+import { ekBasligi, type OnayDurumu, type PlanBasligi } from "./plan-blocks";
+import { ekSuresi, sureEtiketi, sureOzeti } from "./sure";
 
 // Browser-side PowerPoint export. `pptxgenjs` is loaded only when the teacher asks for the
 // file, so it stays out of the main bundle and never runs on the server.
@@ -36,17 +37,39 @@ export function pptxDosyaAdi(sinif: number, konu: string): string {
   return `ders-plani-${sinif}-sinif-${sade || "konu"}.pptx`;
 }
 
-/** The speaker notes of one slide; an unapproved slide starts with "(taslak)". */
+/**
+ * The speaker notes of one slide: everything meant for the teacher only (minutes, what to do,
+ * which visual to show). An unapproved slide starts with "(taslak)".
+ */
 export function konusmaciNotu(slayt: Plan["slaytlar"][number], onayli: boolean): string {
   const satirlar = [
+    ...(slayt.sureDk ? [`Süre: ${slayt.sureDk} dk`] : []),
     ...(slayt.ogretmenNotu ? [`Öğretmen notu: ${slayt.ogretmenNotu}`] : []),
     `Görsel önerisi: ${slayt.gorsel}`,
   ];
   return `${onayli ? "" : "(taslak) "}${satirlar.join("\n")}`;
 }
 
-/** A cover slide and the plan's five slides, 16:9. */
-export async function planSunumu(plan: Plan, onay: OnayDurumu, girdi: PlanBasligi) {
+/** The added activities, for the notes of the last slide: they follow the lesson. */
+export function ekNotlari(ekler: Ek[]): string {
+  return ekler
+    .map(
+      (e, i) =>
+        `${e.onayli ? "" : "(taslak) "}${ekBasligi(i, ekler.length)} (${ekSuresi(e)} dk): ${e.etkinlik}`,
+    )
+    .join("\n");
+}
+
+/**
+ * A cover slide and the plan's five slides, 16:9. The slides carry only what students read;
+ * minutes, teacher notes and visual suggestions go to the speaker notes.
+ */
+export async function planSunumu(
+  plan: Plan,
+  onay: OnayDurumu,
+  girdi: PlanBasligi,
+  ekler: Ek[] = [],
+) {
   const { default: PptxGenJS } = await import("pptxgenjs");
   const sunum = new PptxGenJS();
   sunum.layout = "LAYOUT_16x9"; // 10 x 5.625 in
@@ -67,7 +90,7 @@ export async function planSunumu(plan: Plan, onay: OnayDurumu, girdi: PlanBaslig
     valign: "top",
     fit: "shrink",
   });
-  kapak.addText(`${girdi.sure} dk`, {
+  kapak.addText(sureEtiketi(sureOzeti(plan, ekler, girdi.sure)), {
     x: 0.6,
     y: 3.6,
     w: 8.8,
@@ -111,29 +134,15 @@ export async function planSunumu(plan: Plan, onay: OnayDurumu, girdi: PlanBaslig
       {
         x: 0.5,
         y: 1.6,
-        w: 5.5,
-        h: 3.5,
+        w: 9,
+        h: 3.4,
         fontFace: YAZI_TIPI,
-        fontSize: 20,
+        fontSize: 24,
         color: METIN,
         valign: "top",
         fit: "shrink",
       },
     );
-    slayt.addText(`Görsel önerisi: ${s.gorsel}`, {
-      x: 6.3,
-      y: 1.6,
-      w: 3.2,
-      h: 3.2,
-      shape: "rect",
-      line: { color: IKINCIL, width: 1, dashType: "dash" },
-      margin: 10,
-      fontFace: YAZI_TIPI,
-      fontSize: 12,
-      color: IKINCIL,
-      align: "center",
-      valign: "middle",
-    });
     slayt.addText(`${i + 2} / ${plan.slaytlar.length + 1}`, {
       x: 8.5,
       y: 5.1,
@@ -144,15 +153,26 @@ export async function planSunumu(plan: Plan, onay: OnayDurumu, girdi: PlanBaslig
       color: IKINCIL,
       align: "right",
     });
-    slayt.addNotes(konusmaciNotu(s, id ? onay[id] : false));
+    const sonSlayt = i === plan.slaytlar.length - 1;
+    slayt.addNotes(
+      [
+        konusmaciNotu(s, id ? onay[id] : false),
+        ...(sonSlayt && ekler.length ? [ekNotlari(ekler)] : []),
+      ].join("\n"),
+    );
   });
 
   return sunum;
 }
 
 /** Builds the file in the browser and hands it to the teacher as a download. */
-export async function pptxIndir(plan: Plan, onay: OnayDurumu, girdi: PlanBasligi): Promise<void> {
-  const sunum = await planSunumu(plan, onay, girdi);
+export async function pptxIndir(
+  plan: Plan,
+  onay: OnayDurumu,
+  girdi: PlanBasligi,
+  ekler: Ek[] = [],
+): Promise<void> {
+  const sunum = await planSunumu(plan, onay, girdi, ekler);
   const veri = await sunum.write({ outputType: "blob" });
   const blob =
     veri instanceof Blob

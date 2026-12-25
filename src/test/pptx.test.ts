@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { bosOnay } from "@/lib/plan-blocks";
 import type { Plan } from "@/lib/plan-schema";
-import { planSunumu, pptxDosyaAdi } from "@/lib/pptx";
+import { ekNotlari, konusmaciNotu, planSunumu, pptxDosyaAdi } from "@/lib/pptx";
 
 const plan: Plan = {
   hedefler: ["Kuvveti açıklar.", "İş ile enerjiyi karşılaştırır.", "Basit bir iş hesaplar."],
@@ -68,15 +68,51 @@ describe("planSunumu", () => {
     const ikinci = await oku("ppt/slides/slide2.xml");
     expect(ikinci).toContain("Güçlü çocuk çığlığı: İş nedir?");
     expect(ikinci).toContain("Ağır çantayı kim taşıdı?");
-    expect(ikinci).toContain("Görsel önerisi: Görsel 1: yokuşta itilen araba");
+    // What is meant for the teacher only is not on the slide the students see.
+    expect(ikinci).not.toContain("Görsel önerisi");
+    expect(ikinci).not.toContain("Tabloyu birlikte okuyun");
     expect(ikinci).toContain("Calibri");
 
     // Slide 2 is the approved first plan slide; slide 3 is still a draft.
     const onayliNot = await oku("ppt/notesSlides/notesSlide2.xml");
     expect(onayliNot).toContain("Öğretmen notu: 6 dk. Tabloyu birlikte okuyun.");
-    expect(onayliNot).toContain("Görsel önerisi");
+    expect(onayliNot).toContain("Görsel önerisi: Görsel 1: yokuşta itilen araba");
     expect(onayliNot).not.toContain("(taslak)");
     const taslakNot = await oku("ppt/notesSlides/notesSlide3.xml");
     expect(taslakNot).toContain("(taslak) Öğretmen notu: 7 dk.");
+  });
+
+  it("süreyi ve pekiştirme etkinliğini konuşmacı notlarına, toplamı kapağa yazar", async () => {
+    const sureli: Plan = {
+      ...plan,
+      slaytlar: plan.slaytlar.map((s, i) => ({
+        ...s,
+        ogretmenNotu: "Tabloyu birlikte okuyun.",
+        sureDk: [5, 7, 8, 13, 7][i] ?? 8,
+      })),
+    };
+    const ekler = [
+      { id: "s1", yanilgi: "Enerji yok olur.", etkinlik: "Fren deneyi.", onayli: false, sureDk: 5 },
+    ];
+    expect(konusmaciNotu(sureli.slaytlar[3]!, true)).toBe(
+      "Süre: 13 dk\nÖğretmen notu: Tabloyu birlikte okuyun.\nGörsel önerisi: Görsel 4: yokuşta itilen araba",
+    );
+    expect(ekNotlari(ekler)).toBe("(taslak) Pekiştirme etkinliği (5 dk): Fren deneyi.");
+
+    const sunum = await planSunumu(sureli, bosOnay(), girdi, ekler);
+    const veri = (await sunum.write({ outputType: "uint8array" })) as Uint8Array;
+    const zip = await JSZip.loadAsync(veri);
+    const oku = async (yol: string) => (await zip.file(yol)?.async("string")) ?? "";
+    expect(await oku("ppt/slides/slide1.xml")).toContain("45 dk (40 dk ders + 5 dk pekiştirme)");
+    expect(await oku("ppt/notesSlides/notesSlide2.xml")).toContain("Süre: 5 dk");
+    const sonNot = await oku("ppt/notesSlides/notesSlide6.xml");
+    expect(sonNot).toContain("Süre: 7 dk");
+    expect(sonNot).toContain("Pekiştirme etkinliği (5 dk): Fren deneyi.");
+    // Without activities the cover shows the lesson itself.
+    const yalin = await planSunumu(sureli, bosOnay(), girdi);
+    const yalinZip = await JSZip.loadAsync(
+      (await yalin.write({ outputType: "uint8array" })) as Uint8Array,
+    );
+    expect(await yalinZip.file("ppt/slides/slide1.xml")?.async("string")).toContain(">40 dk<");
   });
 });

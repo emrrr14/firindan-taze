@@ -14,6 +14,7 @@ import {
   type Yama,
 } from "./plan-schema";
 import { slaytSirasi } from "./plan-blocks";
+import { EN_AZ_SLAYT_SURESI, sureleriHedefeGetir } from "./sure";
 import { programBilgisi, type ProgramBilgisi } from "./mufredat";
 import { konuBlogu, programBlogu } from "./mufredat-istem.server";
 
@@ -49,8 +50,12 @@ const SEMALAR = {
     maddeler: dizi(yazi("Kısa bir madde."), "2 ile 4 arasında madde."),
     gorsel: yazi("Sınıfta gösterilebilecek tek bir somut görsel ya da diyagram fikri."),
     ogretmenNotu: yazi(
-      "Yalnızca öğretmen için tek-iki cümlelik not; süreyle başlar. Örnek: 8 dk. Tabloyu birlikte okuyun; A ile B durumlarını karşılaştırmalarını isteyin.",
+      "Yalnızca öğretmen için tek-iki cümlelik not: öğretmenin bu slaytta yapacakları. Süre yazma. Örnek: Tabloyu birlikte okuyun; A ile B durumlarını karşılaştırmalarını isteyin.",
     ),
+    sureDk: {
+      type: "integer",
+      description: `Bu slayta ayrılan süre, tam dakika (en az ${EN_AZ_SLAYT_SURESI}). Beş slaytın toplamı dersin süresine eşit olur.`,
+    },
   }),
   sorular: dizi(
     nesne({
@@ -105,7 +110,8 @@ function ortakKurallar(sinif: number, sure: number): string {
 - Türkiye'deki öğretim programının bu sınıf düzeyindeki kapsamının dışına çıkma. Kazanım kodu ya da resmî belge numarası uydurma.
 - Hedefler gözlenebilir bir fiille bitsin (… açıklar, … karşılaştırır, … hesaplar). Hedefin başına fiil ya da iki nokta koyma.
 - Tam 5 slayt yaz: merak uyandıran giriş, kavram, örnek, uygulama, özet ve çıkış. Her slayt için sınıfta gerçekten gösterilebilecek tek bir somut görsel öner.
-- Slayt maddeleri sınıfa yansıtılır: öğrenciye hitap eden kısa ifadeler yaz; maddelere süre ya da öğretmene yönerge yazma. Süreyi ve öğretmenin yapacaklarını ogretmenNotu alanına yaz; notlardaki sürelerin toplamı ${sure} dakika olsun.
+- Slayt maddeleri sınıfa yansıtılır ve öğrenci okur: öğrenciye doğrudan seslenen kısa bilgi ya da sorular yaz (doğru örnek: "Top her sıçrayışta neden daha az yükseliyor?"). Maddelerde süre, "öğrenciler", "öğrencilerden" ya da öğretmene yönerge geçmesin (yanlış örnek: "Öğrenciler tahminlerini bir cümleyle yazsın."). Her slaytta tek bir ana düşünce olsun; uzun paragraf yazma.
+- Öğretmenin yapacaklarını yalnızca ogretmenNotu alanına yaz. Her slaytın süresini sureDk alanına tam dakika olarak yaz: beş slaytın sureDk toplamı ${sure} dakika olsun ve hiçbir slayt ${EN_AZ_SLAYT_SURESI} dakikadan kısa olmasın.
 - Tartışma soruları tek doğru cevabı olmayan, öğrenciyi düşündüren sorular olsun.
 - Bu konuda öğrencilerin sık düştüğü bir kavram yanılgısını ve nasıl ele alınacağını yaz.
 - Emin olmadığın bir bilgi varsa kontrol notunda belirt. Bu bir taslaktır; öğretmen düzenleyip onaylayacak.
@@ -186,16 +192,23 @@ function mebHedefi(istek: DersPlaniIstek): Hedef {
       kullanici: "Ders planı taslağını verilen şemaya uygun olarak hazırla.",
       dogrula: (ham) => {
         const r = PlanSema.safeParse(ham);
-        return r.success ? { ok: true, tur: "plan", plan: r.data } : null;
+        // The minutes are made to add up here, whatever the model counted.
+        return r.success
+          ? { ok: true, tur: "plan", plan: sureleriHedefeGetir(r.data, istek.sure) }
+          : null;
       },
     };
   }
 
   const sira = slaytSirasi(sadece);
   const anahtar = sira !== null ? "slayt" : (sadece as keyof typeof BOLUM_ADLARI);
+  // A rewritten slide keeps the minutes it had, so the lesson's total does not move.
+  const eskiSure = sira !== null ? plan.slaytlar[sira]?.sureDk : undefined;
   const bolum =
     sira !== null
-      ? `${sira + 1}. slayt (başlık, 2 ile 4 madde, tek görsel önerisi, öğretmen notu)`
+      ? `${sira + 1}. slayt (başlık, 2 ile 4 madde, tek görsel önerisi, öğretmen notu${
+          eskiSure ? `; sureDk ${eskiSure} olarak kalsın` : ""
+        })`
       : BOLUM_ADLARI[anahtar as keyof typeof BOLUM_ADLARI];
   const parcaSemasi = z.object({
     hedefler: HedeflerSema.optional(),
@@ -213,6 +226,7 @@ function mebHedefi(istek: DersPlaniIstek): Hedef {
       const r = parcaSemasi.safeParse(ham);
       if (!r.success || r.data[anahtar] === undefined) return null;
       const yama: Yama = { [anahtar]: r.data[anahtar] };
+      if (yama.slayt && eskiSure) yama.slayt = { ...yama.slayt, sureDk: eskiSure };
       return { ok: true, tur: "yama", yama };
     },
   };

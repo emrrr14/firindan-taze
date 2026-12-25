@@ -7,13 +7,14 @@ import type { HataKodu } from "./hatalar";
 
 const metin = z.string().trim().min(1).max(600);
 
-// What the model must return for a slide. `ogretmenNotu` is for the teacher only: it starts
-// with the time ("8 dk. …") and is never projected.
+// What the model must return for a slide. `ogretmenNotu` is for the teacher only and is never
+// projected; `sureDk` is the slide's share of the lesson, in whole minutes.
 export const SlaytSema = z.object({
   baslik: metin,
   maddeler: z.array(metin).min(2).max(4),
   gorsel: metin,
   ogretmenNotu: metin,
+  sureDk: z.number().int().min(1).max(120),
 });
 const KavramSema = z.object({ terim: metin, tanim: metin });
 const SoruSema = z.object({ soru: metin, dusundurur: metin });
@@ -31,9 +32,11 @@ export const PlanSema = z.object({
   yanilgi: YanilgiSema,
   kontrolNotu: metin,
 });
-// A plan saved before teacher notes existed has slides without `ogretmenNotu`.
-export type Slayt = Omit<z.infer<typeof SlaytSema>, "ogretmenNotu"> & {
+// A plan saved before teacher notes existed has slides without `ogretmenNotu`; one saved
+// before minutes were stored has none until it is read (see `sureleriTamamla`).
+export type Slayt = Omit<z.infer<typeof SlaytSema>, "ogretmenNotu" | "sureDk"> & {
   ogretmenNotu?: string | undefined;
+  sureDk?: number | undefined;
 };
 export type Plan = Omit<z.infer<typeof PlanSema>, "slaytlar"> & { slaytlar: Slayt[] };
 
@@ -49,6 +52,7 @@ export const GevsekPlanSema = z.object({
         maddeler: z.array(gevsek).max(10),
         gorsel: gevsek,
         ogretmenNotu: gevsek.optional(),
+        sureDk: z.number().int().min(1).max(240).optional(),
       }),
     )
     .length(5),
@@ -58,12 +62,14 @@ export const GevsekPlanSema = z.object({
 });
 
 // A reinforcement activity the teacher added to the plan from a student signal. It is a
-// section like the others (approved and edited) but is never regenerated.
+// section like the others (approved and edited) but is never regenerated. `sureDk` is
+// missing on activities added before minutes were stored: they count as 5 minutes.
 export const EkSema = z.object({
   id: z.string().min(1).max(80),
   yanilgi: gevsek,
   etkinlik: gevsek,
   onayli: z.boolean(),
+  sureDk: z.number().int().min(1).max(60).optional(),
 });
 export type Ek = z.infer<typeof EkSema>;
 

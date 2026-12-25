@@ -121,7 +121,13 @@ export function Sunum({
 
           {notlar && slayt ? (
             <div className="max-h-[32vh] overflow-y-auto border-t border-cizgi bg-beyaz px-4 py-3 text-[16.5px] sm:px-8">
-              <p>
+              {slayt.sureDk ? (
+                <p>
+                  <span className="font-medium text-ikincil">Süre: </span>
+                  {slayt.sureDk} dk
+                </p>
+              ) : null}
+              <p className={slayt.sureDk ? "mt-1" : undefined}>
                 <span className="font-medium text-ikincil">Görsel önerisi: </span>
                 {slayt.gorsel}
               </p>
