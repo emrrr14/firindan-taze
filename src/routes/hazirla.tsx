@@ -29,13 +29,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { dersPlani } from "@/lib/ders-plani.functions";
-import { useDers } from "@/lib/lesson-context";
+import {
+  SERBEST_SATIRI,
+  SerbestDersSema,
+  SerbestKonuSema,
+  dersAnahtari,
+  dersSatiri,
+  serbestMi,
+  useDers,
+  type Ders,
+} from "@/lib/lesson-context";
 import {
   alanlariUygula,
   blokAlanlari,
   blokBasligi,
   bosOnay,
-  dersSatiri,
   ilerlemeMetni,
   onayliSayisi,
   planMetni,
@@ -138,7 +146,9 @@ function HazirlaSayfasi() {
     planGirdisi?.temaId,
     planGirdisi?.ciktiKodu,
   );
-  const resmi = planBilgisi ? resmiDayanak(planBilgisi) : null;
+  // A plan without a theme (a typed topic, or one saved before the programme picker) says so.
+  const serbestPlan = planGirdisi !== undefined && !planGirdisi.temaId;
+  const resmi = serbestPlan ? SERBEST_SATIRI : planBilgisi ? resmiDayanak(planBilgisi) : null;
 
   async function iste(hedef: Hedef) {
     if (mesgulRef.current) return;
@@ -146,31 +156,37 @@ function HazirlaSayfasi() {
     let girdi: PlanGirdi;
     if (hedef === "plan") {
       if (!ders) return;
-      girdi = {
-        sinif: ders.sinif,
-        konu: ders.konu,
-        ders: ders.ders,
-        dersKodu: ders.dersKodu,
-        temaId: ders.temaId,
-        sure: sure === "80" ? 80 : 40,
-        ...(ders.ciktiKodu ? { ciktiKodu: ders.ciktiKodu } : {}),
-      };
+      const dakika = sure === "80" ? 80 : 40;
+      girdi = serbestMi(ders)
+        ? { sinif: ders.sinif, konu: ders.konu, sure: dakika }
+        : {
+            sinif: ders.sinif,
+            konu: ders.konu,
+            ders: ders.ders,
+            dersKodu: ders.dersKodu,
+            temaId: ders.temaId,
+            sure: dakika,
+            ...(ders.ciktiKodu ? { ciktiKodu: ders.ciktiKodu } : {}),
+          };
     } else {
       if (!mevcut) return;
       girdi = mevcut.girdi;
     }
-    // A plan saved before the programme picker has no theme to regenerate from.
-    const temaId = girdi.temaId;
-    if (!temaId) {
-      setHata("hata");
+    // Without a theme the plan is regenerated from its topic, as a typed topic.
+    const konu = SerbestKonuSema.safeParse(girdi.konu);
+    if (!girdi.temaId && !konu.success) {
+      sonHedef.current = hedef;
+      setHata("konu");
       return;
     }
-    const temel = {
-      sinif: girdi.sinif,
-      temaId,
-      sure: girdi.sure,
-      ...(girdi.ciktiKodu ? { ciktiKodu: girdi.ciktiKodu } : {}),
-    };
+    const temel = girdi.temaId
+      ? {
+          sinif: girdi.sinif,
+          temaId: girdi.temaId,
+          sure: girdi.sure,
+          ...(girdi.ciktiKodu ? { ciktiKodu: girdi.ciktiKodu } : {}),
+        }
+      : { sinif: girdi.sinif, konu: konu.success ? konu.data : girdi.konu, sure: girdi.sure };
 
     mesgulRef.current = true;
     sonHedef.current = hedef;
@@ -333,18 +349,23 @@ function HazirlaSayfasi() {
   const { plan, onay, girdi } = kayit;
   const sayi = onayliSayisi(onay);
   // The saved plan can belong to a lesson other than the one in the strip.
-  const baskaDers =
-    ders !== null &&
-    (ders.sinif !== girdi.sinif ||
-      ders.temaId !== girdi.temaId ||
-      ders.ciktiKodu !== girdi.ciktiKodu);
+  const baskaDers = ders !== null && dersAnahtari(ders) !== dersAnahtari(girdi);
   // Same theme, different outcome: the notice names the outcome so the two lines differ.
-  const ayniTemaBaska = ders !== null && ders.sinif === girdi.sinif && ders.temaId === girdi.temaId;
+  const ayniTemaBaska =
+    ders !== null &&
+    !serbestMi(ders) &&
+    ders.sinif === girdi.sinif &&
+    ders.temaId === girdi.temaId;
   const ozet = (d: { sinif: number; konu: string; ciktiKodu?: string | undefined }) =>
     `${d.sinif}. sınıf, ${d.konu}${
       d.ciktiKodu ? ` (${d.ciktiKodu})` : ayniTemaBaska ? " (temanın geneli)" : ""
     }`;
-  const planDersi =
+  const serbestPlanDersi = SerbestDersSema.safeParse({
+    sinif: girdi.sinif,
+    serbest: true,
+    konu: girdi.konu,
+  });
+  const planDersi: Ders | null =
     girdi.temaId && girdi.dersKodu && girdi.ders
       ? {
           sinif: girdi.sinif,
@@ -354,7 +375,9 @@ function HazirlaSayfasi() {
           konu: girdi.konu,
           ...(girdi.ciktiKodu ? { ciktiKodu: girdi.ciktiKodu } : {}),
         }
-      : null;
+      : !girdi.temaId && serbestPlanDersi.success
+        ? serbestPlanDersi.data
+        : null;
 
   const blok = (id: BlokId) => (
     <Blok
@@ -388,7 +411,9 @@ function HazirlaSayfasi() {
       <p className="mt-1">
         {dersSatiri(girdi)} ({girdi.sure} dk)
       </p>
-      {planBilgisi?.odak ? (
+      {serbestPlan ? (
+        <p className="mt-1 max-w-[760px] text-[15px] text-ikincil">{SERBEST_SATIRI}</p>
+      ) : planBilgisi?.odak ? (
         <p className="mt-1 max-w-[760px] text-[15px] text-ikincil">{resmi}</p>
       ) : planBilgisi && planBilgisi.cikti.length > 0 ? (
         <>

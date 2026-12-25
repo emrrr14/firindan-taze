@@ -3,7 +3,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { Heart } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
-import { z } from "zod";
 
 import { AlanHatasi } from "@/components/AlanHatasi";
 import { DersGerekli } from "@/components/DersGerekli";
@@ -24,12 +23,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { HATA_KODLARI, type HataKodu } from "@/lib/hatalar";
+import type { HataKodu } from "@/lib/hatalar";
 import { kisiselVeriVar } from "@/lib/kisisel-veri";
-import { useDers } from "@/lib/lesson-context";
+import { dersAnahtari, dersSatiri, serbestMi, useDers } from "@/lib/lesson-context";
 import { ogrenciSohbeti } from "@/lib/ogrenci-sohbeti.functions";
-import { SohbetYanitSema } from "@/lib/sohbet-schema";
+import { SohbetKayitSema, yanitiEkle, type Satir } from "@/lib/sohbet-kayit";
 import { useIstek } from "@/lib/use-istek";
+import { useOturumTaslagi } from "@/lib/use-taslak";
 
 const BASLIK = "Öğrenci sohbeti | Fırından Taze";
 const ACIKLAMA = "Öğrenci sorar; cevap yerine ipucu alır.";
@@ -49,6 +49,7 @@ export const Route = createFileRoute("/sor")({
 });
 
 const ANAHTAR = "firindan-taze:sohbet";
+const TASLAK_ANAHTARI = "firindan-taze:sohbet-taslak";
 const BASLANGICLAR = [
   "Bu konuyu kısaca anlatır mısın?",
   "Günlük hayattan bir örnek verir misin?",
@@ -56,28 +57,14 @@ const BASLANGICLAR = [
 ];
 const IPUCU_METNI = "Bir ipucu daha verir misin?";
 
-const SatirSema = z.discriminatedUnion("rol", [
-  z.object({ rol: z.literal("ogrenci"), icerik: z.string().min(1).max(600) }),
-  z.object({ rol: z.literal("asistan"), yanit: SohbetYanitSema }),
-]);
-type Satir = z.infer<typeof SatirSema>;
-
-const KayitSema = z.object({
-  sinif: z.number(),
-  temaId: z.string(),
-  satirlar: z.array(SatirSema).max(200),
-  /** Why the last student message has no reply yet, when a request failed. */
-  hata: z.enum(HATA_KODLARI).optional(),
-});
-
-function sohbetOku(sinif: number, temaId: string): { satirlar: Satir[]; hata: HataKodu | null } {
+function sohbetOku(anahtar: string): { satirlar: Satir[]; hata: HataKodu | null } {
   const bos = { satirlar: [], hata: null };
   try {
     const ham = window.sessionStorage.getItem(ANAHTAR);
     if (!ham) return bos;
-    const r = KayitSema.safeParse(JSON.parse(ham));
-    // A conversation belongs to one lesson; a new class or theme starts fresh.
-    if (!r.success || r.data.sinif !== sinif || r.data.temaId !== temaId) return bos;
+    const r = SohbetKayitSema.safeParse(JSON.parse(ham));
+    // A conversation belongs to one lesson; a new class, theme, outcome or topic starts fresh.
+    if (!r.success || r.data.anahtar !== anahtar) return bos;
     return { satirlar: r.data.satirlar, hata: r.data.hata ?? null };
   } catch {
     return bos;
@@ -112,11 +99,11 @@ function Paragraflar({ metin }: { metin: string }) {
 function SorSayfasi() {
   const { ders, hazir } = useDers();
   const cagir = useServerFn(ogrenciSohbeti);
-  const { mesgul, hata, calistir, hatayiTemizle } = useIstek(cagir);
+  const { mesgul, hata: istekHatasi, calistir, hatayiTemizle } = useIstek(cagir);
 
   const [satirlar, setSatirlar] = useState<Satir[]>([]);
   const [okunan, setOkunan] = useState<string | null>(null);
-  const [taslak, setTaslak] = useState("");
+  const [taslak, setTaslak] = useOturumTaslagi(TASLAK_ANAHTARI, 600);
   const [kayitliHata, setKayitliHata] = useState<HataKodu | null>(null);
   const [kisiselUyari, setKisiselUyari] = useState(false);
   const satirRef = useRef<Satir[]>([]);
@@ -124,30 +111,34 @@ function SorSayfasi() {
   const sonRef = useRef<HTMLDivElement>(null);
   const kimlik = useId();
 
-  const sinif = ders?.sinif;
-  const temaId = ders?.temaId;
-  const ciktiKodu = ders?.ciktiKodu;
-  const dersAnahtari = sinif !== undefined && temaId !== undefined ? `${sinif}|${temaId}` : null;
+  const anahtar = ders ? dersAnahtari(ders) : null;
+  const anahtarRef = useRef<string | null>(null);
+  anahtarRef.current = anahtar;
+  // The lesson the running (or last) request was sent for: its reply, loader and error
+  // belong to that lesson only.
+  const istekAnahtari = useRef<string | null>(null);
+  const buDersinIstegi = istekAnahtari.current === anahtar;
+  const hata = buDersinIstegi ? istekHatasi : null;
 
   useEffect(() => {
-    if (sinif === undefined || temaId === undefined) return;
-    const kayit = sohbetOku(sinif, temaId);
+    if (anahtar === null) return;
+    const kayit = sohbetOku(anahtar);
     setSatirlar(kayit.satirlar);
     setKayitliHata(kayit.hata);
-    setOkunan(`${sinif}|${temaId}`);
-  }, [sinif, temaId]);
+    setOkunan(anahtar);
+  }, [anahtar]);
 
-  const okundu = dersAnahtari !== null && okunan === dersAnahtari;
+  const okundu = anahtar !== null && okunan === anahtar;
 
   useEffect(() => {
-    if (!okundu || sinif === undefined || temaId === undefined) return;
+    if (!okundu || anahtar === null) return;
     try {
       if (satirlar.length > 0) {
         // The failure is saved with the turn, so a reload still shows why there is no reply.
         const kod = hata ?? kayitliHata;
         window.sessionStorage.setItem(
           ANAHTAR,
-          JSON.stringify({ sinif, temaId, satirlar, ...(kod ? { hata: kod } : {}) }),
+          JSON.stringify({ anahtar, satirlar, ...(kod ? { hata: kod } : {}) }),
         );
       } else {
         window.sessionStorage.removeItem(ANAHTAR);
@@ -155,19 +146,23 @@ function SorSayfasi() {
     } catch {
       // Storage blocked: the conversation stays for this page only.
     }
-  }, [satirlar, okundu, sinif, temaId, hata, kayitliHata]);
+  }, [satirlar, okundu, anahtar, hata, kayitliHata]);
 
   useEffect(() => {
     if (satirlar.length > 0 || mesgul) sonRef.current?.scrollIntoView({ block: "nearest" });
   }, [satirlar.length, mesgul, hata]);
 
   async function yanitIste(liste: Satir[]) {
-    if (sinif === undefined || temaId === undefined) return;
+    if (!ders || anahtar === null || mesgul) return;
     setKayitliHata(null);
+    // The reply belongs to the lesson it was asked for, even if the lesson changes meanwhile.
+    const gonderilen = anahtar;
+    istekAnahtari.current = gonderilen;
     const veri = await calistir({
-      sinif,
-      temaId,
-      ...(ciktiKodu ? { ciktiKodu } : {}),
+      sinif: ders.sinif,
+      ...(serbestMi(ders)
+        ? { konu: ders.konu }
+        : { temaId: ders.temaId, ...(ders.ciktiKodu ? { ciktiKodu: ders.ciktiKodu } : {}) }),
       mesajlar: liste
         .slice(-12)
         .map((s) =>
@@ -176,7 +171,7 @@ function SorSayfasi() {
             : { rol: "asistan" as const, icerik: s.yanit.yanit },
         ),
     });
-    if (veri) setSatirlar((onceki) => [...onceki, { rol: "asistan", yanit: veri }]);
+    if (veri) setSatirlar((onceki) => yanitiEkle(onceki, veri, gonderilen, anahtarRef.current));
   }
 
   function gonder(metin: string) {
@@ -207,7 +202,7 @@ function SorSayfasi() {
   }
 
   const sonSira = satirlar.length - 1;
-  const bekleniyor = mesgul && hata !== "timeout";
+  const bekleniyor = mesgul && buDersinIstegi && hata !== "timeout";
   // A student message never stays without something under it: a reply, the loader or an error.
   const yanitsiz = okundu && !mesgul && satirlar[sonSira]?.rol === "ogrenci";
   const gosterilenHata = hata ?? (yanitsiz ? (kayitliHata ?? "hata") : null);
@@ -223,9 +218,7 @@ function SorSayfasi() {
         <DersGerekli />
       ) : (
         <>
-          <p className="mt-1">
-            {ders.sinif}. sınıf, {ders.ders} · {ders.konu}
-          </p>
+          <p className="mt-1 break-words">{dersSatiri(ders)}</p>
           <p className="mt-4 rounded-control border border-yumusak-cizgi bg-yumusak px-4 py-3">
             Alıştırma sorularında cevabı ben söylemem; ipuçlarıyla birlikte buluruz.
           </p>
@@ -378,6 +371,7 @@ function SorSayfasi() {
                   <AlertDialogAction
                     onClick={() => {
                       setSatirlar([]);
+                      setTaslak("");
                       setKayitliHata(null);
                       hatayiTemizle();
                     }}

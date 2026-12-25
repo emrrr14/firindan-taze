@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { z } from "zod";
 
 import { Kurabiye } from "@/components/Kurabiye";
-import type { Ders } from "@/lib/lesson-context";
+import { dersAnahtari, type Ders } from "@/lib/lesson-context";
 import { BLOK_IDLERI } from "@/lib/plan-schema";
 
 const GOZLER = [
@@ -31,12 +31,14 @@ const GOZLER = [
 const PlanOzetiSema = z.object({
   girdi: z.object({
     sinif: z.number(),
+    konu: z.string(),
     temaId: z.string().optional(),
     ciktiKodu: z.string().optional(),
   }),
   onay: z.record(z.string(), z.boolean()),
 });
 const DegerlendirmeOzetiSema = z.object({
+  sinif: z.number(),
   onay: z.object({ olcutler: z.boolean(), yorumlar: z.boolean(), not: z.boolean() }),
 });
 
@@ -61,11 +63,10 @@ function oku(depo: Storage, anahtar: string): unknown {
 function useTepsiDurumu(ders: Ders | null): Durum {
   const [durum, setDurum] = useState<Durum>(BOS_DURUM);
   const sinif = ders?.sinif;
-  const temaId = ders?.temaId;
-  const ciktiKodu = ders?.ciktiKodu;
+  const anahtar = ders ? dersAnahtari(ders) : null;
 
   useEffect(() => {
-    if (sinif === undefined || temaId === undefined) {
+    if (sinif === undefined || anahtar === null) {
       setDurum(BOS_DURUM);
       return;
     }
@@ -73,13 +74,11 @@ function useTepsiDurumu(ders: Ders | null): Durum {
     const sonuc = DegerlendirmeOzetiSema.safeParse(
       oku(window.sessionStorage, "firindan-taze:degerlendirme"),
     );
-    const onay = sonuc.success ? sonuc.data.onay : null;
+    // The essay badge shows only for an evaluation made at this lesson's grade.
+    const onay = sonuc.success && sonuc.data.sinif === sinif ? sonuc.data.onay : null;
     setDurum({
       plan:
-        plan.success &&
-        plan.data.girdi.sinif === sinif &&
-        plan.data.girdi.temaId === temaId &&
-        plan.data.girdi.ciktiKodu === ciktiKodu
+        plan.success && dersAnahtari(plan.data.girdi) === anahtar
           ? BLOK_IDLERI.filter((id) => plan.data.onay[id] === true).length
           : null,
       kompozisyon: !onay
@@ -88,7 +87,7 @@ function useTepsiDurumu(ders: Ders | null): Durum {
           ? "onayli"
           : "taslak",
     });
-  }, [sinif, temaId, ciktiKodu]);
+  }, [sinif, anahtar]);
 
   return durum;
 }

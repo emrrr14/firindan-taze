@@ -1,3 +1,4 @@
+import { dersSatiri } from "./ders";
 import { BLOK_IDLERI, type BlokId, type Plan, type Slayt, type Yama } from "./plan-schema";
 
 export type OnayDurumu = Record<BlokId, boolean>;
@@ -125,13 +126,9 @@ export function alanlariUygula(plan: Plan, id: BlokId, degerler: string[]): Plan
 
 export type PlanBasligi = { sinif: number; konu: string; ders?: string | undefined; sure: number };
 
-/** "7. sınıf, Fen Bilimleri · Kuvvet ve Enerjiyi Keşfedelim" */
-export function dersSatiri(d: { sinif: number; konu: string; ders?: string | undefined }): string {
-  return d.ders ? `${d.sinif}. sınıf, ${d.ders} · ${d.konu}` : `${d.sinif}. sınıf, ${d.konu}`;
-}
-
 // Plain text for "Kopyala". Blocks the teacher has not approved are marked "(taslak)".
-// `resmi` is the official basis line (MEB outcomes), taken from the programme data.
+// `resmi` is the line under the title: the official basis (MEB outcomes) from the programme
+// data, or the note that a typed topic is not tied to the programme.
 export function planMetni(
   plan: Plan,
   onay: OnayDurumu,

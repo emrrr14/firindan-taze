@@ -1,7 +1,7 @@
 import { jsonIste } from "./ai-json.server";
 import type { Sonuc } from "./hatalar";
 import { programBilgisi, type ProgramBilgisi } from "./mufredat";
-import { programBlogu } from "./mufredat-istem.server";
+import { konuBlogu, programBlogu } from "./mufredat-istem.server";
 import { SohbetYanitSema, type SohbetIstek, type SohbetYanit } from "./sohbet-schema";
 
 const SEMA = {
@@ -28,17 +28,32 @@ const SEMA = {
   additionalProperties: false,
 };
 
-export function sohbetIstemi(b: ProgramBilgisi): string {
-  const sinif = b.sinif;
-  const konu = b.tema.ad;
-  const kelime = sinif <= 6 ? 120 : 170;
+const UYGUNLUK =
+  "Konu okulda işlenmeye uygun değilse konuya girme; tek cümleyle bunu söyle ve öğretmenine danışmasını öner.";
+
+/** The lesson of a conversation: a theme of the programme, or a topic the teacher typed. */
+export type SohbetDersi = ProgramBilgisi | { sinif: number; serbestKonu: string };
+
+function girisSatirlari(d: SohbetDersi): string {
+  if ("serbestKonu" in d) {
+    return `${d.sinif}. sınıf öğrencisiyle öğretmeninin yazdığı konuda çalışan sabırlı bir düşünme ortağısın. Türkçe konuş, "sen" diye hitap et.
+${konuBlogu(d.serbestKonu)}
+Açıklamaların ve alıştırma soruların bu konunun ${d.sinif}. sınıf düzeyindeki kapsamı içinde kalsın.`;
+  }
   const kapsam =
-    b.icerik || b.cikti.length > 0
+    d.icerik || d.cikti.length > 0
       ? "Açıklamaların ve alıştırma soruların bu temanın içerik çerçevesi ve öğrenme çıktıları içinde kalsın."
       : "Açıklamaların ve alıştırma soruların bu ünitenin adının kapsamı içinde kalsın.";
-  return `${sinif}. sınıf öğrencisiyle "${konu}" konusunda çalışan sabırlı bir düşünme ortağısın. Türkçe konuş, "sen" diye hitap et.
-${programBlogu(b)}
-${kapsam}
+  return `${d.sinif}. sınıf öğrencisiyle "${d.tema.ad}" konusunda çalışan sabırlı bir düşünme ortağısın. Türkçe konuş, "sen" diye hitap et.
+${programBlogu(d)}
+${kapsam}`;
+}
+
+export function sohbetIstemi(d: SohbetDersi): string {
+  const sinif = d.sinif;
+  const kelime = sinif <= 6 ? 120 : 170;
+  return `${girisSatirlari(d)}
+${UYGUNLUK}
 Dil: ${sinif}. sınıf öğrencisinin anlayacağı kelimeler ve kısa cümleler kullan. Yeni bir terim kullanırsan hemen bir cümleyle açıkla. Yanıtın ${kelime} kelimeyi geçmesin. Madde işareti ve başlık kullanma; düz, kısa paragraflar yaz.
 Açıklama isteyen sorularda: önce tek cümleyle cevabın özünü söyle, sonra günlük hayattan bir örnek ver, en sonda öğrencinin anlayıp anlamadığını yoklayan kısa bir soru sor.
 Alıştırma sorularında (ödev, test, problem ya da "şunu çöz" türü, öğrencinin kendisinin çözmesi gereken her soru) ASLA sonucu ya da tam çözümü verme. Bunun yerine sırayla ipucu ver:
@@ -91,9 +106,15 @@ export async function sohbetYanitla(istek: SohbetIstek): Promise<Sonuc<SohbetYan
   const sonOgrenci = [...istek.mesajlar].reverse().find((m) => m.rol === "ogrenci");
   if (sonOgrenci && destekGerekli(sonOgrenci.icerik)) return sabitYanit(DESTEK_METNI, "destek");
 
-  const bilgi = await programBilgisi(istek.sinif, istek.temaId, istek.ciktiKodu);
-  if (!bilgi) return { ok: false, hata: "hata" };
-  const sonuc = await yanitIste(istek, bilgi);
+  let dersi: SohbetDersi | null;
+  if (istek.konu !== undefined) {
+    dersi = { sinif: istek.sinif, serbestKonu: istek.konu };
+  } else {
+    // The theme is looked up in the bundled programme data, never taken from the client.
+    dersi = istek.temaId ? await programBilgisi(istek.sinif, istek.temaId, istek.ciktiKodu) : null;
+  }
+  if (!dersi) return { ok: false, hata: "hata" };
+  const sonuc = await yanitIste(istek, dersi);
   // The provider refused the content: an ordinary reply, not an error.
   if (!sonuc.ok && sonuc.reddedildi) return sabitYanit(RED_METNI, "yonlendirme");
   return sonuc;
@@ -101,11 +122,11 @@ export async function sohbetYanitla(istek: SohbetIstek): Promise<Sonuc<SohbetYan
 
 async function yanitIste(
   istek: SohbetIstek,
-  bilgi: ProgramBilgisi,
+  dersi: SohbetDersi,
 ): Promise<Sonuc<SohbetYanit>> {
   return jsonIste({
     etiket: "ogrenci-sohbeti",
-    sistem: sohbetIstemi(bilgi),
+    sistem: sohbetIstemi(dersi),
     girdi: istek.mesajlar.map((m) => ({
       role: m.rol === "asistan" ? ("assistant" as const) : ("user" as const),
       content: m.icerik,

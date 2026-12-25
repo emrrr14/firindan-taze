@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DersFormu } from "@/components/DersFormu";
 import { Tepsi } from "@/components/Tepsi";
 import { Button } from "@/components/ui/button";
-import { useDers } from "@/lib/lesson-context";
+import { serbestMi, useDers } from "@/lib/lesson-context";
 import { useProgramBilgisi } from "@/lib/use-program";
 
 const BASLIK = "Fırından Taze: aynı dersi paylaşan üç yapay zekâ aracı";
@@ -29,8 +29,9 @@ const BASLIK_SINIFI =
 
 function AnaSayfa() {
   const { ders, hazir, dersiAyarla, duzenleAyarla } = useDers();
-  const bilgi = useProgramBilgisi(ders?.sinif, ders?.temaId, ders?.ciktiKodu);
-  const odak = ders?.ciktiKodu ? (bilgi?.odak ?? null) : null;
+  const meb = ders && !serbestMi(ders) ? ders : null;
+  const bilgi = useProgramBilgisi(meb?.sinif, meb?.temaId, meb?.ciktiKodu);
+  const odak = meb?.ciktiKodu ? (bilgi?.odak ?? null) : null;
 
   return (
     <div className="grid gap-10 min-[900px]:grid-cols-[5fr_7fr] min-[900px]:items-center min-[900px]:gap-12">
@@ -40,17 +41,22 @@ function AnaSayfa() {
           <>
             <p className="text-[15px] font-medium text-baglanti">Tepside</p>
             <h1 className={BASLIK_SINIFI}>
-              {ders.sinif}. sınıf {ders.ders}
+              {ders.sinif}. sınıf{meb ? ` ${meb.ders}` : ""}
             </h1>
             <p className="mt-2 break-words font-display text-[24px] font-medium leading-snug">
               {ders.konu}
             </p>
-            {ders.ciktiKodu ? (
+            {meb?.ciktiKodu ? (
               <p className="mt-2 max-w-[70ch] text-[15px] text-ikincil">
-                Öğrenme çıktısı: {ders.ciktiKodu}
+                Öğrenme çıktısı: {meb.ciktiKodu}
                 {odak ? ` ${odak.metin}` : ""}
               </p>
             ) : null}
+            {meb ? null : (
+              <p className="mt-2 max-w-[70ch] text-[15px] text-ikincil">
+                Kendi konunuz; MEB programına bağlı değil.
+              </p>
+            )}
             <p className="mt-4 max-w-[70ch]">
               Üç araç da bu dersi biliyor. Yapay zekâ hamuru hazırlar; son söz sizde.
             </p>

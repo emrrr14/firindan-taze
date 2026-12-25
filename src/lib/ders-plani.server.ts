@@ -15,7 +15,7 @@ import {
 } from "./plan-schema";
 import { slaytSirasi } from "./plan-blocks";
 import { programBilgisi, type ProgramBilgisi } from "./mufredat";
-import { programBlogu } from "./mufredat-istem.server";
+import { konuBlogu, programBlogu } from "./mufredat-istem.server";
 
 const yazi = (description: string): JsonSema => ({ type: "string", description });
 const nesne = (properties: Record<string, JsonSema>): JsonSema => ({
@@ -97,12 +97,8 @@ function programKurallari(b: ProgramBilgisi, sure: number): string {
   return kurallar.join("\n");
 }
 
-export function sistemIstemi(b: ProgramBilgisi, sure: number): string {
-  return `Deneyimli bir öğretmene ders hazırlığında yardım eden bir asistansın. ${b.sinif}. sınıf düzeyinde, "${b.tema.ad}" konusunda ${sure} dakikalık bir ders için plan taslağı hazırla. Ders: ${b.liste.ders}.
-${programBlogu(b)}
-Kurallar:
-${programKurallari(b, sure)}
-- Türkçe yaz. Dili ve derinliği ${b.sinif}. sınıf öğrencisinin yaşına göre ayarla.
+function ortakKurallar(sinif: number): string {
+  return `- Türkçe yaz. Dili ve derinliği ${sinif}. sınıf öğrencisinin yaşına göre ayarla.
 - Türkiye'deki öğretim programının bu sınıf düzeyindeki kapsamının dışına çıkma. Kazanım kodu ya da resmî belge numarası uydurma.
 - Hedefler gözlenebilir bir fiille bitsin (… açıklar, … karşılaştırır, … hesaplar). Hedefin başına fiil ya da iki nokta koyma.
 - Tam 5 slayt yaz: merak uyandıran giriş, kavram, örnek, uygulama, özet ve çıkış. Her slayt için sınıfta gerçekten gösterilebilecek tek bir somut görsel öner.
@@ -111,6 +107,33 @@ ${programKurallari(b, sure)}
 - Emin olmadığın bir bilgi varsa kontrol notunda belirt. Bu bir taslaktır; öğretmen düzenleyip onaylayacak.
 - Kişisel veri, marka adı ve telifli içerik kullanma.`;
 }
+
+export function sistemIstemi(b: ProgramBilgisi, sure: number): string {
+  return `Deneyimli bir öğretmene ders hazırlığında yardım eden bir asistansın. ${b.sinif}. sınıf düzeyinde, "${b.tema.ad}" konusunda ${sure} dakikalık bir ders için plan taslağı hazırla. Ders: ${b.liste.ders}.
+${programBlogu(b)}
+Kurallar:
+${programKurallari(b, sure)}
+${ortakKurallar(b.sinif)}`;
+}
+
+/** The prompt for a topic the teacher typed: no official programme lines, the topic is data. */
+export function serbestSistemIstemi(sinif: number, konu: string, sure: number): string {
+  return `Deneyimli bir öğretmene ders hazırlığında yardım eden bir asistansın. ${sinif}. sınıf düzeyinde, öğretmenin yazdığı konuda ${sure} dakikalık bir ders için plan taslağı hazırla.
+${konuBlogu(konu)}
+Kurallar:
+- Konu okulda işlenmeye uygun değilse (zararlı, yasa dışı, cinsel içerikli ya da ders dışı) hiçbir içerik yazma: durum alanına "uygun_degil" yaz ve diğer alanı null bırak. Uygunsa durum alanına "tamam" yaz.
+- Bunu konunun açılış dersi olarak planla ve yalnızca ${sure} dakikaya sığanı işle.
+- MEB öğrenme çıktısı ya da kazanım kodu uydurma; kontrol notunda öğretmenin konuyu kendi programıyla karşılaştırması gerektiğini söyle.
+${ortakKurallar(sinif)}`;
+}
+
+const DURUM_SEMASI: JsonSema = {
+  type: "string",
+  enum: ["tamam", "uygun_degil"],
+  description: "Konu okulda işlenmeye uygun değilse uygun_degil, uygunsa tamam.",
+};
+const bosOlabilir = (sema: JsonSema): JsonSema => ({ anyOf: [sema, { type: "null" }] });
+const DurumSema = z.object({ durum: z.enum(["tamam", "uygun_degil"]) });
 
 const BOLUM_ADLARI: Record<Exclude<BlokId, `slayt${number}`>, string> = {
   hedefler: "Hedefler (tam 3 hedef)",
@@ -127,6 +150,30 @@ type Hedef = {
 };
 
 function hedefSec(istek: DersPlaniIstek): Hedef {
+  const hedef = mebHedefi(istek);
+  if (istek.konu === undefined) return hedef;
+  // A typed topic: the model first says whether the topic can be taught at school.
+  const tam = hedef.ad === "ders_plani";
+  const ic = hedef.sema["properties"] as Record<string, JsonSema>;
+  return {
+    ...hedef,
+    ad: `serbest_${hedef.ad}`,
+    sema: tam
+      ? nesne({ durum: DURUM_SEMASI, plan: bosOlabilir(hedef.sema) })
+      : nesne({
+          durum: DURUM_SEMASI,
+          ...Object.fromEntries(Object.entries(ic).map(([k, v]) => [k, bosOlabilir(v)])),
+        }),
+    dogrula: (ham) => {
+      const d = DurumSema.safeParse(ham);
+      if (!d.success) return null;
+      if (d.data.durum === "uygun_degil") return { ok: false, hata: "konu" };
+      return hedef.dogrula(tam ? (ham as { plan?: unknown }).plan : ham);
+    },
+  };
+}
+
+function mebHedefi(istek: DersPlaniIstek): Hedef {
   const { sadece, plan } = istek;
   if (!sadece || !plan) {
     return {
@@ -166,17 +213,28 @@ function hedefSec(istek: DersPlaniIstek): Hedef {
 }
 
 export async function dersPlaniUret(istek: DersPlaniIstek): Promise<DersPlaniSonuc> {
-  // The theme and outcome are looked up in the bundled programme data, never taken from the client.
-  const bilgi = await programBilgisi(istek.sinif, istek.temaId, istek.ciktiKodu);
-  if (!bilgi) return { ok: false, hata: "hata" };
+  let sistem: string;
+  if (istek.konu !== undefined) {
+    sistem = serbestSistemIstemi(istek.sinif, istek.konu, istek.sure);
+  } else {
+    // The theme and outcome are looked up in the bundled programme data, never taken from the client.
+    const bilgi = istek.temaId
+      ? await programBilgisi(istek.sinif, istek.temaId, istek.ciktiKodu)
+      : null;
+    if (!bilgi) return { ok: false, hata: "hata" };
+    sistem = sistemIstemi(bilgi, istek.sure);
+  }
   const hedef = hedefSec(istek);
   const sonuc = await jsonIste({
     etiket: "ders-plani",
-    sistem: sistemIstemi(bilgi, istek.sure),
+    sistem,
     girdi: [{ role: "user", content: hedef.kullanici }],
     ad: hedef.ad,
     sema: hedef.sema,
     dogrula: hedef.dogrula,
   });
-  return sonuc.ok ? sonuc.veri : sonuc;
+  if (sonuc.ok) return sonuc.veri;
+  // The provider refused a typed topic: the same message as an unsuitable topic.
+  if (sonuc.reddedildi && istek.konu !== undefined) return { ok: false, hata: "konu" };
+  return { ok: false, hata: sonuc.hata };
 }

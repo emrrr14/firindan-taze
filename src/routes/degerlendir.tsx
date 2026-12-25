@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ClipboardCheck, Copy, Minus, Pencil, Plus, X } from "lucide-react";
+import { Check, ClipboardCheck, Copy, Info, Minus, Pencil, Plus, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { z } from "zod";
@@ -35,9 +35,10 @@ import {
   kelimeSayisi,
   kisaMesaji,
 } from "@/lib/kompozisyon-schema";
-import { useDers } from "@/lib/lesson-context";
+import { dersSatiri, useDers } from "@/lib/lesson-context";
 import { ORNEK_KOMPOZISYON, ORNEK_YONERGE } from "@/lib/ornek-kompozisyon";
 import { useIstek } from "@/lib/use-istek";
+import { useOturumTaslagi } from "@/lib/use-taslak";
 import { cn } from "@/lib/utils";
 
 const BASLIK = "Kompozisyon değerlendirme | Fırından Taze";
@@ -59,6 +60,8 @@ export const Route = createFileRoute("/degerlendir")({
 
 // sessionStorage only: the result contains student writing.
 const ANAHTAR = "firindan-taze:degerlendirme";
+// The essay being pasted, before it is sent: it survives a move to another tool.
+const TASLAK_ANAHTARI = "firindan-taze:kompozisyon-taslak";
 
 const YorumSema = z.object({
   id: z.number(),
@@ -161,7 +164,7 @@ function DegerlendirSayfasi() {
 
   const [kayit, setKayit] = useState<Kayit | null>(null);
   const [okundu, setOkundu] = useState(false);
-  const [metin, setMetin] = useState("");
+  const [metin, setMetin] = useOturumTaslagi(TASLAK_ANAHTARI, 6000);
   const [yonerge, setYonerge] = useState("");
   const [formHata, setFormHata] = useState<string | null>(null);
   const [kopyalanan, setKopyalanan] = useState<"not" | "tum" | null>(null);
@@ -216,6 +219,8 @@ function DegerlendirSayfasi() {
         not: veri.ogrenciye_not,
         onay: { olcutler: false, yorumlar: false, not: false },
       });
+      // The essay now lives in the result; the draft copy is no longer needed.
+      setMetin("");
     }
   }
 
@@ -291,9 +296,7 @@ function DegerlendirSayfasi() {
           <DersGerekli />
         ) : (
           <>
-            <p className="mt-1">
-              {ders.sinif}. sınıf, {ders.ders} · {ders.konu}
-            </p>
+            <p className="mt-1 break-words">{dersSatiri(ders)}</p>
             <p className="mt-2 max-w-[70ch]">
               {ders.sinif}. sınıf düzeyine göre puan taslağı, metin üzerinde yorumlar ve öğrenciye
               kısa bir not hazırlanır. Hepsini siz düzeltir ve onaylarsınız.
@@ -407,6 +410,18 @@ function DegerlendirSayfasi() {
         <p className="mt-1">
           {kayit.sinif}. sınıf{kayit.yonerge ? `, ${kayit.yonerge}` : ""}
         </p>
+        {ders && ders.sinif !== kayit.sinif ? (
+          <div
+            role="status"
+            className="mt-4 grid max-w-[760px] grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-yumusak-cizgi bg-yumusak p-4"
+          >
+            <Info className="mt-0.5 size-5 text-kabuk" strokeWidth={1.75} aria-hidden />
+            <p className="min-w-0">
+              Bu değerlendirme {kayit.sinif}. sınıf düzeyine göre yapıldı. Seçili ders{" "}
+              {ders.sinif}. sınıf.
+            </p>
+          </div>
+        ) : null}
       </div>
 
       <div>

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { SerbestKonuSema } from "./ders";
 import type { HataKodu } from "./hatalar";
 
 // Client-safe schemas shared by the browser and the server.
@@ -71,7 +72,8 @@ export const SureSema = z.union([z.literal(40), z.literal(80)]);
 const TemaIdSema = z.string().min(2).max(40);
 const CiktiKoduSema = z.string().min(1).max(24);
 
-// What a saved plan was made for. A plan saved before the programme picker has no theme id.
+// What a saved plan was made for. Without a theme id it is a typed topic: either the teacher
+// typed it, or the plan was saved before the programme picker existed.
 export const PlanGirdiSema = z.object({
   sinif: z.number().int().min(1).max(12),
   konu: z.string().trim().min(2).max(120),
@@ -83,19 +85,27 @@ export const PlanGirdiSema = z.object({
 });
 export type PlanGirdi = z.infer<typeof PlanGirdiSema>;
 
-// The request names the theme only; the server reads the programme text from its own data.
+// The request names a theme of the programme (the server reads its text from its own data) or
+// carries a typed topic: exactly one of the two.
 export const DersPlaniIstekSema = z
   .object({
     sinif: z.number().int().min(1).max(12),
-    temaId: TemaIdSema,
+    temaId: TemaIdSema.optional(),
     ciktiKodu: CiktiKoduSema.optional(),
+    konu: SerbestKonuSema.optional(),
     sure: SureSema,
     sadece: BlokIdSema.optional(),
     plan: GevsekPlanSema.optional(),
   })
+  .refine((d) => (d.temaId === undefined) !== (d.konu === undefined), {
+    message: "temaId ya da konu gönderilmelidir, ikisi birden değil.",
+  })
+  .refine((d) => d.ciktiKodu === undefined || d.temaId !== undefined, {
+    message: "ciktiKodu yalnızca temaId ile gönderilir.",
+  })
   .refine((d) => (d.sadece === undefined) === (d.plan === undefined), {
-  message: "sadece ve plan birlikte gönderilmelidir.",
-});
+    message: "sadece ve plan birlikte gönderilmelidir.",
+  });
 export type DersPlaniIstek = z.infer<typeof DersPlaniIstekSema>;
 
 export type { HataKodu } from "./hatalar";
