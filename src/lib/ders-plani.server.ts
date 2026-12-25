@@ -48,6 +48,9 @@ const SEMALAR = {
     ),
     maddeler: dizi(yazi("Kısa bir madde."), "2 ile 4 arasında madde."),
     gorsel: yazi("Sınıfta gösterilebilecek tek bir somut görsel ya da diyagram fikri."),
+    ogretmenNotu: yazi(
+      "Yalnızca öğretmen için tek-iki cümlelik not; süreyle başlar. Örnek: 8 dk. Tabloyu birlikte okuyun; A ile B durumlarını karşılaştırmalarını isteyin.",
+    ),
   }),
   sorular: dizi(
     nesne({
@@ -97,11 +100,12 @@ function programKurallari(b: ProgramBilgisi, sure: number): string {
   return kurallar.join("\n");
 }
 
-function ortakKurallar(sinif: number): string {
+function ortakKurallar(sinif: number, sure: number): string {
   return `- Türkçe yaz. Dili ve derinliği ${sinif}. sınıf öğrencisinin yaşına göre ayarla.
 - Türkiye'deki öğretim programının bu sınıf düzeyindeki kapsamının dışına çıkma. Kazanım kodu ya da resmî belge numarası uydurma.
 - Hedefler gözlenebilir bir fiille bitsin (… açıklar, … karşılaştırır, … hesaplar). Hedefin başına fiil ya da iki nokta koyma.
 - Tam 5 slayt yaz: merak uyandıran giriş, kavram, örnek, uygulama, özet ve çıkış. Her slayt için sınıfta gerçekten gösterilebilecek tek bir somut görsel öner.
+- Slayt maddeleri sınıfa yansıtılır: öğrenciye hitap eden kısa ifadeler yaz; maddelere süre ya da öğretmene yönerge yazma. Süreyi ve öğretmenin yapacaklarını ogretmenNotu alanına yaz; notlardaki sürelerin toplamı ${sure} dakika olsun.
 - Tartışma soruları tek doğru cevabı olmayan, öğrenciyi düşündüren sorular olsun.
 - Bu konuda öğrencilerin sık düştüğü bir kavram yanılgısını ve nasıl ele alınacağını yaz.
 - Emin olmadığın bir bilgi varsa kontrol notunda belirt. Bu bir taslaktır; öğretmen düzenleyip onaylayacak.
@@ -113,7 +117,7 @@ export function sistemIstemi(b: ProgramBilgisi, sure: number): string {
 ${programBlogu(b)}
 Kurallar:
 ${programKurallari(b, sure)}
-${ortakKurallar(b.sinif)}`;
+${ortakKurallar(b.sinif, sure)}`;
 }
 
 /** The prompt for a topic the teacher typed: no official programme lines, the topic is data. */
@@ -124,7 +128,7 @@ Kurallar:
 - Konu okulda işlenmeye uygun değilse (zararlı, yasa dışı, cinsel içerikli ya da ders dışı) hiçbir içerik yazma: durum alanına "uygun_degil" yaz ve diğer alanı null bırak. Uygunsa durum alanına "tamam" yaz.
 - Bunu konunun açılış dersi olarak planla ve yalnızca ${sure} dakikaya sığanı işle.
 - MEB öğrenme çıktısı ya da kazanım kodu uydurma; kontrol notunda öğretmenin konuyu kendi programıyla karşılaştırması gerektiğini söyle.
-${ortakKurallar(sinif)}`;
+${ortakKurallar(sinif, sure)}`;
 }
 
 const DURUM_SEMASI: JsonSema = {
@@ -190,7 +194,7 @@ function mebHedefi(istek: DersPlaniIstek): Hedef {
   const sira = slaytSirasi(sadece);
   const anahtar = sira !== null ? "slayt" : (sadece as keyof typeof BOLUM_ADLARI);
   const bolum =
-    sira !== null ? `${sira + 1}. slayt (başlık, 2 ile 4 madde, tek görsel önerisi)` : BOLUM_ADLARI[anahtar as keyof typeof BOLUM_ADLARI];
+    sira !== null ? `${sira + 1}. slayt (başlık, 2 ile 4 madde, tek görsel önerisi, öğretmen notu)` : BOLUM_ADLARI[anahtar as keyof typeof BOLUM_ADLARI];
   const parcaSemasi = z.object({
     hedefler: HedeflerSema.optional(),
     kavramlar: KavramlarSema.optional(),

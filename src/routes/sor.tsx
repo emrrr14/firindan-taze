@@ -307,7 +307,7 @@ function SorSayfasi() {
             {bekleniyor ? (
               <AsistanBalonu>
                 <div className={ASISTAN_KUTU}>
-                  <Firinda />
+                  <Firinda mesaj="Düşünüyorum…" />
                 </div>
               </AsistanBalonu>
             ) : null}

@@ -1,13 +1,24 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertCircle, ChevronDown, ClipboardCheck, Copy, Info, Printer } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  ChevronDown,
+  ClipboardCheck,
+  Copy,
+  Download,
+  Info,
+  Presentation,
+  Printer,
+} from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
 
 import { Firinda } from "@/components/Firinda";
 import { Blok } from "@/components/plan/Blok";
 import { BlokIcerigi } from "@/components/plan/BlokIcerigi";
+import { Sunum } from "@/components/plan/Sunum";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,13 +51,16 @@ import {
   type Ders,
 } from "@/lib/lesson-context";
 import {
-  alanlariUygula,
   blokAlanlari,
   blokBasligi,
+  blokKisaAdi,
   bosOnay,
+  duzenlemeyiKaydet,
   ilerlemeMetni,
   onayliSayisi,
+  onaysizBloklar,
   planMetni,
+  tumunuOnayla,
   yamaUygula,
   type OnayDurumu,
 } from "@/lib/plan-blocks";
@@ -62,6 +76,7 @@ import {
   type PlanGirdi,
 } from "@/lib/plan-schema";
 import { resmiDayanak } from "@/lib/mufredat";
+import { pptxIndir } from "@/lib/pptx";
 import { useProgramBilgisi } from "@/lib/use-program";
 
 const BASLIK = "Ders hazırlığı | Fırından Taze";
@@ -118,6 +133,9 @@ function HazirlaSayfasi() {
   const [duzenlenen, setDuzenlenen] = useState<BlokId | null>(null);
   const [kopyalandi, setKopyalandi] = useState(false);
   const [silAcik, setSilAcik] = useState(false);
+  const [sunumAcik, setSunumAcik] = useState(false);
+  const sunumDugmesi = useRef<HTMLButtonElement>(null);
+  const [pptx, setPptx] = useState<"bos" | "hazirlaniyor" | "hata">("bos");
   const mesgulRef = useRef(false);
   const sonHedef = useRef<Hedef>("plan");
   const kayitRef = useRef<Kayit | null>(null);
@@ -237,6 +255,32 @@ function HazirlaSayfasi() {
     }
   }
 
+  function sunumuBaslat() {
+    setSunumAcik(true);
+    // Real fullscreen when the browser allows it; the layer works without it.
+    try {
+      void document.documentElement.requestFullscreen?.().catch(() => {});
+    } catch {
+      // No fullscreen here.
+    }
+  }
+
+  function sunumuKapat() {
+    setSunumAcik(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  }
+
+  async function pptxHazirla() {
+    if (!kayit || pptx === "hazirlaniyor") return;
+    setPptx("hazirlaniyor");
+    try {
+      await pptxIndir(kayit.plan, kayit.onay, kayit.girdi);
+      setPptx("bos");
+    } catch {
+      setPptx("hata");
+    }
+  }
+
   const hataKutusu = hata ? (
     <div
       role="alert"
@@ -336,7 +380,9 @@ function HazirlaSayfasi() {
                 <Button type="submit" disabled={mesgul !== null} className="w-full sm:w-auto">
                   Ders planını hazırla
                 </Button>
-                {mesgul && hata !== "timeout" ? <Firinda /> : null}
+                {mesgul && hata !== "timeout" ? (
+                  <Firinda mesaj="Ders hedefleri, slayt içerikleri ve tartışma soruları hazırlanıyor…" />
+                ) : null}
               </div>
             </form>
             {hataKutusu}
@@ -348,6 +394,7 @@ function HazirlaSayfasi() {
 
   const { plan, onay, girdi } = kayit;
   const sayi = onayliSayisi(onay);
+  const onaysiz = onaysizBloklar(onay);
   // The saved plan can belong to a lesson other than the one in the strip.
   const baskaDers = ders !== null && dersAnahtari(ders) !== dersAnahtari(girdi);
   // Same theme, different outcome: the notice names the outcome so the two lines differ.
@@ -383,21 +430,21 @@ function HazirlaSayfasi() {
     <Blok
       key={id}
       baslik={blokBasligi(plan, id)}
+      kisaAd={blokKisaAdi(id)}
       onayli={onay[id]}
       uretiliyor={mesgul === id && hata !== "timeout"}
       kilitli={mesgul !== null}
       duzenleniyor={duzenlenen === id}
       alanlar={blokAlanlari(plan, id)}
-      onDuzenle={() => {
-        setDuzenlenen(id);
-        setKayit((k) => (k ? { ...k, onay: { ...k.onay, [id]: false } } : k));
-      }}
+      // Opening the editor keeps the approval; only a real change sends the block back to draft.
+      onDuzenle={() => setDuzenlenen(id)}
       onKaydet={(degerler) => {
-        setKayit((k) => (k ? { ...k, plan: alanlariUygula(k.plan, id, degerler) } : k));
+        setKayit((k) => (k ? { ...k, ...duzenlemeyiKaydet(k.plan, k.onay, id, degerler) } : k));
         setDuzenlenen(null);
       }}
       onVazgec={() => setDuzenlenen(null)}
       onOnayla={() => setKayit((k) => (k ? { ...k, onay: { ...k.onay, [id]: true } } : k))}
+      onOnayiGeriAl={() => setKayit((k) => (k ? { ...k, onay: { ...k.onay, [id]: false } } : k))}
       onYeniden={() => void iste(id)}
     >
       <BlokIcerigi plan={plan} id={id} />
@@ -514,9 +561,20 @@ function HazirlaSayfasi() {
           </div>
 
           <section aria-labelledby={`${kimlik}-slaytlar`}>
-            <h2 id={`${kimlik}-slaytlar`} className="text-[22px]">
-              5 slayt
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <h2 id={`${kimlik}-slaytlar`} className="text-[22px]">
+                5 slayt
+              </h2>
+              <Button
+                ref={sunumDugmesi}
+                variant="outline"
+                className="yazdirma-gizle"
+                onClick={sunumuBaslat}
+              >
+                <Presentation strokeWidth={1.75} aria-hidden />
+                Sunumu başlat
+              </Button>
+            </div>
             <div className="mt-3 grid items-start gap-4 lg:grid-cols-2">
               {(["slayt1", "slayt2", "slayt3", "slayt4", "slayt5"] as const).map(blok)}
             </div>
@@ -537,6 +595,42 @@ function HazirlaSayfasi() {
         </div>
       </article>
 
+      {onaysiz.length > 0 ? (
+        <div className="yazdirma-gizle mt-5">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button disabled={mesgul !== null}>
+                <Check strokeWidth={1.75} aria-hidden />
+                Tümünü inceleyip onayla
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Kalan {onaysiz.length} bölüm onaylansın mı?</AlertDialogTitle>
+                <AlertDialogDescription asChild>
+                  <div className="text-left text-[16px] text-kabuk">
+                    <ul className="list-disc space-y-0.5 pl-5">
+                      {onaysiz.map((id) => (
+                        <li key={id}>{blokBasligi(plan, id)}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-3">Onayladıktan sonra da her bölümü düzenleyebilirsiniz.</p>
+                  </div>
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => setKayit((k) => (k ? { ...k, onay: tumunuOnayla(k.onay) } : k))}
+                >
+                  {onaysiz.length} bölümü onayla
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      ) : null}
+
       <div className="yazdirma-gizle mt-5 flex flex-wrap items-center gap-2">
         <Button variant="outline" onClick={() => void kopyala()}>
           {kopyalandi ? (
@@ -549,6 +643,14 @@ function HazirlaSayfasi() {
         <Button variant="outline" onClick={() => window.print()}>
           <Printer strokeWidth={1.75} aria-hidden />
           Yazdır
+        </Button>
+        <Button
+          variant="outline"
+          disabled={pptx === "hazirlaniyor"}
+          onClick={() => void pptxHazirla()}
+        >
+          <Download strokeWidth={1.75} aria-hidden />
+          {pptx === "hazirlaniyor" ? "PPTX hazırlanıyor…" : "PPTX indir"}
         </Button>
         <AlertDialog open={silAcik} onOpenChange={setSilAcik}>
           <AlertDialogTrigger asChild>
@@ -582,6 +684,19 @@ function HazirlaSayfasi() {
           {kopyalandi ? "Plan panoya kopyalandı." : ""}
         </span>
       </div>
+      {pptx === "hata" ? (
+        <p role="alert" className="yazdirma-gizle mt-2 flex items-start gap-1.5 text-[15px] text-tugla">
+          <AlertCircle className="mt-1 size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+          <span>PPTX dosyası hazırlanamadı. Yeniden deneyin ya da planı kopyalayın.</span>
+        </p>
+      ) : null}
+      <Sunum
+        plan={plan}
+        onay={onay}
+        acik={sunumAcik}
+        onKapat={sunumuKapat}
+        onOdakDonsun={() => sunumDugmesi.current?.focus()}
+      />
       {sayi < BLOK_IDLERI.length ? (
         <p className="yazdirma-gizle mt-2 text-[15px] text-ikincil">
           Onaylanmayan bölümler kopyada ve çıktıda “(taslak)” olarak işaretlenir.

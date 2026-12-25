@@ -21,6 +21,12 @@ export function BlokIcerigi({ plan, id }: { plan: Plan; id: BlokId }) {
             {slayt.gorsel}
           </p>
         </div>
+        {slayt.ogretmenNotu ? (
+          <p className="mt-3 text-[15px]">
+            <span className="font-medium text-ikincil">Öğretmen notu: </span>
+            {slayt.ogretmenNotu}
+          </p>
+        ) : null}
       </>
     );
   }

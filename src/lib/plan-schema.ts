@@ -7,10 +7,13 @@ import type { HataKodu } from "./hatalar";
 
 const metin = z.string().trim().min(1).max(600);
 
+// What the model must return for a slide. `ogretmenNotu` is for the teacher only: it starts
+// with the time ("8 dk. …") and is never projected.
 export const SlaytSema = z.object({
   baslik: metin,
   maddeler: z.array(metin).min(2).max(4),
   gorsel: metin,
+  ogretmenNotu: metin,
 });
 const KavramSema = z.object({ terim: metin, tanim: metin });
 const SoruSema = z.object({ soru: metin, dusundurur: metin });
@@ -28,8 +31,11 @@ export const PlanSema = z.object({
   yanilgi: YanilgiSema,
   kontrolNotu: metin,
 });
-export type Plan = z.infer<typeof PlanSema>;
-export type Slayt = z.infer<typeof SlaytSema>;
+// A plan saved before teacher notes existed has slides without `ogretmenNotu`.
+export type Slayt = Omit<z.infer<typeof SlaytSema>, "ogretmenNotu"> & {
+  ogretmenNotu?: string | undefined;
+};
+export type Plan = Omit<z.infer<typeof PlanSema>, "slaytlar"> & { slaytlar: Slayt[] };
 
 // A plan the teacher may have edited: same shape, looser counts.
 const gevsek = z.string().max(2000);
@@ -37,7 +43,14 @@ export const GevsekPlanSema = z.object({
   hedefler: z.array(gevsek).max(10),
   kavramlar: z.array(z.object({ terim: gevsek, tanim: gevsek })).max(10),
   slaytlar: z
-    .array(z.object({ baslik: gevsek, maddeler: z.array(gevsek).max(10), gorsel: gevsek }))
+    .array(
+      z.object({
+        baslik: gevsek,
+        maddeler: z.array(gevsek).max(10),
+        gorsel: gevsek,
+        ogretmenNotu: gevsek.optional(),
+      }),
+    )
     .length(5),
   sorular: z.array(z.object({ soru: gevsek, dusundurur: gevsek })).max(10),
   yanilgi: z.object({ yanilgi: gevsek, cozum: gevsek }),

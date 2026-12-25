@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ClipboardCheck, Copy, Info, Minus, Pencil, Plus, X } from "lucide-react";
+import { Check, ClipboardCheck, Copy, Info, Minus, Pencil, Plus } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { z } from "zod";
 
 import { AlanHatasi } from "@/components/AlanHatasi";
+import { Gerekce, TUR_ADI, YorumKarti } from "@/components/degerlendir/YorumKarti";
 import { DersGerekli } from "@/components/DersGerekli";
 import { Firinda } from "@/components/Firinda";
 import { HataKutusu } from "@/components/HataKutusu";
@@ -77,7 +78,15 @@ const KayitSema = z.object({
   yonerge: z.string(),
   metin: z.string(),
   olcutler: z
-    .array(z.object({ taslak: z.number(), puan: z.number().min(1).max(5), gerekce: z.string() }))
+    .array(
+      z.object({
+        taslak: z.number(),
+        puan: z.number().min(1).max(5),
+        gerekce: z.string(),
+        /** The model's reason, kept to tell whether the teacher changed it. */
+        taslakGerekce: z.string().optional(),
+      }),
+    )
     .length(4),
   yorumlar: z.array(YorumSema),
   not: z.string(),
@@ -94,47 +103,6 @@ function kayitOku(): Kayit | null {
   } catch {
     return null;
   }
-}
-
-const TUR_ADI = { guclu: "Güçlü", gelistir: "Geliştir" } as const;
-
-function TurRozeti({ tur, no }: { tur: Yorum["tur"]; no: number }) {
-  const Simge = tur === "guclu" ? Check : Pencil;
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[14px] font-medium",
-        tur === "guclu" ? "bg-fistik-acik text-fistik" : "bg-tereyagi text-karamel",
-      )}
-    >
-      <Simge className="size-4" strokeWidth={1.75} aria-hidden />
-      {no}. {TUR_ADI[tur]}
-    </span>
-  );
-}
-
-function YorumKarti({ yorum, no, onKaldir }: { yorum: Yorum; no: number; onKaldir: () => void }) {
-  return (
-    <li className="rounded-control border border-cizgi bg-beyaz p-3 text-[16px]">
-      <TurRozeti tur={yorum.tur} no={no} />
-      <p className="mt-1.5">{yorum.yorum}</p>
-      {yorum.ornek ? (
-        <p className="mt-1.5">
-          <span className="font-medium">Örnek: </span>
-          {yorum.ornek}
-        </p>
-      ) : null}
-      <Button
-        variant="link"
-        className="mt-1 px-0 text-[15px]"
-        aria-label={`${no}. yorumu kaldır`}
-        onClick={onKaldir}
-      >
-        <X strokeWidth={1.75} aria-hidden />
-        Kaldır
-      </Button>
-    </li>
-  );
 }
 
 function tumMetin(k: Kayit, sirali: { yorum: Yorum; no: number }[]): string {
@@ -169,6 +137,9 @@ function DegerlendirSayfasi() {
   const [formHata, setFormHata] = useState<string | null>(null);
   const [kopyalanan, setKopyalanan] = useState<"not" | "tum" | null>(null);
   const [kisiselUyari, setKisiselUyari] = useState(false);
+  // The chosen mark-and-comment pair stays highlighted until another is chosen.
+  const [secili, setSecili] = useState<number | null>(null);
+  const [uzerinde, setUzerinde] = useState<number | null>(null);
   const metinRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -214,7 +185,12 @@ function DegerlendirSayfasi() {
         sinif: ders.sinif,
         yonerge: y,
         metin: temiz,
-        olcutler: veri.olcutler.map((o) => ({ taslak: o.puan, puan: o.puan, gerekce: o.gerekce })),
+        olcutler: veri.olcutler.map((o) => ({
+          taslak: o.puan,
+          puan: o.puan,
+          gerekce: o.gerekce,
+          taslakGerekce: o.gerekce,
+        })),
         yorumlar: veri.geri_bildirimler.map((g, i) => ({ ...g, id: i })),
         not: veri.ogrenciye_not,
         onay: { olcutler: false, yorumlar: false, not: false },
@@ -370,7 +346,9 @@ function DegerlendirSayfasi() {
                 <Button type="submit" disabled={mesgul} className="w-full sm:w-auto">
                   Geri bildirim hazırla
                 </Button>
-                {mesgul && hata !== "timeout" ? <Firinda /> : null}
+                {mesgul && hata !== "timeout" ? (
+                  <Firinda mesaj="Metin analiz ediliyor, geri bildirim hazırlanıyor…" />
+                ) : null}
               </div>
             </form>
             <div className="mt-4">
@@ -392,6 +370,63 @@ function DegerlendirSayfasi() {
       onay: { ...k.onay, yorumlar: false },
     }));
   }
+
+  // An edit sends its part back to draft only when the text really changed.
+  function yorumKaydet(id: number, yorum: string, ornek: string) {
+    guncelle((k) => {
+      const eski = k.yorumlar.find((y) => y.id === id);
+      if (!eski || (eski.yorum === yorum && (eski.ornek ?? "") === ornek)) return k;
+      return {
+        ...k,
+        yorumlar: k.yorumlar.map((y) => {
+          if (y.id !== id) return y;
+          const { ornek: _eskiOrnek, ...kalan } = y;
+          return { ...kalan, yorum, ...(ornek ? { ornek } : {}) };
+        }),
+        onay: { ...k.onay, yorumlar: false },
+      };
+    });
+  }
+
+  function gerekceKaydet(i: number, gerekce: string) {
+    guncelle((k) =>
+      k.olcutler[i]?.gerekce === gerekce
+        ? k
+        : {
+            ...k,
+            olcutler: k.olcutler.map((o, n) => (n === i ? { ...o, gerekce } : o)),
+            onay: { ...k.onay, olcutler: false },
+          },
+    );
+  }
+
+  // Brings a mark or a comment into view (inside the sticky text column too) and focuses it.
+  function git(id: number, hedef: "isaret" | "yorum") {
+    setSecili(id);
+    const el = document.getElementById(`${kimlik}-${hedef}-${id}`);
+    if (!el) return;
+    const sade = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({
+      block: hedef === "isaret" ? "center" : "nearest",
+      behavior: sade ? "auto" : "smooth",
+    });
+  }
+
+  const yorumKarti = (yorum: Yorum, no: number, metinde: boolean) => (
+    <YorumKarti
+      key={yorum.id}
+      yorum={yorum}
+      no={no}
+      domId={`${kimlik}-yorum-${yorum.id}`}
+      secili={secili === yorum.id}
+      karsiligiUzerinde={uzerinde === yorum.id}
+      onKaldir={() => kaldir(yorum.id)}
+      onKaydet={(y, o) => yorumKaydet(yorum.id, y, o)}
+      onUzerinde={(u) => setUzerinde(u ? yorum.id : null)}
+      {...(metinde ? { onMetindeGoster: () => git(yorum.id, "isaret") } : {})}
+    />
+  );
 
   function puanla(i: number, fark: number) {
     guncelle((k) => ({
@@ -439,16 +474,17 @@ function DegerlendirSayfasi() {
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <Kirintilar dolu={o.puan} toplam={5} />
                     <span className="font-medium">{o.puan} / 5</span>
+                    {o.puan !== o.taslak ||
+                    (o.taslakGerekce !== undefined && o.gerekce !== o.taslakGerekce) ? (
+                      <span className="rounded-full border border-ikincil bg-beyaz px-2 py-0.5 text-[14px] font-medium text-ikincil">
+                        Öğretmen düzeltti
+                      </span>
+                    ) : null}
                     {o.puan !== o.taslak ? (
-                      <>
-                        <span className="rounded-full border border-ikincil bg-beyaz px-2 py-0.5 text-[14px] font-medium text-ikincil">
-                          Öğretmen düzeltti
-                        </span>
-                        <span className="text-[14px] text-ikincil">Taslak: {o.taslak}</span>
-                      </>
+                      <span className="text-[14px] text-ikincil">Taslak: {o.taslak}</span>
                     ) : null}
                   </p>
-                  <p className="mt-1.5 text-[16px]">{o.gerekce}</p>
+                  <Gerekce ad={ad} deger={o.gerekce} onKaydet={(g) => gerekceKaydet(i, g)} />
                   <div className="mt-2 flex items-center gap-2">
                     <Button
                       variant="outline"
@@ -494,23 +530,34 @@ function DegerlendirSayfasi() {
               parcalar.push(
                 <mark
                   key={b.yorum.id}
+                  onMouseEnter={() => setUzerinde(b.yorum.id)}
+                  onMouseLeave={() => setUzerinde(null)}
                   className={cn(
                     "rounded-[4px] box-decoration-clone px-0.5 py-0.5 text-kabuk",
                     b.yorum.tur === "guclu"
                       ? "bg-fistik-acik"
                       : "bg-tereyagi underline decoration-karamel decoration-2 underline-offset-4",
+                    secili === b.yorum.id
+                      ? "ring-2 ring-kabuk"
+                      : uzerinde === b.yorum.id
+                        ? "ring-1 ring-kabuk"
+                        : null,
                   )}
                 >
-                  <span
+                  <button
+                    type="button"
+                    id={`${kimlik}-isaret-${b.yorum.id}`}
+                    aria-label={`${b.no}. yoruma git`}
+                    title={`${b.no}. yoruma git (${TUR_ADI[b.yorum.tur]})`}
+                    onClick={() => git(b.yorum.id, "yorum")}
                     className={cn(
-                      "mr-1 inline-flex items-center gap-0.5 align-baseline text-[14px] font-medium no-underline",
+                      "mr-1 inline-flex cursor-pointer items-center gap-0.5 rounded-[4px] px-1 align-baseline text-[14px] font-medium no-underline hover:bg-beyaz",
                       b.yorum.tur === "guclu" ? "text-fistik" : "text-karamel",
                     )}
                   >
                     <Simge className="size-3.5" strokeWidth={2} aria-hidden />
-                    <span className="sr-only">{TUR_ADI[b.yorum.tur]}, yorum </span>
                     {b.no}
-                  </span>
+                  </button>
                   {kayit.metin.slice(b.bas, son)}
                 </mark>,
               );
@@ -528,14 +575,7 @@ function DegerlendirSayfasi() {
                 </p>
                 {buradaki.length > 0 ? (
                   <ul className="flex flex-col gap-2">
-                    {buradaki.map((b) => (
-                      <YorumKarti
-                        key={b.yorum.id}
-                        yorum={b.yorum}
-                        no={b.no}
-                        onKaldir={() => kaldir(b.yorum.id)}
-                      />
-                    ))}
+                    {buradaki.map((b) => yorumKarti(b.yorum, b.no, true))}
                   </ul>
                 ) : null}
               </div>
@@ -546,14 +586,7 @@ function DegerlendirSayfasi() {
             <div className="max-w-[760px]">
               <h3 className="text-[18px]">Genel notlar</h3>
               <ul className="mt-2 flex flex-col gap-2">
-                {yerlesim.genel.map((g) => (
-                  <YorumKarti
-                    key={g.yorum.id}
-                    yorum={g.yorum}
-                    no={g.no}
-                    onKaldir={() => kaldir(g.yorum.id)}
-                  />
-                ))}
+                {yerlesim.genel.map((g) => yorumKarti(g.yorum, g.no, false))}
               </ul>
             </div>
           ) : null}
@@ -569,16 +602,25 @@ function DegerlendirSayfasi() {
             if (kayit.not.trim()) guncelle((k) => ({ ...k, onay: { ...k.onay, not: true } }));
           }}
           eylemler={
-            kayit.onay.not ? (
-              <Button onClick={() => void kopyala("not", kayit.not.trim())}>
-                {kopyalanan === "not" ? (
-                  <ClipboardCheck strokeWidth={1.75} aria-hidden />
-                ) : (
-                  <Copy strokeWidth={1.75} aria-hidden />
-                )}
-                {kopyalanan === "not" ? "Kopyalandı" : "Notu kopyala"}
-              </Button>
-            ) : undefined
+            // Always there: on a draft note one click approves and copies it.
+            <Button
+              disabled={!kayit.not.trim()}
+              onClick={() => {
+                guncelle((k) => ({ ...k, onay: { ...k.onay, not: true } }));
+                void kopyala("not", kayit.not.trim());
+              }}
+            >
+              {kopyalanan === "not" ? (
+                <ClipboardCheck strokeWidth={1.75} aria-hidden />
+              ) : (
+                <Copy strokeWidth={1.75} aria-hidden />
+              )}
+              {kopyalanan === "not"
+                ? "Kopyalandı"
+                : kayit.onay.not
+                  ? "Notu kopyala"
+                  : "Notu onayla ve kopyala"}
+            </Button>
           }
         >
           <label htmlFor={`${kimlik}-not`} className="sr-only">

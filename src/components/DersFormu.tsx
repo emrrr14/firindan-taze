@@ -348,7 +348,7 @@ export function DersFormu({
               ))}
             </SelectContent>
           </Select>
-          {yukleniyor ? <Firinda className="text-[15px]" /> : null}
+          {yukleniyor ? <Firinda mesaj="Öğrenme çıktıları yükleniyor…" className="text-[15px]" /> : null}
           {seciliCikti ? (
             <p id={`${kimlik}-cikti-tam`} className="text-[15px] text-ikincil">
               {seciliCikti.kod} {seciliCikti.metin}

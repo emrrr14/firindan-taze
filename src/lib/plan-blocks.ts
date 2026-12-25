@@ -47,6 +47,43 @@ export function blokBasligi(plan: Plan, id: BlokId): string {
   return "Sık yapılan yanlış";
 }
 
+/** "Hedefler", "3. slayt": the block's name without the slide title. */
+export function blokKisaAdi(id: BlokId): string {
+  const i = slaytSirasi(id);
+  if (i !== null) return `${i + 1}. slayt`;
+  if (id === "hedefler") return "Hedefler";
+  if (id === "kavramlar") return "Anahtar kavramlar";
+  if (id === "sorular") return "Tartışma soruları";
+  return "Sık yapılan yanlış";
+}
+
+/** The blocks the teacher has not approved yet, in plan order. */
+export function onaysizBloklar(onay: OnayDurumu): BlokId[] {
+  return BLOK_IDLERI.filter((id) => !onay[id]);
+}
+
+export function tumunuOnayla(onay: OnayDurumu): OnayDurumu {
+  const yeni = { ...onay };
+  for (const id of BLOK_IDLERI) yeni[id] = true;
+  return yeni;
+}
+
+/**
+ * Saving an edit: when the text really changed the block goes back to draft, so the teacher
+ * approves the new text; saving without a change keeps the approval as it was.
+ */
+export function duzenlemeyiKaydet(
+  plan: Plan,
+  onay: OnayDurumu,
+  id: BlokId,
+  degerler: string[],
+): { plan: Plan; onay: OnayDurumu } {
+  const yeni = alanlariUygula(plan, id, degerler);
+  const metinler = (p: Plan) => JSON.stringify(blokAlanlari(p, id).map((a) => a.deger.trim()));
+  if (metinler(yeni) === metinler(plan)) return { plan, onay };
+  return { plan: yeni, onay: { ...onay, [id]: false } };
+}
+
 export function yamaUygula(plan: Plan, id: BlokId, yama: Yama): Plan {
   const i = slaytSirasi(id);
   if (i !== null) {
@@ -71,6 +108,10 @@ export function blokAlanlari(plan: Plan, id: BlokId): Alan[] {
       { etiket: "Başlık", deger: slayt.baslik },
       ...slayt.maddeler.map((m, i) => ({ etiket: `${i + 1}. madde`, deger: m })),
       { etiket: "Görsel önerisi", deger: slayt.gorsel },
+      // A slide saved before teacher notes existed has no such field to edit.
+      ...(slayt.ogretmenNotu !== undefined
+        ? [{ etiket: "Öğretmen notu", deger: slayt.ogretmenNotu }]
+        : []),
     ];
   }
   if (id === "hedefler") {
@@ -105,6 +146,7 @@ export function alanlariUygula(plan: Plan, id: BlokId, degerler: string[]): Plan
       baslik: d(0),
       maddeler: eski.maddeler.map((_, k) => d(k + 1)),
       gorsel: d(n + 1),
+      ...(eski.ogretmenNotu !== undefined ? { ogretmenNotu: d(n + 2) } : {}),
     };
     return { ...plan, slaytlar: plan.slaytlar.map((s, k) => (k === i ? yeni : s)) };
   }
@@ -156,6 +198,7 @@ export function planMetni(
       `${i + 1}. slayt: ${s.baslik}${id ? isaret(id) : ""}`,
       ...s.maddeler.map((m) => `- ${m}`),
       `Görsel önerisi: ${s.gorsel}`,
+      ...(s.ogretmenNotu ? [`Öğretmen notu: ${s.ogretmenNotu}`] : []),
     );
   });
   satirlar.push(

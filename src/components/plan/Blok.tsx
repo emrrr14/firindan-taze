@@ -1,4 +1,4 @@
-import { Check, MoreHorizontal, Pencil, RefreshCw } from "lucide-react";
+import { Check, MoreHorizontal, Pencil, RefreshCw, Undo2 } from "lucide-react";
 import { useId, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 export function Blok({
   baslik,
+  kisaAd,
   onayli,
   uretiliyor,
   kilitli,
@@ -26,10 +27,13 @@ export function Blok({
   onKaydet,
   onVazgec,
   onOnayla,
+  onOnayiGeriAl,
   onYeniden,
   children,
 }: {
   baslik: string;
+  /** The block's name without the slide title, for the loading message. */
+  kisaAd: string;
   onayli: boolean;
   /** This block is being regenerated right now. */
   uretiliyor: boolean;
@@ -41,6 +45,7 @@ export function Blok({
   onKaydet: (degerler: string[]) => void;
   onVazgec: () => void;
   onOnayla: () => void;
+  onOnayiGeriAl: () => void;
   onYeniden: () => void;
   children: ReactNode;
 }) {
@@ -75,7 +80,7 @@ export function Blok({
       </div>
 
       {uretiliyor ? (
-        <Firinda className="py-6" />
+        <Firinda mesaj={`${kisaAd} yeniden hazırlanıyor…`} className="py-6" />
       ) : duzenleniyor ? (
         <Duzenleyici alanlar={alanlar} onKaydet={onKaydet} onVazgec={onVazgec} />
       ) : (
@@ -103,6 +108,12 @@ export function Blok({
                   <RefreshCw strokeWidth={1.75} aria-hidden />
                   Yeniden üret
                 </DropdownMenuItem>
+                {onayli ? (
+                  <DropdownMenuItem onSelect={onOnayiGeriAl}>
+                    <Undo2 strokeWidth={1.75} aria-hidden />
+                    Onayı geri al
+                  </DropdownMenuItem>
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

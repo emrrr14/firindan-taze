@@ -4,11 +4,14 @@ import {
   alanlariUygula,
   blokAlanlari,
   bosOnay,
+  duzenlemeyiKaydet,
   ilerlemeMetni,
+  onaysizBloklar,
   planMetni,
+  tumunuOnayla,
   yamaUygula,
 } from "@/lib/plan-blocks";
-import { DersPlaniIstekSema, type Plan } from "@/lib/plan-schema";
+import { DersPlaniIstekSema, GevsekPlanSema, PlanSema, type Plan } from "@/lib/plan-schema";
 
 const plan: Plan = {
   hedefler: ["Kuvveti açıklar.", "İş ile enerjiyi karşılaştırır.", "Basit bir iş hesaplar."],
@@ -60,7 +63,7 @@ describe("progress line", () => {
 describe("regenerating or editing one block keeps the rest", () => {
   it("replaces only the named slide", () => {
     const yeni = yamaUygula(plan, "slayt3", {
-      slayt: { baslik: "Yeni", maddeler: ["A", "B"], gorsel: "G" },
+      slayt: { baslik: "Yeni", maddeler: ["A", "B"], gorsel: "G", ogretmenNotu: "5 dk. Not." },
     });
     expect(yeni.slaytlar[2]?.baslik).toBe("Yeni");
     expect(yeni.slaytlar[1]).toEqual(plan.slaytlar[1]);
@@ -83,5 +86,83 @@ describe("request validation", () => {
     expect(DersPlaniIstekSema.safeParse({ ...istek, sure: 60 }).success).toBe(false);
     expect(DersPlaniIstekSema.safeParse({ ...istek, sadece: "hedefler" }).success).toBe(false);
     expect(DersPlaniIstekSema.safeParse({ ...istek, sadece: "hedefler", plan }).success).toBe(true);
+  });
+});
+
+const notluPlan: Plan = {
+  ...plan,
+  slaytlar: plan.slaytlar.map((s, i) => ({ ...s, ogretmenNotu: `${i + 6} dk. Birlikte okuyun.` })),
+};
+
+describe("toplu onay", () => {
+  it("onaysız bölümleri plan sırasıyla listeler", () => {
+    expect(onaysizBloklar(bosOnay())).toHaveLength(9);
+    const onay = { ...bosOnay(), hedefler: true, slayt2: true, yanilgi: true };
+    expect(onaysizBloklar(onay)).toEqual([
+      "kavramlar",
+      "slayt1",
+      "slayt3",
+      "slayt4",
+      "slayt5",
+      "sorular",
+    ]);
+  });
+
+  it("hepsi onaylanınca onaysız bölüm kalmaz ve ilerleme 9/9 olur", () => {
+    const onay = tumunuOnayla({ ...bosOnay(), hedefler: true });
+    expect(onaysizBloklar(onay)).toEqual([]);
+    expect(ilerlemeMetni(onay)).toBe("9 bölümden 9'u onaylandı");
+  });
+});
+
+describe("onaylı bölümü düzenleme", () => {
+  const onay = { ...bosOnay(), hedefler: true, slayt1: true };
+
+  it("değişiklik yoksa onay ve plan aynı kalır", () => {
+    for (const id of ["hedefler", "slayt1"] as const) {
+      const degerler = blokAlanlari(notluPlan, id).map((a) => ` ${a.deger} `);
+      const sonuc = duzenlemeyiKaydet(notluPlan, onay, id, degerler);
+      expect(sonuc.onay).toBe(onay);
+      expect(sonuc.plan).toBe(notluPlan);
+    }
+  });
+
+  it("metin değiştiyse yalnızca o bölüm taslağa döner", () => {
+    const degerler = blokAlanlari(notluPlan, "hedefler").map((a) => a.deger);
+    degerler[1] = "İş ile gücü karşılaştırır.";
+    const sonuc = duzenlemeyiKaydet(notluPlan, onay, "hedefler", degerler);
+    expect(sonuc.plan.hedefler[1]).toBe("İş ile gücü karşılaştırır.");
+    expect(sonuc.onay.hedefler).toBe(false);
+    expect(sonuc.onay.slayt1).toBe(true);
+  });
+
+  it("onaysız bölümde değişiklik onayı etkilemez", () => {
+    const degerler = blokAlanlari(notluPlan, "sorular").map((a) => a.deger);
+    degerler[0] = "Yeni soru?";
+    expect(duzenlemeyiKaydet(notluPlan, onay, "sorular", degerler).onay.sorular).toBe(false);
+  });
+});
+
+describe("öğretmen notu", () => {
+  it("notu olan ve olmayan (eski) kayıt gevşek şemadan geçer", () => {
+    expect(GevsekPlanSema.safeParse(notluPlan).success).toBe(true);
+    expect(GevsekPlanSema.safeParse(plan).success).toBe(true);
+  });
+
+  it("modelden gelen slaytta öğretmen notu zorunludur", () => {
+    expect(PlanSema.safeParse(notluPlan).success).toBe(true);
+    expect(PlanSema.safeParse(plan).success).toBe(false);
+  });
+
+  it("düzenleyicide alanı vardır, eski slaytta yoktur; kopyada satırı çıkar", () => {
+    expect(blokAlanlari(notluPlan, "slayt2").at(-1)).toEqual({
+      etiket: "Öğretmen notu",
+      deger: "7 dk. Birlikte okuyun.",
+    });
+    expect(blokAlanlari(plan, "slayt2").map((a) => a.etiket)).not.toContain("Öğretmen notu");
+    const degerler = blokAlanlari(notluPlan, "slayt2").map((a) => a.deger);
+    expect(alanlariUygula(notluPlan, "slayt2", degerler)).toEqual(notluPlan);
+    expect(planMetni(notluPlan, bosOnay(), girdi)).toContain("Öğretmen notu: 7 dk. Birlikte okuyun.");
+    expect(planMetni(plan, bosOnay(), girdi)).not.toContain("Öğretmen notu");
   });
 });
