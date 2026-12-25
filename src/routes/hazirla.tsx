@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -36,6 +35,7 @@ import {
   blokAlanlari,
   blokBasligi,
   bosOnay,
+  dersSatiri,
   ilerlemeMetni,
   onayliSayisi,
   planMetni,
@@ -53,6 +53,8 @@ import {
   type Plan,
   type PlanGirdi,
 } from "@/lib/plan-schema";
+import { resmiDayanak } from "@/lib/mufredat";
+import { useProgramBilgisi } from "@/lib/use-program";
 
 const BASLIK = "Ders hazırlığı | Fırından Taze";
 const ACIKLAMA = "Konu ve sınıftan, derse hazır bir plan taslağı. Her bölümü öğretmen onaylar.";
@@ -102,7 +104,6 @@ function HazirlaSayfasi() {
 
   const [kayit, setKayit] = useState<Kayit | null>(null);
   const [okundu, setOkundu] = useState(false);
-  const [dersAdi, setDersAdi] = useState("");
   const [sure, setSure] = useState<"40" | "80">("40");
   const [mesgul, setMesgul] = useState<Hedef | null>(null);
   const [hata, setHata] = useState<HataKodu | null>(null);
@@ -130,10 +131,14 @@ function HazirlaSayfasi() {
     }
   }, [kayit, okundu]);
 
-  const dersDers = ders?.ders;
-  useEffect(() => {
-    if (dersDers) setDersAdi(dersDers);
-  }, [dersDers]);
+  // The official basis shown with the plan comes from the programme data, never from the model.
+  const planGirdisi = kayit?.girdi;
+  const planBilgisi = useProgramBilgisi(
+    planGirdisi?.temaId ? planGirdisi.sinif : undefined,
+    planGirdisi?.temaId,
+    planGirdisi?.ciktiKodu,
+  );
+  const resmi = planBilgisi ? resmiDayanak(planBilgisi) : null;
 
   async function iste(hedef: Hedef) {
     if (mesgulRef.current) return;
@@ -141,18 +146,31 @@ function HazirlaSayfasi() {
     let girdi: PlanGirdi;
     if (hedef === "plan") {
       if (!ders) return;
-      const d = dersAdi.trim();
       girdi = {
         sinif: ders.sinif,
         konu: ders.konu,
+        ders: ders.ders,
+        dersKodu: ders.dersKodu,
+        temaId: ders.temaId,
         sure: sure === "80" ? 80 : 40,
-        ...(d ? { ders: d } : {}),
+        ...(ders.ciktiKodu ? { ciktiKodu: ders.ciktiKodu } : {}),
       };
-      dersiAyarla({ sinif: ders.sinif, konu: ders.konu, ...(d ? { ders: d } : {}) });
     } else {
       if (!mevcut) return;
       girdi = mevcut.girdi;
     }
+    // A plan saved before the programme picker has no theme to regenerate from.
+    const temaId = girdi.temaId;
+    if (!temaId) {
+      setHata("hata");
+      return;
+    }
+    const temel = {
+      sinif: girdi.sinif,
+      temaId,
+      sure: girdi.sure,
+      ...(girdi.ciktiKodu ? { ciktiKodu: girdi.ciktiKodu } : {}),
+    };
 
     mesgulRef.current = true;
     sonHedef.current = hedef;
@@ -163,7 +181,7 @@ function HazirlaSayfasi() {
     const sayac = window.setTimeout(() => setHata("timeout"), BEKLEME_MS);
     try {
       const sonuc = await istek.mutateAsync({
-        data: hedef === "plan" || !mevcut ? girdi : { ...girdi, sadece: hedef, plan: mevcut.plan },
+        data: hedef === "plan" || !mevcut ? temel : { ...temel, sadece: hedef, plan: mevcut.plan },
       });
       if (!sonuc.ok) {
         setHata(sonuc.hata);
@@ -195,7 +213,7 @@ function HazirlaSayfasi() {
   async function kopyala() {
     if (!kayit) return;
     try {
-      await navigator.clipboard.writeText(planMetni(kayit.plan, kayit.onay, kayit.girdi));
+      await navigator.clipboard.writeText(planMetni(kayit.plan, kayit.onay, kayit.girdi, resmi));
       setKopyalandi(true);
       window.setTimeout(() => setKopyalandi(false), 2500);
     } catch {
@@ -260,8 +278,8 @@ function HazirlaSayfasi() {
         ) : (
           <>
             <p className="mt-2 max-w-[70ch]">
-              {ders.sinif}. sınıf, {ders.konu} için bir plan taslağı hazırlanır. Her bölümü siz
-              düzenler ve onaylarsınız.
+              {dersSatiri(ders)} için bir plan taslağı hazırlanır. Her bölümü siz düzenler ve
+              onaylarsınız.
             </p>
             <form
               className="mt-6 rounded-card border border-cizgi bg-beyaz p-4 sm:p-6"
@@ -280,20 +298,7 @@ function HazirlaSayfasi() {
                   />
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                  <div className="grid gap-4 pb-4 pt-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor={`${kimlik}-ders`} className="font-medium">
-                        Ders
-                      </label>
-                      <Input
-                        id={`${kimlik}-ders`}
-                        value={dersAdi}
-                        maxLength={40}
-                        placeholder="Örn. Fen bilimleri"
-                        autoComplete="off"
-                        onChange={(e) => setDersAdi(e.target.value)}
-                      />
-                    </div>
+                  <div className="grid gap-4 pb-4 pt-2 sm:grid-cols-[11rem]">
                     <div className="flex flex-col gap-1.5">
                       <label htmlFor={`${kimlik}-sure`} className="font-medium">
                         Süre
@@ -328,7 +333,28 @@ function HazirlaSayfasi() {
   const { plan, onay, girdi } = kayit;
   const sayi = onayliSayisi(onay);
   // The saved plan can belong to a lesson other than the one in the strip.
-  const baskaDers = ders !== null && (ders.sinif !== girdi.sinif || ders.konu !== girdi.konu);
+  const baskaDers =
+    ders !== null &&
+    (ders.sinif !== girdi.sinif ||
+      ders.temaId !== girdi.temaId ||
+      ders.ciktiKodu !== girdi.ciktiKodu);
+  // Same theme, different outcome: the notice names the outcome so the two lines differ.
+  const ayniTemaBaska = ders !== null && ders.sinif === girdi.sinif && ders.temaId === girdi.temaId;
+  const ozet = (d: { sinif: number; konu: string; ciktiKodu?: string | undefined }) =>
+    `${d.sinif}. sınıf, ${d.konu}${
+      d.ciktiKodu ? ` (${d.ciktiKodu})` : ayniTemaBaska ? " (temanın geneli)" : ""
+    }`;
+  const planDersi =
+    girdi.temaId && girdi.dersKodu && girdi.ders
+      ? {
+          sinif: girdi.sinif,
+          dersKodu: girdi.dersKodu,
+          ders: girdi.ders,
+          temaId: girdi.temaId,
+          konu: girdi.konu,
+          ...(girdi.ciktiKodu ? { ciktiKodu: girdi.ciktiKodu } : {}),
+        }
+      : null;
 
   const blok = (id: BlokId) => (
     <Blok
@@ -360,9 +386,34 @@ function HazirlaSayfasi() {
       <p className="yazdirma-gizle text-[15px] text-ikincil">Öğretmen için</p>
       <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
       <p className="mt-1">
-        {girdi.sinif}. sınıf, {girdi.konu}
-        {girdi.ders ? `, ${girdi.ders}` : ""} ({girdi.sure} dk)
+        {dersSatiri(girdi)} ({girdi.sure} dk)
       </p>
+      {planBilgisi?.odak ? (
+        <p className="mt-1 max-w-[760px] text-[15px] text-ikincil">{resmi}</p>
+      ) : planBilgisi && planBilgisi.cikti.length > 0 ? (
+        <>
+          <Collapsible className="yazdirma-gizle max-w-[760px]">
+            <CollapsibleTrigger className="group inline-flex min-h-11 cursor-pointer items-center gap-2 text-left text-[15px] text-ikincil">
+              Bu temanın MEB öğrenme çıktıları ({planBilgisi.cikti.length})
+              <ChevronDown
+                className="size-5 shrink-0 transition-transform group-data-[state=open]:rotate-180"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <ul className="flex flex-col gap-1 pb-2 text-[15px] text-ikincil">
+                {planBilgisi.cikti.map((c) => (
+                  <li key={c.kod}>
+                    {c.kod} {c.metin}
+                  </li>
+                ))}
+              </ul>
+            </CollapsibleContent>
+          </Collapsible>
+          <p className="mt-1 hidden text-[15px] print:block">{resmi}</p>
+        </>
+      ) : null}
 
       {baskaDers && ders ? (
         <div
@@ -372,23 +423,18 @@ function HazirlaSayfasi() {
           <Info className="mt-0.5 size-5 text-kabuk" strokeWidth={1.75} aria-hidden />
           <div className="min-w-0">
             <p>
-              Bu plan {girdi.sinif}. sınıf, {girdi.konu} için hazırlandı. Seçili ders: {ders.sinif}. sınıf,{" "}
-              {ders.konu}.
+              Bu plan {ozet(girdi)} için hazırlandı. Seçili ders: {ozet(ders)}.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                disabled={mesgul !== null}
-                onClick={() =>
-                  dersiAyarla({
-                    sinif: girdi.sinif,
-                    konu: girdi.konu,
-                    ...(girdi.ders ? { ders: girdi.ders } : {}),
-                  })
-                }
-              >
-                Planın dersine dön
-              </Button>
+              {planDersi ? (
+                <Button
+                  variant="outline"
+                  disabled={mesgul !== null}
+                  onClick={() => dersiAyarla(planDersi)}
+                >
+                  Planın dersine dön
+                </Button>
+              ) : null}
               <Button variant="outline" disabled={mesgul !== null} onClick={() => setSilAcik(true)}>
                 Seçili ders için yeni plan hazırla
               </Button>

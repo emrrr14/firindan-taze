@@ -1,0 +1,4626 @@
+{
+ "kaynak": "https://tymm.meb.gov.tr",
+ "tarih": "25 Aralık 2026",
+ "siniflar": {
+  "1": [
+   {
+    "dersKodu": "turkce",
+    "ders": "Türkçe",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t265",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Güzel Davranışlarımız",
+      "saat": 38,
+      "n": 10,
+      "ilkKod": "T.D.1.1"
+     },
+     {
+      "id": "t269",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Mustafa Kemal’den Atatürk’e",
+      "saat": 38,
+      "n": 10,
+      "ilkKod": "T.D.1.1"
+     },
+     {
+      "id": "t286",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Çevremizdeki Yaşam",
+      "saat": 38,
+      "n": 10,
+      "ilkKod": "T.D.1.1"
+     },
+     {
+      "id": "t289",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Yol Arkadaşımız Kitaplar",
+      "saat": 38,
+      "n": 9,
+      "ilkKod": "T.D.1.1"
+     },
+     {
+      "id": "t292",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Yeteneklerimizi Keşfediyoruz",
+      "saat": 38,
+      "n": 11,
+      "ilkKod": "T.D.1.1"
+     },
+     {
+      "id": "t326",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Minik Kâşifler",
+      "saat": 38,
+      "n": 12,
+      "ilkKod": "T.D.1.1"
+     },
+     {
+      "id": "t337",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Atalarımızın İzleri",
+      "saat": 38,
+      "n": 17,
+      "ilkKod": "T.D.1.1"
+     },
+     {
+      "id": "t347",
+      "no": "8",
+      "tur": "Tema",
+      "ad": "Sorumluluklarımızın Farkındayız",
+      "saat": 38,
+      "n": 17,
+      "ilkKod": "T.D.1.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t45",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (1)",
+      "saat": 57,
+      "n": 7,
+      "ilkKod": "MAT.1.1.1"
+     },
+     {
+      "id": "t86",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (2)",
+      "saat": 18,
+      "n": 1,
+      "ilkKod": "MAT.1.1.8"
+     },
+     {
+      "id": "t95",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (3)",
+      "saat": 7,
+      "n": 1,
+      "ilkKod": "MAT.1.1.9"
+     },
+     {
+      "id": "t99",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "İşlemlerden Cebirsel Düşünmeye",
+      "saat": 50,
+      "n": 4,
+      "ilkKod": "MAT.1.2.1"
+     },
+     {
+      "id": "t109",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Nesnelerin Geometrisi (1)",
+      "saat": 15,
+      "n": 2,
+      "ilkKod": "MAT.1.3.1"
+     },
+     {
+      "id": "t113",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Nesnelerin Geometrisi (2)",
+      "saat": 15,
+      "n": 3,
+      "ilkKod": "MAT.1.3.3"
+     },
+     {
+      "id": "t115",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Veriye Dayalı Araştırma",
+      "saat": 10,
+      "n": 1,
+      "ilkKod": "MAT.1.4.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "hayat-bilgisi",
+    "ders": "Hayat Bilgisi",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t96",
+      "no": "1",
+      "tur": "Öğrenme alanı",
+      "ad": "Ben ve Okulum",
+      "saat": 24,
+      "n": 4,
+      "ilkKod": "HB.1.1.1"
+     },
+     {
+      "id": "t102",
+      "no": "2",
+      "tur": "Öğrenme alanı",
+      "ad": "Sağlığım ve Güvenliğim",
+      "saat": 24,
+      "n": 4,
+      "ilkKod": "HB.1.2.1"
+     },
+     {
+      "id": "t105",
+      "no": "3",
+      "tur": "Öğrenme alanı",
+      "ad": "Ailem ve Toplum",
+      "saat": 20,
+      "n": 3,
+      "ilkKod": "HB.1.3.1"
+     },
+     {
+      "id": "t117",
+      "no": "4",
+      "tur": "Öğrenme alanı",
+      "ad": "Yaşadığım Yer ve Ülkem",
+      "saat": 28,
+      "n": 5,
+      "ilkKod": "HB.1.4.1"
+     },
+     {
+      "id": "t126",
+      "no": "5",
+      "tur": "Öğrenme alanı",
+      "ad": "Doğa ve Çevre",
+      "saat": 24,
+      "n": 4,
+      "ilkKod": "HB.1.5.1"
+     },
+     {
+      "id": "t127",
+      "no": "6",
+      "tur": "Öğrenme alanı",
+      "ad": "Bilim, Teknoloji ve Sanat",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "HB.1.6.1"
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "dersKodu": "turkce",
+    "ders": "Türkçe",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t353",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Değerlerimizle Varız",
+      "saat": 38,
+      "n": 12,
+      "ilkKod": "T.D.2.1"
+     },
+     {
+      "id": "t357",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Atatürk ve Çocuk",
+      "saat": 38,
+      "n": 12,
+      "ilkKod": "T.D.2.1"
+     },
+     {
+      "id": "t373",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Doğada Neler Oluyor?",
+      "saat": 38,
+      "n": 13,
+      "ilkKod": "T.D.2.1"
+     },
+     {
+      "id": "t374",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Okuma Serüvenimiz",
+      "saat": 38,
+      "n": 16,
+      "ilkKod": "T.D.2.1"
+     },
+     {
+      "id": "t378",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Yeteneklerimizi Tanıyoruz",
+      "saat": 38,
+      "n": 13,
+      "ilkKod": "T.D.2.1"
+     },
+     {
+      "id": "t380",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Mucit Çocuk",
+      "saat": 38,
+      "n": 13,
+      "ilkKod": "T.D.2.1"
+     },
+     {
+      "id": "t382",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Kültür Hazinemiz",
+      "saat": 38,
+      "n": 13,
+      "ilkKod": "T.D.2.1"
+     },
+     {
+      "id": "t385",
+      "no": "8",
+      "tur": "Tema",
+      "ad": "Haklarımızı Biliyoruz",
+      "saat": 38,
+      "n": 16,
+      "ilkKod": "T.D.2.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t116",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (1)",
+      "saat": 41,
+      "n": 6,
+      "ilkKod": "MAT.2.1.1"
+     },
+     {
+      "id": "t125",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (2)",
+      "saat": 30,
+      "n": 5,
+      "ilkKod": "MAT.2.1.7"
+     },
+     {
+      "id": "t164",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "İşlemlerden Cebirsel Düşünmeye",
+      "saat": 55,
+      "n": 6,
+      "ilkKod": "MAT.2.2.1"
+     },
+     {
+      "id": "t165",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Nesnelerin Geometrisi (1)",
+      "saat": 25,
+      "n": 5,
+      "ilkKod": "MAT.2.3.1"
+     },
+     {
+      "id": "t166",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Nesnelerin Geometrisi (2)",
+      "saat": 11,
+      "n": 2,
+      "ilkKod": "MAT.2.3.6"
+     },
+     {
+      "id": "t240",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Veriye Dayalı Araştırma",
+      "saat": 10,
+      "n": 1,
+      "ilkKod": "MAT.2.4.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "hayat-bilgisi",
+    "ders": "Hayat Bilgisi",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t238",
+      "no": "1",
+      "tur": "Öğrenme alanı",
+      "ad": "Ben ve Okulum",
+      "saat": 24,
+      "n": 4,
+      "ilkKod": "HB.2.1.1"
+     },
+     {
+      "id": "t239",
+      "no": "2",
+      "tur": "Öğrenme alanı",
+      "ad": "Sağlığım ve Güvenliğim",
+      "saat": 24,
+      "n": 4,
+      "ilkKod": "HB.2.2.1"
+     },
+     {
+      "id": "t241",
+      "no": "3",
+      "tur": "Öğrenme alanı",
+      "ad": "Ailem ve Toplum",
+      "saat": 20,
+      "n": 3,
+      "ilkKod": "HB.2.3.1"
+     },
+     {
+      "id": "t245",
+      "no": "4",
+      "tur": "Öğrenme alanı",
+      "ad": "Yaşadığım Yer ve Ülkem",
+      "saat": 28,
+      "n": 5,
+      "ilkKod": "HB.2.4.1"
+     },
+     {
+      "id": "t246",
+      "no": "5",
+      "tur": "Öğrenme alanı",
+      "ad": "Doğa ve Çevre",
+      "saat": 24,
+      "n": 4,
+      "ilkKod": "HB.2.5.1"
+     },
+     {
+      "id": "t308",
+      "no": "6",
+      "tur": "Öğrenme alanı",
+      "ad": "Bilim, Teknoloji ve Sanat",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "HB.2.6.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t629",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "School Life",
+      "saat": 11,
+      "n": 23,
+      "ilkKod": "ENG.2.1.L1"
+     },
+     {
+      "id": "t634",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Classroom Life",
+      "saat": 11,
+      "n": 23,
+      "ilkKod": "ENG.2.2.L1"
+     },
+     {
+      "id": "t756",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Personal Life",
+      "saat": 11,
+      "n": 23,
+      "ilkKod": "ENG.2.3.L1"
+     },
+     {
+      "id": "t763",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Family Life",
+      "saat": 11,
+      "n": 23,
+      "ilkKod": "ENG.2.4.L1"
+     },
+     {
+      "id": "t766",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Homes & Houses & Neighbourhoods",
+      "saat": 11,
+      "n": 23,
+      "ilkKod": "ENG.2.5.L1"
+     },
+     {
+      "id": "t776",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Life in the City & the World",
+      "saat": 11,
+      "n": 23,
+      "ilkKod": "ENG.2.6.L1"
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "dersKodu": "turkce",
+    "ders": "Türkçe",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t354",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Değerlerimizle Yaşıyoruz",
+      "saat": 31,
+      "n": 11,
+      "ilkKod": "T.D.3.1"
+     },
+     {
+      "id": "t360",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Atatürk ve Kahramanlarımız",
+      "saat": 31,
+      "n": 12,
+      "ilkKod": "T.D.3.1"
+     },
+     {
+      "id": "t381",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Doğayı Tanıyoruz",
+      "saat": 31,
+      "n": 15,
+      "ilkKod": "T.D.3.1"
+     },
+     {
+      "id": "t387",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Bilgi Hazinemiz",
+      "saat": 31,
+      "n": 13,
+      "ilkKod": "T.D.3.1"
+     },
+     {
+      "id": "t391",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Yeteneklerimizi Kullanıyoruz",
+      "saat": 30,
+      "n": 12,
+      "ilkKod": "T.D.3.1"
+     },
+     {
+      "id": "t395",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Bilim Yolculuğu",
+      "saat": 30,
+      "n": 15,
+      "ilkKod": "T.D.3.1"
+     },
+     {
+      "id": "t396",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Millî Kültürümüz",
+      "saat": 30,
+      "n": 14,
+      "ilkKod": "T.D.3.1"
+     },
+     {
+      "id": "t393",
+      "no": "8",
+      "tur": "Tema",
+      "ad": "Hak ve Sorumluluklarımız",
+      "saat": 30,
+      "n": 19,
+      "ilkKod": "T.D.3.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t249",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (1)",
+      "saat": 26,
+      "n": 8,
+      "ilkKod": "MAT.3.1.1"
+     },
+     {
+      "id": "t254",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (2)",
+      "saat": 45,
+      "n": 8,
+      "ilkKod": "MAT.3.1.9"
+     },
+     {
+      "id": "t264",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "İşlemlerden Cebirsel Düşünmeye",
+      "saat": 55,
+      "n": 8,
+      "ilkKod": "MAT.3.2.1"
+     },
+     {
+      "id": "t275",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Nesnelerin Geometrisi (1)",
+      "saat": 21,
+      "n": 5,
+      "ilkKod": "MAT.3.3.1"
+     },
+     {
+      "id": "t284",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Nesnelerin Geometrisi (2)",
+      "saat": 10,
+      "n": 3,
+      "ilkKod": "MAT.3.3.6"
+     },
+     {
+      "id": "t288",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Veriye Dayalı Araştırma",
+      "saat": 15,
+      "n": 1,
+      "ilkKod": "MAT.3.4.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "hayat-bilgisi",
+    "ders": "Hayat Bilgisi",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t310",
+      "no": "1",
+      "tur": "Öğrenme alanı",
+      "ad": "Ben ve Okulum",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "HB.3.1.1"
+     },
+     {
+      "id": "t311",
+      "no": "2",
+      "tur": "Öğrenme alanı",
+      "ad": "Sağlığım ve Güvenliğim",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "HB.3.2.1"
+     },
+     {
+      "id": "t313",
+      "no": "3",
+      "tur": "Öğrenme alanı",
+      "ad": "Ailem ve Toplum",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "HB.3.3.1"
+     },
+     {
+      "id": "t320",
+      "no": "4",
+      "tur": "Öğrenme alanı",
+      "ad": "Yaşadığım Yer ve Ülkem",
+      "saat": 18,
+      "n": 4,
+      "ilkKod": "HB.3.4.1"
+     },
+     {
+      "id": "t324",
+      "no": "5",
+      "tur": "Öğrenme alanı",
+      "ad": "Doğa ve Çevre",
+      "saat": 18,
+      "n": 4,
+      "ilkKod": "HB.3.5.1"
+     },
+     {
+      "id": "t328",
+      "no": "6",
+      "tur": "Öğrenme alanı",
+      "ad": "Bilim, Teknoloji ve Sanat",
+      "saat": 13,
+      "n": 3,
+      "ilkKod": "HB.3.6.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "fen",
+    "ders": "Fen Bilimleri",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t327",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Bilimsel Keşif Yolculuğu",
+      "saat": 9,
+      "n": 2,
+      "ilkKod": "FB.3.1.1"
+     },
+     {
+      "id": "t331",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Canlılar Dünyasına Yolculuk",
+      "saat": 15,
+      "n": 3,
+      "ilkKod": "FB.3.2.1"
+     },
+     {
+      "id": "t454",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Yer Bilimciler İş Başında",
+      "saat": 12,
+      "n": 2,
+      "ilkKod": "FB.3.3.1"
+     },
+     {
+      "id": "t334",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Maddeyi Tanıyalım, Karıştırıp Ayıralım",
+      "saat": 15,
+      "n": 3,
+      "ilkKod": "FB.3.4.1"
+     },
+     {
+      "id": "t336",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Hareketi Keşfediyorum",
+      "saat": 12,
+      "n": 2,
+      "ilkKod": "FB.3.5.1"
+     },
+     {
+      "id": "t339",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Yaşamımızı Kolaylaştıran Elektrik",
+      "saat": 12,
+      "n": 3,
+      "ilkKod": "FB.3.6.1"
+     },
+     {
+      "id": "t342",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Toprağı Tanıyorum, Tarımı Keşfediyorum",
+      "saat": 12,
+      "n": 2,
+      "ilkKod": "FB.3.7.1"
+     },
+     {
+      "id": "t344",
+      "no": "8",
+      "tur": "Ünite",
+      "ad": "Canlıların Yaşam Alanlarına Yolculuk",
+      "saat": 15,
+      "n": 3,
+      "ilkKod": "FB.3.8.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t765",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "School Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.3.1.L1"
+     },
+     {
+      "id": "t773",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Classroom Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.3.2.L1"
+     },
+     {
+      "id": "t779",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Personal Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.3.3.L1"
+     },
+     {
+      "id": "t780",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Family Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.3.4.L1"
+     },
+     {
+      "id": "t781",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Homes & Houses & the Neighbourhood",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.3.5.L1"
+     },
+     {
+      "id": "t782",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Life in the City & the World",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.3.6.L1"
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "dersKodu": "turkce",
+    "ders": "Türkçe",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e4-turkce-1",
+      "tur": "Tema",
+      "ad": "Erdemler"
+     },
+     {
+      "id": "e4-turkce-2",
+      "tur": "Tema",
+      "ad": "Millî Kültürümüz"
+     },
+     {
+      "id": "e4-turkce-3",
+      "tur": "Tema",
+      "ad": "Millî Mücadele ve Atatürk"
+     },
+     {
+      "id": "e4-turkce-4",
+      "tur": "Tema",
+      "ad": "Birey ve Toplum"
+     },
+     {
+      "id": "e4-turkce-5",
+      "tur": "Tema",
+      "ad": "Okuma Kültürü"
+     },
+     {
+      "id": "e4-turkce-6",
+      "tur": "Tema",
+      "ad": "İletişim"
+     },
+     {
+      "id": "e4-turkce-7",
+      "tur": "Tema",
+      "ad": "Hak ve Özgürlükler"
+     },
+     {
+      "id": "e4-turkce-8",
+      "tur": "Tema",
+      "ad": "Kişisel Gelişim"
+     },
+     {
+      "id": "e4-turkce-9",
+      "tur": "Tema",
+      "ad": "Bilim ve Teknoloji"
+     },
+     {
+      "id": "e4-turkce-10",
+      "tur": "Tema",
+      "ad": "Sağlık ve Spor"
+     },
+     {
+      "id": "e4-turkce-11",
+      "tur": "Tema",
+      "ad": "Zaman ve Mekân"
+     },
+     {
+      "id": "e4-turkce-12",
+      "tur": "Tema",
+      "ad": "Duygular"
+     },
+     {
+      "id": "e4-turkce-13",
+      "tur": "Tema",
+      "ad": "Doğa ve Evren"
+     },
+     {
+      "id": "e4-turkce-14",
+      "tur": "Tema",
+      "ad": "Sanat"
+     },
+     {
+      "id": "e4-turkce-15",
+      "tur": "Tema",
+      "ad": "Vatandaşlık"
+     },
+     {
+      "id": "e4-turkce-16",
+      "tur": "Tema",
+      "ad": "Çocuk Dünyası"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e4-matematik-1",
+      "tur": "Konu",
+      "ad": "Doğal Sayılar"
+     },
+     {
+      "id": "e4-matematik-2",
+      "tur": "Konu",
+      "ad": "Doğal Sayılarla Toplama İşlemi"
+     },
+     {
+      "id": "e4-matematik-3",
+      "tur": "Konu",
+      "ad": "Doğal Sayılarla Çıkarma İşlemi"
+     },
+     {
+      "id": "e4-matematik-4",
+      "tur": "Konu",
+      "ad": "Doğal Sayılarla Çarpma İşlemi"
+     },
+     {
+      "id": "e4-matematik-5",
+      "tur": "Konu",
+      "ad": "Doğal Sayılarla Bölme İşlemi"
+     },
+     {
+      "id": "e4-matematik-6",
+      "tur": "Konu",
+      "ad": "Kesirler"
+     },
+     {
+      "id": "e4-matematik-7",
+      "tur": "Konu",
+      "ad": "Kesirlerle İşlemler"
+     },
+     {
+      "id": "e4-matematik-8",
+      "tur": "Konu",
+      "ad": "Zaman Ölçme"
+     },
+     {
+      "id": "e4-matematik-9",
+      "tur": "Konu",
+      "ad": "Veri Toplama ve Değerlendirme"
+     },
+     {
+      "id": "e4-matematik-10",
+      "tur": "Konu",
+      "ad": "Geometrik Cisimler ve Şekiller"
+     },
+     {
+      "id": "e4-matematik-11",
+      "tur": "Konu",
+      "ad": "Geometride Temel Kavramlar"
+     },
+     {
+      "id": "e4-matematik-12",
+      "tur": "Konu",
+      "ad": "Uzamsal İlişkiler"
+     },
+     {
+      "id": "e4-matematik-13",
+      "tur": "Konu",
+      "ad": "Uzunluk Ölçme"
+     },
+     {
+      "id": "e4-matematik-14",
+      "tur": "Konu",
+      "ad": "Çevre Ölçme"
+     },
+     {
+      "id": "e4-matematik-15",
+      "tur": "Konu",
+      "ad": "Alan Ölçme"
+     },
+     {
+      "id": "e4-matematik-16",
+      "tur": "Konu",
+      "ad": "Tartma"
+     },
+     {
+      "id": "e4-matematik-17",
+      "tur": "Konu",
+      "ad": "Sıvı Ölçme"
+     }
+    ]
+   },
+   {
+    "dersKodu": "fen",
+    "ders": "Fen Bilimleri",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e4-fen-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Yer Kabuğu ve Dünya'mızın Hareketleri"
+     },
+     {
+      "id": "e4-fen-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Besinlerimiz"
+     },
+     {
+      "id": "e4-fen-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Kuvvetin Etkileri"
+     },
+     {
+      "id": "e4-fen-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Maddenin Özellikleri"
+     },
+     {
+      "id": "e4-fen-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Aydınlatma ve Ses Teknolojileri"
+     },
+     {
+      "id": "e4-fen-6",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "İnsan ve Çevre"
+     },
+     {
+      "id": "e4-fen-7",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Basit Elektrik Devreleri"
+     }
+    ]
+   },
+   {
+    "dersKodu": "sosyal",
+    "ders": "Sosyal Bilgiler",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e4-sosyal-1",
+      "no": "1",
+      "tur": "Öğrenme alanı",
+      "ad": "Birey ve Toplum"
+     },
+     {
+      "id": "e4-sosyal-2",
+      "no": "2",
+      "tur": "Öğrenme alanı",
+      "ad": "Kültür ve Miras"
+     },
+     {
+      "id": "e4-sosyal-3",
+      "no": "3",
+      "tur": "Öğrenme alanı",
+      "ad": "İnsanlar, Yerler ve Çevreler"
+     },
+     {
+      "id": "e4-sosyal-4",
+      "no": "4",
+      "tur": "Öğrenme alanı",
+      "ad": "Bilim, Teknoloji ve Toplum"
+     },
+     {
+      "id": "e4-sosyal-5",
+      "no": "5",
+      "tur": "Öğrenme alanı",
+      "ad": "Üretim, Dağıtım ve Tüketim"
+     },
+     {
+      "id": "e4-sosyal-6",
+      "no": "6",
+      "tur": "Öğrenme alanı",
+      "ad": "Etkin Vatandaşlık"
+     },
+     {
+      "id": "e4-sosyal-7",
+      "no": "7",
+      "tur": "Öğrenme alanı",
+      "ad": "Küresel Bağlantılar"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e4-ingilizce-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Classroom Rules"
+     },
+     {
+      "id": "e4-ingilizce-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Nationality"
+     },
+     {
+      "id": "e4-ingilizce-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Cartoon Characters"
+     },
+     {
+      "id": "e4-ingilizce-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Free Time"
+     },
+     {
+      "id": "e4-ingilizce-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "My Day"
+     },
+     {
+      "id": "e4-ingilizce-6",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Fun with Science"
+     },
+     {
+      "id": "e4-ingilizce-7",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Jobs"
+     },
+     {
+      "id": "e4-ingilizce-8",
+      "no": "8",
+      "tur": "Ünite",
+      "ad": "My Clothes"
+     },
+     {
+      "id": "e4-ingilizce-9",
+      "no": "9",
+      "tur": "Ünite",
+      "ad": "My Friends"
+     },
+     {
+      "id": "e4-ingilizce-10",
+      "no": "10",
+      "tur": "Ünite",
+      "ad": "Food and Drinks"
+     }
+    ]
+   },
+   {
+    "dersKodu": "din",
+    "ders": "Din Kültürü ve Ahlak Bilgisi",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e4-din-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Günlük Hayattaki Dinî İfadeler"
+     },
+     {
+      "id": "e4-din-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "İslam'ı Tanıyalım"
+     },
+     {
+      "id": "e4-din-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Güzel Ahlak"
+     },
+     {
+      "id": "e4-din-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Hz. Muhammed'i Tanıyalım"
+     },
+     {
+      "id": "e4-din-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Din ve Temizlik"
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "dersKodu": "turkce",
+    "ders": "Türkçe",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t54",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Oyun Dünyası",
+      "saat": 34,
+      "n": 24,
+      "ilkKod": "T.D.5.3"
+     },
+     {
+      "id": "t61",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Atatürk’ü Tanımak",
+      "saat": 35,
+      "n": 28,
+      "ilkKod": "T.D.5.1"
+     },
+     {
+      "id": "t67",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Duygularımı Tanıyorum",
+      "saat": 35,
+      "n": 30,
+      "ilkKod": "T.D.5.2"
+     },
+     {
+      "id": "t74",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Geleneklerimiz",
+      "saat": 34,
+      "n": 29,
+      "ilkKod": "T.D.5.1"
+     },
+     {
+      "id": "t78",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "İletişim ve Sosyal İlişkiler",
+      "saat": 34,
+      "n": 27,
+      "ilkKod": "T.D.5.2"
+     },
+     {
+      "id": "t87",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Sağlıklı Yaşıyorum",
+      "saat": 34,
+      "n": 23,
+      "ilkKod": "T.D.5.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t447",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (1)",
+      "saat": 28,
+      "n": 2,
+      "ilkKod": "MAT.5.1.1"
+     },
+     {
+      "id": "t449",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (2)",
+      "saat": 33,
+      "n": 2,
+      "ilkKod": "MAT.5.1.3"
+     },
+     {
+      "id": "t450",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "İşlemlerle Cebirsel Düşünme",
+      "saat": 20,
+      "n": 4,
+      "ilkKod": "MAT.5.2.1"
+     },
+     {
+      "id": "t448",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Geometrik Şekiller",
+      "saat": 38,
+      "n": 7,
+      "ilkKod": "MAT.5.3.1"
+     },
+     {
+      "id": "t451",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Geometrik Nicelikler",
+      "saat": 20,
+      "n": 4,
+      "ilkKod": "MAT.5.4.1"
+     },
+     {
+      "id": "t452",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "İstatistiksel Araştırma Süreci",
+      "saat": 24,
+      "n": 2,
+      "ilkKod": "MAT.5.5.1"
+     },
+     {
+      "id": "t455",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Veriden Olasılığa",
+      "saat": 9,
+      "n": 2,
+      "ilkKod": "MAT.5.6.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "fen",
+    "ders": "Fen Bilimleri",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t367",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Gökyüzündeki Komşularımız ve Biz",
+      "saat": 20,
+      "n": 4,
+      "ilkKod": "FB.5.1.1"
+     },
+     {
+      "id": "t368",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Kuvveti Tanıyalım",
+      "saat": 22,
+      "n": 4,
+      "ilkKod": "FB.5.2.1"
+     },
+     {
+      "id": "t388",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Canlıların Yapısına Yolculuk",
+      "saat": 26,
+      "n": 4,
+      "ilkKod": "FB.5.3.1"
+     },
+     {
+      "id": "t399",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Işığın Dünyası",
+      "saat": 14,
+      "n": 3,
+      "ilkKod": "FB.5.4.1"
+     },
+     {
+      "id": "t404",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Maddenin Doğası",
+      "saat": 26,
+      "n": 6,
+      "ilkKod": "FB.5.5.1"
+     },
+     {
+      "id": "t407",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Yaşamımızdaki Elektrik",
+      "saat": 14,
+      "n": 3,
+      "ilkKod": "FB.5.6.1"
+     },
+     {
+      "id": "t408",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Sürdürülebilir Yaşam ve Geri Dönüşüm",
+      "saat": 12,
+      "n": 3,
+      "ilkKod": "FB.5.7.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "sosyal",
+    "ders": "Sosyal Bilgiler",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t379",
+      "no": "1",
+      "tur": "Öğrenme alanı",
+      "ad": "Birlikte Yaşamak",
+      "saat": 16,
+      "n": 3,
+      "ilkKod": "SB.5.1.1"
+     },
+     {
+      "id": "t383",
+      "no": "2",
+      "tur": "Öğrenme alanı",
+      "ad": "Evimiz Dünya",
+      "saat": 22,
+      "n": 4,
+      "ilkKod": "SB.5.2.1"
+     },
+     {
+      "id": "t389",
+      "no": "3",
+      "tur": "Öğrenme alanı",
+      "ad": "Ortak Mirasımız",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "SB.5.3.1"
+     },
+     {
+      "id": "t394",
+      "no": "4",
+      "tur": "Öğrenme alanı",
+      "ad": "Yaşayan Demokrasimiz",
+      "saat": 23,
+      "n": 4,
+      "ilkKod": "SB.5.4.1"
+     },
+     {
+      "id": "t402",
+      "no": "5",
+      "tur": "Öğrenme alanı",
+      "ad": "Hayatımızdaki Ekonomi",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "SB.5.5.1"
+     },
+     {
+      "id": "t405",
+      "no": "6",
+      "tur": "Öğrenme alanı",
+      "ad": "Teknoloji ve Sosyal Bilimler",
+      "saat": 6,
+      "n": 2,
+      "ilkKod": "SB.5.6.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t716",
+      "tur": "Tema",
+      "ad": "School Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.5.1.L1"
+     },
+     {
+      "id": "t718",
+      "tur": "Tema",
+      "ad": "Classroom Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.5.2.L1"
+     },
+     {
+      "id": "t724",
+      "tur": "Tema",
+      "ad": "Personal Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.5.3.L1"
+     },
+     {
+      "id": "t729",
+      "tur": "Tema",
+      "ad": "Family Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.5.4.L1"
+     },
+     {
+      "id": "t736",
+      "tur": "Tema",
+      "ad": "Life in the Neighbourhood & City",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.5.5.L1"
+     },
+     {
+      "id": "t740",
+      "tur": "Tema",
+      "ad": "Life in the World",
+      "saat": 10,
+      "n": 22,
+      "ilkKod": "ENG.5.6.L1"
+     },
+     {
+      "id": "t747",
+      "tur": "Tema",
+      "ad": "Life in Nature",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG5.7.L1"
+     },
+     {
+      "id": "t750",
+      "tur": "Tema",
+      "ad": "Life in the Universe & Future",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.5.8.L1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "din",
+    "ders": "Din Kültürü ve Ahlak Bilgisi",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t53",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Allah İnancı",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.5.1.1"
+     },
+     {
+      "id": "t59",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Namaz",
+      "saat": 18,
+      "n": 4,
+      "ilkKod": "DKAB.5.2.1"
+     },
+     {
+      "id": "t64",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Kur’an-ı Kerim",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.5.3.1"
+     },
+     {
+      "id": "t70",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Peygamber Kıssaları",
+      "saat": 12,
+      "n": 3,
+      "ilkKod": "DKAB.5.4.1"
+     },
+     {
+      "id": "t71",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Mimarimizde Dinî Motifler",
+      "saat": 10,
+      "n": 3,
+      "ilkKod": "DKAB.5.5.1"
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "dersKodu": "turkce",
+    "ders": "Türkçe",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t104",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Dilimizin Zenginliği",
+      "saat": 35,
+      "n": 28,
+      "ilkKod": "T.D.6.1"
+     },
+     {
+      "id": "t118",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Bağımsızlık Yolu",
+      "saat": 35,
+      "n": 33,
+      "ilkKod": "T.D.6.2"
+     },
+     {
+      "id": "t124",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Farklı Dünyalar",
+      "saat": 34,
+      "n": 27,
+      "ilkKod": "T.D.6.1"
+     },
+     {
+      "id": "t270",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "İletişim ve Sosyal İlişkiler",
+      "saat": 34,
+      "n": 22,
+      "ilkKod": "T.D.6.1"
+     },
+     {
+      "id": "t278",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Bilim ve Teknoloji",
+      "saat": 34,
+      "n": 22,
+      "ilkKod": "T.D.6.2"
+     },
+     {
+      "id": "t282",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Lider Ruhlar",
+      "saat": 34,
+      "n": 21,
+      "ilkKod": "T.D.6.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t456",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (1)",
+      "saat": 15,
+      "n": 4,
+      "ilkKod": "MAT.6.1.1"
+     },
+     {
+      "id": "t457",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (2)",
+      "saat": 38,
+      "n": 4,
+      "ilkKod": "MAT.6.1.5"
+     },
+     {
+      "id": "t458",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "İşlemlerle Cebirsel Düşünme ve Değişimler",
+      "saat": 33,
+      "n": 3,
+      "ilkKod": "MAT.6.2.1"
+     },
+     {
+      "id": "t459",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Geometrik Şekiller",
+      "saat": 20,
+      "n": 4,
+      "ilkKod": "MAT.6.3.1"
+     },
+     {
+      "id": "t460",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Geometrik Nicelikler",
+      "saat": 33,
+      "n": 6,
+      "ilkKod": "MAT.6.4.1"
+     },
+     {
+      "id": "t461",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "İstatistiksel Araştırma Süreci",
+      "saat": 24,
+      "n": 2,
+      "ilkKod": "MAT.6.5.1"
+     },
+     {
+      "id": "t462",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Veriden Olasılığa",
+      "saat": 9,
+      "n": 1,
+      "ilkKod": "MAT.6.6.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "fen",
+    "ders": "Fen Bilimleri",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t409",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Güneş Sistemi ve Tutulmalar",
+      "saat": 12,
+      "n": 4,
+      "ilkKod": "FB.6.1.1"
+     },
+     {
+      "id": "t410",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Kuvvetin Etkisinde Hareket",
+      "saat": 14,
+      "n": 3,
+      "ilkKod": "FB.6.2.1"
+     },
+     {
+      "id": "t411",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Canlılarda Sistemler",
+      "saat": 22,
+      "n": 9,
+      "ilkKod": "FB.6.3.1"
+     },
+     {
+      "id": "t412",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Işığın Yansıması ve Renkler",
+      "saat": 22,
+      "n": 7,
+      "ilkKod": "FB.6.4.1"
+     },
+     {
+      "id": "t413",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Maddenin Ayırt Edici Özellikleri",
+      "saat": 32,
+      "n": 6,
+      "ilkKod": "FB.6.5.1"
+     },
+     {
+      "id": "t414",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Elektriğin İletimi ve Direnç",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "FB.6.6.1"
+     },
+     {
+      "id": "t415",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Sürdürülebilir Yaşam ve Etkileşim",
+      "saat": 18,
+      "n": 4,
+      "ilkKod": "FB.6.7.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "sosyal",
+    "ders": "Sosyal Bilgiler",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t417",
+      "no": "1",
+      "tur": "Öğrenme alanı",
+      "ad": "Birlikte Yaşamak",
+      "saat": 16,
+      "n": 3,
+      "ilkKod": "SB.6.1.1"
+     },
+     {
+      "id": "t418",
+      "no": "2",
+      "tur": "Öğrenme alanı",
+      "ad": "Evimiz Dünya",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "SB.6.2.1"
+     },
+     {
+      "id": "t419",
+      "no": "3",
+      "tur": "Öğrenme alanı",
+      "ad": "Ortak Mirasımız",
+      "saat": 22,
+      "n": 4,
+      "ilkKod": "SB.6.3.1"
+     },
+     {
+      "id": "t420",
+      "no": "4",
+      "tur": "Öğrenme alanı",
+      "ad": "Yaşayan Demokrasimiz",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "SB.6.4.1"
+     },
+     {
+      "id": "t421",
+      "no": "5",
+      "tur": "Öğrenme alanı",
+      "ad": "Hayatımızdaki Ekonomi",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "SB.6.5.1"
+     },
+     {
+      "id": "t422",
+      "no": "6",
+      "tur": "Öğrenme alanı",
+      "ad": "Teknoloji ve Sosyal Bilimler",
+      "saat": 11,
+      "n": 2,
+      "ilkKod": "SB.6.6.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t752",
+      "tur": "Tema",
+      "ad": "School Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.6.1.L1"
+     },
+     {
+      "id": "t753",
+      "tur": "Tema",
+      "ad": "Classroom Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.6.2.L1"
+     },
+     {
+      "id": "t757",
+      "tur": "Tema",
+      "ad": "Personal Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.6.3.L1"
+     },
+     {
+      "id": "t759",
+      "tur": "Tema",
+      "ad": "Family Life",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.6.4.L1"
+     },
+     {
+      "id": "t762",
+      "tur": "Tema",
+      "ad": "Life in the Neighbourhood & City",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.6.5.L1"
+     },
+     {
+      "id": "t767",
+      "tur": "Tema",
+      "ad": "Life in the World & Culture",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.6.6.L1"
+     },
+     {
+      "id": "t775",
+      "tur": "Tema",
+      "ad": "Life in Nature & Global Problems",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.6.7.L1"
+     },
+     {
+      "id": "t777",
+      "tur": "Tema",
+      "ad": "Life in the Universe & Future",
+      "saat": 10,
+      "n": 23,
+      "ilkKod": "ENG.6.8.L1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "din",
+    "ders": "Din Kültürü ve Ahlak Bilgisi",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t73",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Peygamber ve İlahi Kitap İnancı",
+      "saat": 16,
+      "n": 4,
+      "ilkKod": "DKAB.6.1.1"
+     },
+     {
+      "id": "t75",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Ramazan ve Oruç",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.6.2.1"
+     },
+     {
+      "id": "t79",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Ahlaki Davranışlar",
+      "saat": 12,
+      "n": 5,
+      "ilkKod": "DKAB.6.3.1"
+     },
+     {
+      "id": "t88",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Peygamberliğinden Önce Hz. Muhammed",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.6.4.1"
+     },
+     {
+      "id": "t90",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Kültürümüzdeki Dinî Motifler",
+      "saat": 12,
+      "n": 1,
+      "ilkKod": "DKAB.6.5.1"
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "dersKodu": "turkce",
+    "ders": "Türkçe",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t287",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Hayat Boyu Gelişim",
+      "saat": 29,
+      "n": 24,
+      "ilkKod": "T.D.7.1"
+     },
+     {
+      "id": "t290",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Bir Hilal Uğruna",
+      "saat": 28,
+      "n": 30,
+      "ilkKod": "T.D.7.2"
+     },
+     {
+      "id": "t291",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "İletişim ve Sosyal İlişkiler",
+      "saat": 28,
+      "n": 25,
+      "ilkKod": "T.D.7.1"
+     },
+     {
+      "id": "t293",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Türk Sanatı",
+      "saat": 29,
+      "n": 27,
+      "ilkKod": "T.D.7.1"
+     },
+     {
+      "id": "t309",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Okuma Kültürü",
+      "saat": 28,
+      "n": 26,
+      "ilkKod": "T.D.7.1"
+     },
+     {
+      "id": "t312",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Hak ve Sorumluluklar",
+      "saat": 28,
+      "n": 19,
+      "ilkKod": "T.D.7.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t463",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (1)",
+      "saat": 35,
+      "n": 4,
+      "ilkKod": "MAT.7.1.1"
+     },
+     {
+      "id": "t464",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sayılar ve Nicelikler (2)",
+      "saat": 15,
+      "n": 3,
+      "ilkKod": "MAT.7.1.5"
+     },
+     {
+      "id": "t465",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "İşlemlerle Cebirsel Düşünme ve Değişimler",
+      "saat": 38,
+      "n": 4,
+      "ilkKod": "MAT.7.2.1"
+     },
+     {
+      "id": "t466",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Dönüşüm",
+      "saat": 8,
+      "n": 2,
+      "ilkKod": "MAT.7.3.1"
+     },
+     {
+      "id": "t467",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Geometrik Nicelikler (1)",
+      "saat": 19,
+      "n": 6,
+      "ilkKod": "MAT.7.4.1"
+     },
+     {
+      "id": "t468",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Geometrik Nicelikler (2)",
+      "saat": 18,
+      "n": 4,
+      "ilkKod": "MAT.7.4.7"
+     },
+     {
+      "id": "t469",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Geometrik Şekiller",
+      "saat": 6,
+      "n": 2,
+      "ilkKod": "MAT.7.5.1"
+     },
+     {
+      "id": "t470",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "İstatistiksel Araştırma Süreci",
+      "saat": 24,
+      "n": 2,
+      "ilkKod": "MAT.7.6.1"
+     },
+     {
+      "id": "t471",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Veriden Olasılığa",
+      "saat": 9,
+      "n": 3,
+      "ilkKod": "MAT.7.7.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "fen",
+    "ders": "Fen Bilimleri",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t416",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Uzay Çağı",
+      "saat": 14,
+      "n": 5,
+      "ilkKod": "FB.7.1.1"
+     },
+     {
+      "id": "t429",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Kuvvet ve Enerjiyi Keşfedelim",
+      "saat": 20,
+      "n": 3,
+      "ilkKod": "FB.7.2.1"
+     },
+     {
+      "id": "t430",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Vücudumuzdaki Sistemler",
+      "saat": 32,
+      "n": 9,
+      "ilkKod": "FB.7.3.1"
+     },
+     {
+      "id": "t431",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Işığın Kırılması ve Mercekler",
+      "saat": 14,
+      "n": 3,
+      "ilkKod": "FB.7.4.1"
+     },
+     {
+      "id": "t432",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Maddenin Doğasına Yolculuk",
+      "saat": 34,
+      "n": 10,
+      "ilkKod": "FB.7.5.1"
+     },
+     {
+      "id": "t433",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Elektriklenme",
+      "saat": 12,
+      "n": 3,
+      "ilkKod": "FB.7.6.1"
+     },
+     {
+      "id": "t434",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Sürdürülebilir Yaşam ve Enerji",
+      "saat": 12,
+      "n": 2,
+      "ilkKod": "FB.7.7.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "sosyal",
+    "ders": "Sosyal Bilgiler",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t423",
+      "no": "1",
+      "tur": "Öğrenme alanı",
+      "ad": "Birlikte Yaşamak",
+      "saat": 16,
+      "n": 3,
+      "ilkKod": "SB.7.1.1"
+     },
+     {
+      "id": "t424",
+      "no": "2",
+      "tur": "Öğrenme alanı",
+      "ad": "Evimiz Dünya",
+      "saat": 10,
+      "n": 2,
+      "ilkKod": "SB.7.2.1"
+     },
+     {
+      "id": "t425",
+      "no": "3",
+      "tur": "Öğrenme alanı",
+      "ad": "Ortak Mirasımız",
+      "saat": 25,
+      "n": 3,
+      "ilkKod": "SB.7.3.1"
+     },
+     {
+      "id": "t426",
+      "no": "4",
+      "tur": "Öğrenme alanı",
+      "ad": "Yaşayan Demokrasimiz",
+      "saat": 22,
+      "n": 4,
+      "ilkKod": "SB.7.4.1"
+     },
+     {
+      "id": "t427",
+      "no": "5",
+      "tur": "Öğrenme alanı",
+      "ad": "Hayatımızdaki Ekonomi",
+      "saat": 12,
+      "n": 2,
+      "ilkKod": "SB.7.5.1"
+     },
+     {
+      "id": "t428",
+      "no": "6",
+      "tur": "Öğrenme alanı",
+      "ad": "Teknoloji ve Sosyal Bilimler",
+      "saat": 18,
+      "n": 3,
+      "ilkKod": "SB.7.6.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t717",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "School Life & Education",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.7.1.L1"
+     },
+     {
+      "id": "t722",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Classroom Life & Learning",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.7.2.L1"
+     },
+     {
+      "id": "t730",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Personal Life & Well-Being",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.7.3.L1"
+     },
+     {
+      "id": "t745",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Family Life & Home",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.7.4.L1"
+     },
+     {
+      "id": "t749",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Life in the Neighbourhood & City and Social Life",
+      "saat": 14,
+      "n": 23,
+      "ilkKod": "ENG.7.5.L1"
+     },
+     {
+      "id": "t754",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Life in the World & Culture",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.7.6.L1"
+     },
+     {
+      "id": "t761",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Life in Nature",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.7.7.L1"
+     },
+     {
+      "id": "t778",
+      "no": "8",
+      "tur": "Tema",
+      "ad": "Life in the Universe & Future",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.7.8.L1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "din",
+    "ders": "Din Kültürü ve Ahlak Bilgisi",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t119",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Melek ve Ahiret İnancı",
+      "saat": 16,
+      "n": 4,
+      "ilkKod": "DKAB.7.1.1"
+     },
+     {
+      "id": "t120",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Hac, Umre ve Kurban",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.7.2.1"
+     },
+     {
+      "id": "t129",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "İslam Düşüncesinde Yorumlar",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.7.3.1"
+     },
+     {
+      "id": "t130",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Peygamber Olarak Hz. Muhammed",
+      "saat": 16,
+      "n": 4,
+      "ilkKod": "DKAB.7.4.1"
+     },
+     {
+      "id": "t131",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Yaşayan Dünya Dinleri",
+      "saat": 10,
+      "n": 1,
+      "ilkKod": "DKAB.7.5.1"
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "dersKodu": "turkce",
+    "ders": "Türkçe",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e8-turkce-1",
+      "tur": "Tema",
+      "ad": "Erdemler"
+     },
+     {
+      "id": "e8-turkce-2",
+      "tur": "Tema",
+      "ad": "Millî Kültürümüz"
+     },
+     {
+      "id": "e8-turkce-3",
+      "tur": "Tema",
+      "ad": "Millî Mücadele ve Atatürk"
+     },
+     {
+      "id": "e8-turkce-4",
+      "tur": "Tema",
+      "ad": "Birey ve Toplum"
+     },
+     {
+      "id": "e8-turkce-5",
+      "tur": "Tema",
+      "ad": "Okuma Kültürü"
+     },
+     {
+      "id": "e8-turkce-6",
+      "tur": "Tema",
+      "ad": "İletişim"
+     },
+     {
+      "id": "e8-turkce-7",
+      "tur": "Tema",
+      "ad": "Hak ve Özgürlükler"
+     },
+     {
+      "id": "e8-turkce-8",
+      "tur": "Tema",
+      "ad": "Kişisel Gelişim"
+     },
+     {
+      "id": "e8-turkce-9",
+      "tur": "Tema",
+      "ad": "Bilim ve Teknoloji"
+     },
+     {
+      "id": "e8-turkce-10",
+      "tur": "Tema",
+      "ad": "Sağlık ve Spor"
+     },
+     {
+      "id": "e8-turkce-11",
+      "tur": "Tema",
+      "ad": "Zaman ve Mekân"
+     },
+     {
+      "id": "e8-turkce-12",
+      "tur": "Tema",
+      "ad": "Duygular"
+     },
+     {
+      "id": "e8-turkce-13",
+      "tur": "Tema",
+      "ad": "Doğa ve Evren"
+     },
+     {
+      "id": "e8-turkce-14",
+      "tur": "Tema",
+      "ad": "Sanat"
+     },
+     {
+      "id": "e8-turkce-15",
+      "tur": "Tema",
+      "ad": "Vatandaşlık"
+     },
+     {
+      "id": "e8-turkce-16",
+      "tur": "Tema",
+      "ad": "Çocuk Dünyası"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e8-matematik-1",
+      "tur": "Konu",
+      "ad": "Çarpanlar ve Katlar"
+     },
+     {
+      "id": "e8-matematik-2",
+      "tur": "Konu",
+      "ad": "Üslü İfadeler"
+     },
+     {
+      "id": "e8-matematik-3",
+      "tur": "Konu",
+      "ad": "Kareköklü İfadeler"
+     },
+     {
+      "id": "e8-matematik-4",
+      "tur": "Konu",
+      "ad": "Veri Analizi"
+     },
+     {
+      "id": "e8-matematik-5",
+      "tur": "Konu",
+      "ad": "Basit Olayların Olma Olasılığı"
+     },
+     {
+      "id": "e8-matematik-6",
+      "tur": "Konu",
+      "ad": "Cebirsel İfadeler ve Özdeşlikler"
+     },
+     {
+      "id": "e8-matematik-7",
+      "tur": "Konu",
+      "ad": "Doğrusal Denklemler"
+     },
+     {
+      "id": "e8-matematik-8",
+      "tur": "Konu",
+      "ad": "Eşitsizlikler"
+     },
+     {
+      "id": "e8-matematik-9",
+      "tur": "Konu",
+      "ad": "Üçgenler"
+     },
+     {
+      "id": "e8-matematik-10",
+      "tur": "Konu",
+      "ad": "Eşlik ve Benzerlik"
+     },
+     {
+      "id": "e8-matematik-11",
+      "tur": "Konu",
+      "ad": "Dönüşüm Geometrisi"
+     },
+     {
+      "id": "e8-matematik-12",
+      "tur": "Konu",
+      "ad": "Geometrik Cisimler"
+     }
+    ]
+   },
+   {
+    "dersKodu": "fen",
+    "ders": "Fen Bilimleri",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e8-fen-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Mevsimler ve İklim"
+     },
+     {
+      "id": "e8-fen-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "DNA ve Genetik Kod"
+     },
+     {
+      "id": "e8-fen-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Basınç"
+     },
+     {
+      "id": "e8-fen-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Madde ve Endüstri"
+     },
+     {
+      "id": "e8-fen-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Basit Makineler"
+     },
+     {
+      "id": "e8-fen-6",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Enerji Dönüşümleri ve Çevre Bilimi"
+     },
+     {
+      "id": "e8-fen-7",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Elektrik Yükleri ve Elektrik Enerjisi"
+     }
+    ]
+   },
+   {
+    "dersKodu": "inkilap",
+    "ders": "T.C. İnkılap Tarihi ve Atatürkçülük",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e8-inkilap-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Bir Kahraman Doğuyor"
+     },
+     {
+      "id": "e8-inkilap-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Millî Uyanış: Bağımsızlık Yolunda Atılan Adımlar"
+     },
+     {
+      "id": "e8-inkilap-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Millî Bir Destan: Ya İstiklal Ya Ölüm!"
+     },
+     {
+      "id": "e8-inkilap-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Atatürkçülük ve Çağdaşlaşan Türkiye"
+     },
+     {
+      "id": "e8-inkilap-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Demokratikleşme Çabaları"
+     },
+     {
+      "id": "e8-inkilap-6",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Atatürk Dönemi Türk Dış Politikası"
+     },
+     {
+      "id": "e8-inkilap-7",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Atatürk'ün Ölümü ve Sonrası"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e8-ingilizce-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Friendship"
+     },
+     {
+      "id": "e8-ingilizce-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Teen Life"
+     },
+     {
+      "id": "e8-ingilizce-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "In the Kitchen"
+     },
+     {
+      "id": "e8-ingilizce-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "On the Phone"
+     },
+     {
+      "id": "e8-ingilizce-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "The Internet"
+     },
+     {
+      "id": "e8-ingilizce-6",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Adventures"
+     },
+     {
+      "id": "e8-ingilizce-7",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Tourism"
+     },
+     {
+      "id": "e8-ingilizce-8",
+      "no": "8",
+      "tur": "Ünite",
+      "ad": "Chores"
+     },
+     {
+      "id": "e8-ingilizce-9",
+      "no": "9",
+      "tur": "Ünite",
+      "ad": "Science"
+     },
+     {
+      "id": "e8-ingilizce-10",
+      "no": "10",
+      "tur": "Ünite",
+      "ad": "Natural Forces"
+     }
+    ]
+   },
+   {
+    "dersKodu": "din",
+    "ders": "Din Kültürü ve Ahlak Bilgisi",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e8-din-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Kader İnancı"
+     },
+     {
+      "id": "e8-din-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Zekât ve Sadaka"
+     },
+     {
+      "id": "e8-din-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Din ve Hayat"
+     },
+     {
+      "id": "e8-din-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Hz. Muhammed'in Örnekliği"
+     },
+     {
+      "id": "e8-din-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Kur'an-ı Kerim ve Özellikleri"
+     }
+    ]
+   }
+  ],
+  "9": [
+   {
+    "dersKodu": "edebiyat",
+    "ders": "Türk Dili ve Edebiyatı",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t76",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sözün İnceliği",
+      "saat": 43,
+      "n": 12,
+      "ilkKod": "TDE1.1"
+     },
+     {
+      "id": "t101",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Anlam Arayışı",
+      "saat": 43,
+      "n": 12,
+      "ilkKod": "TDE1.1"
+     },
+     {
+      "id": "t106",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Anlamın Yapı Taşları",
+      "saat": 43,
+      "n": 14,
+      "ilkKod": "TDE1.1"
+     },
+     {
+      "id": "t112",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Dilin Zenginliği",
+      "saat": 43,
+      "n": 16,
+      "ilkKod": "TDE1.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t21",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sayılar",
+      "saat": 38,
+      "n": 4,
+      "ilkKod": "MAT.9.1.1"
+     },
+     {
+      "id": "t23",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Nicelikler ve Değişimler",
+      "saat": 38,
+      "n": 3,
+      "ilkKod": "MAT.9.2.1"
+     },
+     {
+      "id": "t25",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Geometrik Şekiller",
+      "saat": 12,
+      "n": 1,
+      "ilkKod": "MAT.9.3.1"
+     },
+     {
+      "id": "t83",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Eşlik ve Benzerlik",
+      "saat": 36,
+      "n": 5,
+      "ilkKod": "MAT.9.4.1"
+     },
+     {
+      "id": "t24",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Algoritma ve Bilişim",
+      "saat": 30,
+      "n": 3,
+      "ilkKod": "MAT.9.5.1"
+     },
+     {
+      "id": "t91",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "İstatistiksel Araştırma Süreci",
+      "saat": 34,
+      "n": 2,
+      "ilkKod": "MAT.9.6.1"
+     },
+     {
+      "id": "t97",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Veriden Olasılığa",
+      "saat": 18,
+      "n": 2,
+      "ilkKod": "MAT.9.7.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "fizik",
+    "ders": "Fizik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t43",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Fizik Bilimi ve Kariyer Keşfi",
+      "saat": 8,
+      "n": 4,
+      "ilkKod": "FİZ.9.1.1"
+     },
+     {
+      "id": "t57",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Kuvvet ve Hareket",
+      "saat": 24,
+      "n": 7,
+      "ilkKod": "FİZ.9.2.1"
+     },
+     {
+      "id": "t65",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Akışkanlar",
+      "saat": 18,
+      "n": 7,
+      "ilkKod": "FİZ.9.3.1"
+     },
+     {
+      "id": "t82",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Enerji",
+      "saat": 18,
+      "n": 6,
+      "ilkKod": "FİZ.9.4.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "kimya",
+    "ders": "Kimya",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t92",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Etkileşim",
+      "saat": 22,
+      "n": 8,
+      "ilkKod": "KİM.9.1.1"
+     },
+     {
+      "id": "t121",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Çeşitlilik",
+      "saat": 38,
+      "n": 13,
+      "ilkKod": "KİM.9.2.1"
+     },
+     {
+      "id": "t137",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Sürdürülebilirlik",
+      "saat": 8,
+      "n": 2,
+      "ilkKod": "KİM.9.3.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "biyoloji",
+    "ders": "Biyoloji",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t2",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Yaşam",
+      "saat": 44,
+      "n": 8,
+      "ilkKod": "BİY.9.1.1"
+     },
+     {
+      "id": "t3",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Organizasyon",
+      "saat": 24,
+      "n": 6,
+      "ilkKod": "BİY.9.2.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "tarih",
+    "ders": "Tarih",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t26",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Geçmişin İnşa Sürecinde Tarih",
+      "saat": 18,
+      "n": 4,
+      "ilkKod": "TAR.9.1.1"
+     },
+     {
+      "id": "t27",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Eski Çağ Medeniyetleri",
+      "saat": 24,
+      "n": 5,
+      "ilkKod": "TAR.9.2.1"
+     },
+     {
+      "id": "t29",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Orta Çağ Medeniyetleri",
+      "saat": 26,
+      "n": 4,
+      "ilkKod": "TAR.9.3.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "cografya",
+    "ders": "Coğrafya",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t28",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Coğrafyanın Doğası",
+      "saat": 6,
+      "n": 3,
+      "ilkKod": "COĞ.9.1.1"
+     },
+     {
+      "id": "t31",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Mekânsal Bilgi Teknolojileri",
+      "saat": 10,
+      "n": 3,
+      "ilkKod": "COĞ.9.2.1"
+     },
+     {
+      "id": "t34",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Doğal Sistemler ve Süreçler",
+      "saat": 20,
+      "n": 4,
+      "ilkKod": "COĞ.9.3.1"
+     },
+     {
+      "id": "t37",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Beşerî Sistemler ve Süreçler",
+      "saat": 16,
+      "n": 4,
+      "ilkKod": "COĞ.9.4.1"
+     },
+     {
+      "id": "t40",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Ekonomik Faaliyetler ve Etkileri",
+      "saat": 4,
+      "n": 1,
+      "ilkKod": "COĞ.9.5.1"
+     },
+     {
+      "id": "t42",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Afetler ve Sürdürülebilir Çevre",
+      "saat": 8,
+      "n": 3,
+      "ilkKod": "COĞ.9.6.1"
+     },
+     {
+      "id": "t47",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
+      "saat": 4,
+      "n": 1,
+      "ilkKod": "COĞ.9.7.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t533",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "School Life",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.9.1.L1"
+     },
+     {
+      "id": "t534",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Classroom Life",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.9.2.L1"
+     },
+     {
+      "id": "t535",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Personal Life: Physical Appearance & Personality",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.9.3.L1"
+     },
+     {
+      "id": "t536",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Family Life",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.9.4.L1"
+     },
+     {
+      "id": "t537",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Life in the House & Neighbourhood",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.9.5.L1"
+     },
+     {
+      "id": "t538",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Life in the City & Country",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.9.6.L1"
+     },
+     {
+      "id": "t539",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Life in the World & Nature",
+      "saat": 14,
+      "n": 21,
+      "ilkKod": "ENG.9.7.L1"
+     },
+     {
+      "id": "t540",
+      "no": "8",
+      "tur": "Tema",
+      "ad": "Life in the Universe & Future",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.9.8.L1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "din",
+    "ders": "Din Kültürü ve Ahlak Bilgisi",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t139",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Allah-İnsan İlişkisi",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.9.1.1"
+     },
+     {
+      "id": "t140",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "İslam’da İnanç Esasları",
+      "saat": 16,
+      "n": 4,
+      "ilkKod": "DKAB.9.2.1"
+     },
+     {
+      "id": "t141",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "İslam’da İbadetler",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.9.3.1"
+     },
+     {
+      "id": "t142",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "İslam’da Ahlak İlkeleri",
+      "saat": 12,
+      "n": 4,
+      "ilkKod": "DKAB.9.4.1"
+     },
+     {
+      "id": "t143",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Kur’an’a Göre Hz. Muhammed",
+      "saat": 12,
+      "n": 4,
+      "ilkKod": "DKAB.9.5.1"
+     }
+    ]
+   }
+  ],
+  "10": [
+   {
+    "dersKodu": "edebiyat",
+    "ders": "Türk Dili ve Edebiyatı",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t242",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Sözün Ezgisi",
+      "saat": 43,
+      "n": 16,
+      "ilkKod": "TDE1.1"
+     },
+     {
+      "id": "t247",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Kelimelerin Ritmi",
+      "saat": 43,
+      "n": 16,
+      "ilkKod": "TDE1.1"
+     },
+     {
+      "id": "t256",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Dünden Bugüne",
+      "saat": 43,
+      "n": 16,
+      "ilkKod": "TDE1.1"
+     },
+     {
+      "id": "t261",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Nesillerin Mirası",
+      "saat": 43,
+      "n": 16,
+      "ilkKod": "TDE1.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t260",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Geometrik Şekiller",
+      "saat": 36,
+      "n": 4,
+      "ilkKod": "MAT.10.1.1"
+     },
+     {
+      "id": "t271",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "İstatistiksel Araştırma Süreci",
+      "saat": 24,
+      "n": 2,
+      "ilkKod": "MAT.10.2.1"
+     },
+     {
+      "id": "t244",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Sayılar",
+      "saat": 20,
+      "n": 3,
+      "ilkKod": "MAT.10.3.1"
+     },
+     {
+      "id": "t250",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Nicelikler ve Değişimler",
+      "saat": 58,
+      "n": 6,
+      "ilkKod": "MAT.10.4.1"
+     },
+     {
+      "id": "t251",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Sayma, Algoritma ve Bilişim",
+      "saat": 28,
+      "n": 2,
+      "ilkKod": "MAT.10.5.1"
+     },
+     {
+      "id": "t263",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Analitik İnceleme",
+      "saat": 22,
+      "n": 2,
+      "ilkKod": "MAT.10.6.1"
+     },
+     {
+      "id": "t274",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Veriden Olasılığa",
+      "saat": 18,
+      "n": 2,
+      "ilkKod": "MAT.10.7.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "fizik",
+    "ders": "Fizik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t100",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Kuvvet ve Hareket",
+      "saat": 14,
+      "n": 3,
+      "ilkKod": "FİZ.10.1.1"
+     },
+     {
+      "id": "t108",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Enerji",
+      "saat": 16,
+      "n": 5,
+      "ilkKod": "FİZ.10.2.1"
+     },
+     {
+      "id": "t111",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Elektrik",
+      "saat": 22,
+      "n": 7,
+      "ilkKod": "FİZ.10.3.1"
+     },
+     {
+      "id": "t122",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Dalgalar",
+      "saat": 16,
+      "n": 7,
+      "ilkKod": "FİZ.10.4.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "kimya",
+    "ders": "Kimya",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t138",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Etkileşim",
+      "saat": 32,
+      "n": 11,
+      "ilkKod": "KİM.10.1.1"
+     },
+     {
+      "id": "t159",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Çeşitlilik",
+      "saat": 26,
+      "n": 8,
+      "ilkKod": "KİM.10.2.1"
+     },
+     {
+      "id": "t160",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Sürdürülebilirlik",
+      "saat": 10,
+      "n": 2,
+      "ilkKod": "KİM.10.3.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "biyoloji",
+    "ders": "Biyoloji",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t8",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Enerji",
+      "saat": 34,
+      "n": 10,
+      "ilkKod": "BİY.10.1.1"
+     },
+     {
+      "id": "t10",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Ekoloji",
+      "saat": 34,
+      "n": 9,
+      "ilkKod": "BİY.10.2.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "tarih",
+    "ders": "Tarih",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t36",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Türkistan’dan Türkiye’ye (1040-1299)",
+      "saat": 20,
+      "n": 4,
+      "ilkKod": "TAR.10.1.1"
+     },
+     {
+      "id": "t39",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Beylikten Devlete Osmanlı (1299-1453)",
+      "saat": 24,
+      "n": 5,
+      "ilkKod": "TAR.10.2.1"
+     },
+     {
+      "id": "t48",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Cihan Devleti Osmanlı (1453-1683)",
+      "saat": 24,
+      "n": 5,
+      "ilkKod": "TAR.10.3.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "cografya",
+    "ders": "Coğrafya",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t56",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Coğrafyanın Doğası",
+      "saat": 4,
+      "n": 1,
+      "ilkKod": "COĞ.10.1.1"
+     },
+     {
+      "id": "t58",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Mekânsal Bilgi Teknolojileri",
+      "saat": 6,
+      "n": 2,
+      "ilkKod": "COĞ.10.2.1"
+     },
+     {
+      "id": "t63",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Doğal Sistemler ve Süreçler",
+      "saat": 18,
+      "n": 5,
+      "ilkKod": "COĞ.10.3.1"
+     },
+     {
+      "id": "t81",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Beşerî Sistemler ve Süreçler",
+      "saat": 8,
+      "n": 2,
+      "ilkKod": "COĞ.10.4.1"
+     },
+     {
+      "id": "t89",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Ekonomik Faaliyetler ve Etkileri",
+      "saat": 10,
+      "n": 3,
+      "ilkKod": "COĞ.10.5.1"
+     },
+     {
+      "id": "t94",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Afetler ve Sürdürülebilir Çevre",
+      "saat": 16,
+      "n": 4,
+      "ilkKod": "COĞ.10.6.1"
+     },
+     {
+      "id": "t98",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
+      "saat": 6,
+      "n": 1,
+      "ilkKod": "COĞ.10.7.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "felsefe",
+    "ders": "Felsefe",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t30",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Felsefenin Doğası",
+      "saat": 10,
+      "n": 1,
+      "ilkKod": "FEL.10.1.1"
+     },
+     {
+      "id": "t32",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Felsefe, Mantık ve Argümantasyon",
+      "saat": 8,
+      "n": 2,
+      "ilkKod": "FEL.10.2.1"
+     },
+     {
+      "id": "t35",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Varlık Felsefesi",
+      "saat": 8,
+      "n": 1,
+      "ilkKod": "FEL.10.3.1"
+     },
+     {
+      "id": "t38",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Bilgi Felsefesi",
+      "saat": 8,
+      "n": 1,
+      "ilkKod": "FEL.10.4.1"
+     },
+     {
+      "id": "t41",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Ahlak Felsefesi",
+      "saat": 8,
+      "n": 1,
+      "ilkKod": "FEL.10.5.1"
+     },
+     {
+      "id": "t46",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Estetik ve Sanat Felsefesi",
+      "saat": 6,
+      "n": 1,
+      "ilkKod": "FEL.10.6.1"
+     },
+     {
+      "id": "t51",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Siyaset Felsefesi",
+      "saat": 8,
+      "n": 1,
+      "ilkKod": "FEL.10.7.1"
+     },
+     {
+      "id": "t60",
+      "no": "8",
+      "tur": "Ünite",
+      "ad": "Din Felsefesi",
+      "saat": 6,
+      "n": 1,
+      "ilkKod": "FEL.10.8.1"
+     },
+     {
+      "id": "t62",
+      "no": "9",
+      "tur": "Ünite",
+      "ad": "Bilim Felsefesi",
+      "saat": 6,
+      "n": 1,
+      "ilkKod": "FEL.10.9.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t541",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "School Life & Education",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.10.1.L1"
+     },
+     {
+      "id": "t542",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Classroom Life & Learning",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.10.2.L1"
+     },
+     {
+      "id": "t543",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Personal Life & Well-Being",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.10.3.L1"
+     },
+     {
+      "id": "t544",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Family Life & Home",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.10.4.L1"
+     },
+     {
+      "id": "t545",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Life in the Neighbourhood, City & Social Life",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.10.5.L1"
+     },
+     {
+      "id": "t546",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Life in the World & Culture",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.10.6.L1"
+     },
+     {
+      "id": "t547",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Life in Nature & Global Problems",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.10.7.L1"
+     },
+     {
+      "id": "t548",
+      "no": "8",
+      "tur": "Tema",
+      "ad": "Life in the Universe & the Future",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.10.8.L1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "din",
+    "ders": "Din Kültürü ve Ahlak Bilgisi",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t144",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "İslam’da Varlık ve Bilgi",
+      "saat": 14,
+      "n": 3,
+      "ilkKod": "DKAB.10.1.1"
+     },
+     {
+      "id": "t145",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Allah’ı Tanımak",
+      "saat": 16,
+      "n": 3,
+      "ilkKod": "DKAB.10.2.1"
+     },
+     {
+      "id": "t146",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "İslam’ın Evrensel Mesajları",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.10.3.1"
+     },
+     {
+      "id": "t147",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Din, Çevre ve Teknoloji",
+      "saat": 12,
+      "n": 4,
+      "ilkKod": "DKAB.10.4.1"
+     },
+     {
+      "id": "t148",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "İslam Düşüncesinde İtikadi-Siyasi ve Fıkhi Yorumlar",
+      "saat": 12,
+      "n": 3,
+      "ilkKod": "DKAB.10.5.1"
+     }
+    ]
+   }
+  ],
+  "11": [
+   {
+    "dersKodu": "edebiyat",
+    "ders": "Türk Dili ve Edebiyatı",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t267",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Bir Diyeceğim Var!",
+      "saat": 43,
+      "n": 16,
+      "ilkKod": "TDE1.1"
+     },
+     {
+      "id": "t276",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Kültür Yolculuğu",
+      "saat": 43,
+      "n": 16,
+      "ilkKod": "TDE1.1"
+     },
+     {
+      "id": "t322",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Yaşamın İzinde",
+      "saat": 43,
+      "n": 16,
+      "ilkKod": "TDE1.1"
+     },
+     {
+      "id": "t332",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Hayatın Aynası",
+      "saat": 43,
+      "n": 16,
+      "ilkKod": "TDE1.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t298",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "İstatistiksel Araştırma Süreci",
+      "saat": 24,
+      "n": 2,
+      "ilkKod": "MAT.11.1.1"
+     },
+     {
+      "id": "t297",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Geometrik Şekiller",
+      "saat": 62,
+      "n": 5,
+      "ilkKod": "MAT.11.2.1"
+     },
+     {
+      "id": "t281",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Nicelikler ve Değişimler (1)",
+      "saat": 42,
+      "n": 2,
+      "ilkKod": "MAT.11.3.1"
+     },
+     {
+      "id": "t295",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Nicelikler ve Değişimler (2)",
+      "saat": 42,
+      "n": 4,
+      "ilkKod": "MAT.11.3.3"
+     },
+     {
+      "id": "t296",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Nicelikler ve Değişimler (3)",
+      "saat": 36,
+      "n": 2,
+      "ilkKod": "MAT.11.3.7"
+     }
+    ]
+   },
+   {
+    "dersKodu": "fizik",
+    "ders": "Fizik",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t243",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Kuvvet ve Hareket",
+      "saat": 54,
+      "n": 10,
+      "ilkKod": "FİZ.11.1.1"
+     },
+     {
+      "id": "t248",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Elektrik ve Manyetizma",
+      "saat": 48,
+      "n": 13,
+      "ilkKod": "FİZ.11.2.1"
+     },
+     {
+      "id": "t259",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Optik",
+      "saat": 36,
+      "n": 10,
+      "ilkKod": "FİZ.11.3.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "kimya",
+    "ders": "Kimya",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t161",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Etkileşim",
+      "saat": 48,
+      "n": 8,
+      "ilkKod": "KİM.11.1.1"
+     },
+     {
+      "id": "t162",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Çeşitlilik",
+      "saat": 70,
+      "n": 14,
+      "ilkKod": "KİM.11.2.1"
+     },
+     {
+      "id": "t163",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Sürdürülebilirlik",
+      "saat": 20,
+      "n": 3,
+      "ilkKod": "KİM.11.3.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "biyoloji",
+    "ders": "Biyoloji",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t13",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "Tepki",
+      "saat": 78,
+      "n": 12,
+      "ilkKod": "BİY.11.1.1"
+     },
+     {
+      "id": "t16",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Homeostazi",
+      "saat": 60,
+      "n": 10,
+      "ilkKod": "BİY.11.2.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "tarih",
+    "ders": "Tarih",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t68",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Değişen Dünyada Osmanlı Devleti (1683-1789)",
+      "saat": 22,
+      "n": 4,
+      "ilkKod": "TAR.11.1.1"
+     },
+     {
+      "id": "t72",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Dönüşüm Sürecinde Osmanlı (1789-1908)",
+      "saat": 26,
+      "n": 4,
+      "ilkKod": "TAR.11.2.1"
+     },
+     {
+      "id": "t80",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Savaşlar Sarmalında Osmanlı (1908- 1918)",
+      "saat": 20,
+      "n": 3,
+      "ilkKod": "TAR.11.3.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "cografya",
+    "ders": "Coğrafya",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t107",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Coğrafyanın Doğası",
+      "saat": 6,
+      "n": 1,
+      "ilkKod": "COĞ.11.1.1"
+     },
+     {
+      "id": "t110",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Mekânsal Bilgi Teknolojileri",
+      "saat": 12,
+      "n": 1,
+      "ilkKod": "COĞ.11.2.1"
+     },
+     {
+      "id": "t114",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Doğal Sistemler ve Süreçler",
+      "saat": 16,
+      "n": 2,
+      "ilkKod": "COĞ.11.3.1"
+     },
+     {
+      "id": "t123",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Beşerî Sistemler ve Süreçler",
+      "saat": 12,
+      "n": 2,
+      "ilkKod": "COĞ.11.4.1"
+     },
+     {
+      "id": "t253",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Ekonomik Faaliyetler ve Etkileri",
+      "saat": 34,
+      "n": 5,
+      "ilkKod": "COĞ.11.5.1"
+     },
+     {
+      "id": "t255",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Afetler ve Sürdürülebilir Çevre",
+      "saat": 22,
+      "n": 3,
+      "ilkKod": "COĞ.11.6.1"
+     },
+     {
+      "id": "t257",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
+      "saat": 36,
+      "n": 5,
+      "ilkKod": "COĞ.11.7.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "felsefe",
+    "ders": "Felsefe",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t66",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Çevre Sorunları ve Felsefe",
+      "saat": 12,
+      "n": 2,
+      "ilkKod": "FEL.11.1.1"
+     },
+     {
+      "id": "t69",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Teknoloji ve Hayat",
+      "saat": 12,
+      "n": 2,
+      "ilkKod": "FEL.11.2.1"
+     },
+     {
+      "id": "t77",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Akıl ve İnanç",
+      "saat": 10,
+      "n": 2,
+      "ilkKod": "FEL.11.3.1"
+     },
+     {
+      "id": "t85",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Edebiyat ve Felsefe",
+      "saat": 12,
+      "n": 2,
+      "ilkKod": "FEL.11.4.1"
+     },
+     {
+      "id": "t93",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Hayatın Anlamı",
+      "saat": 12,
+      "n": 2,
+      "ilkKod": "FEL.11.5.1"
+     },
+     {
+      "id": "t103",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Hukuk ve Felsefe",
+      "saat": 10,
+      "n": 2,
+      "ilkKod": "FEL.11.6.1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t549",
+      "no": "1",
+      "tur": "Tema",
+      "ad": "School Life & Education",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.11.1.L1"
+     },
+     {
+      "id": "t550",
+      "no": "2",
+      "tur": "Tema",
+      "ad": "Classroom Life & Learning",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.11.2.L1"
+     },
+     {
+      "id": "t551",
+      "no": "3",
+      "tur": "Tema",
+      "ad": "Personal Life & Well-Being",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.11.3.L1"
+     },
+     {
+      "id": "t552",
+      "no": "4",
+      "tur": "Tema",
+      "ad": "Family Life & Home",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.11.4.L1"
+     },
+     {
+      "id": "t553",
+      "no": "5",
+      "tur": "Tema",
+      "ad": "Life in the Neighbourhood, City & Social Life",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.11.5.L1"
+     },
+     {
+      "id": "t554",
+      "no": "6",
+      "tur": "Tema",
+      "ad": "Life in the World & Culture",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.11.6.L1"
+     },
+     {
+      "id": "t555",
+      "no": "7",
+      "tur": "Tema",
+      "ad": "Life in Nature & Global Problems",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.11.7.L1"
+     },
+     {
+      "id": "t556",
+      "no": "8",
+      "tur": "Tema",
+      "ad": "Life in the Universe & Future",
+      "saat": 14,
+      "n": 24,
+      "ilkKod": "ENG.11.8.L1"
+     }
+    ]
+   },
+   {
+    "dersKodu": "din",
+    "ders": "Din Kültürü ve Ahlak Bilgisi",
+    "program": "maarif",
+    "temalar": [
+     {
+      "id": "t149",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Kader, İrade ve Sorumluluk",
+      "saat": 14,
+      "n": 3,
+      "ilkKod": "DKAB.11.1.1"
+     },
+     {
+      "id": "t150",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Din, Felsefe, Bilim ve Sanat",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.11.2.1"
+     },
+     {
+      "id": "t151",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "İslam Medeniyeti ve Gönül Coğrafyamız",
+      "saat": 14,
+      "n": 4,
+      "ilkKod": "DKAB.11.3.1"
+     },
+     {
+      "id": "t152",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "İnançla İlgili Meseleler",
+      "saat": 16,
+      "n": 4,
+      "ilkKod": "DKAB.11.4.1"
+     },
+     {
+      "id": "t153",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Yahudilik ve Hristiyanlık",
+      "saat": 10,
+      "n": 1,
+      "ilkKod": "DKAB.11.5.1"
+     }
+    ]
+   }
+  ],
+  "12": [
+   {
+    "dersKodu": "edebiyat",
+    "ders": "Türk Dili ve Edebiyatı",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e12-edebiyat-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Giriş"
+     },
+     {
+      "id": "e12-edebiyat-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Hikâye"
+     },
+     {
+      "id": "e12-edebiyat-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Şiir"
+     },
+     {
+      "id": "e12-edebiyat-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Roman"
+     },
+     {
+      "id": "e12-edebiyat-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Tiyatro"
+     },
+     {
+      "id": "e12-edebiyat-6",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Deneme"
+     },
+     {
+      "id": "e12-edebiyat-7",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Söylev (Nutuk)"
+     }
+    ]
+   },
+   {
+    "dersKodu": "matematik",
+    "ders": "Matematik",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e12-matematik-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Üstel ve Logaritmik Fonksiyonlar"
+     },
+     {
+      "id": "e12-matematik-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Diziler"
+     },
+     {
+      "id": "e12-matematik-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Trigonometri"
+     },
+     {
+      "id": "e12-matematik-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Dönüşümler"
+     },
+     {
+      "id": "e12-matematik-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Türev"
+     },
+     {
+      "id": "e12-matematik-6",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "İntegral"
+     },
+     {
+      "id": "e12-matematik-7",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Çemberin Analitik İncelenmesi"
+     }
+    ]
+   },
+   {
+    "dersKodu": "fizik",
+    "ders": "Fizik",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e12-fizik-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Çembersel Hareket"
+     },
+     {
+      "id": "e12-fizik-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Basit Harmonik Hareket"
+     },
+     {
+      "id": "e12-fizik-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Dalga Mekaniği"
+     },
+     {
+      "id": "e12-fizik-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Atom Fiziğine Giriş ve Radyoaktivite"
+     },
+     {
+      "id": "e12-fizik-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Modern Fizik"
+     },
+     {
+      "id": "e12-fizik-6",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Modern Fiziğin Teknolojideki Uygulamaları"
+     }
+    ]
+   },
+   {
+    "dersKodu": "kimya",
+    "ders": "Kimya",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e12-kimya-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Kimya ve Elektrik"
+     },
+     {
+      "id": "e12-kimya-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Karbon Kimyasına Giriş"
+     },
+     {
+      "id": "e12-kimya-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Organik Bileşikler"
+     },
+     {
+      "id": "e12-kimya-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Enerji Kaynakları ve Bilimsel Gelişmeler"
+     }
+    ]
+   },
+   {
+    "dersKodu": "biyoloji",
+    "ders": "Biyoloji",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e12-biyoloji-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Genden Proteine"
+     },
+     {
+      "id": "e12-biyoloji-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Canlılarda Enerji Dönüşümleri"
+     },
+     {
+      "id": "e12-biyoloji-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Bitki Biyolojisi"
+     },
+     {
+      "id": "e12-biyoloji-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Canlılar ve Çevre"
+     }
+    ]
+   },
+   {
+    "dersKodu": "inkilap",
+    "ders": "T.C. İnkılap Tarihi ve Atatürkçülük",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e12-inkilap-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "20. Yüzyıl Başlarında Osmanlı Devleti ve Dünya"
+     },
+     {
+      "id": "e12-inkilap-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Millî Mücadele"
+     },
+     {
+      "id": "e12-inkilap-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Atatürkçülük ve Türk İnkılabı"
+     },
+     {
+      "id": "e12-inkilap-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "İki Savaş Arasındaki Dönemde Türkiye ve Dünya"
+     },
+     {
+      "id": "e12-inkilap-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "II. Dünya Savaşı Sürecinde Türkiye ve Dünya"
+     },
+     {
+      "id": "e12-inkilap-6",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "II. Dünya Savaşı Sonrasında Türkiye ve Dünya"
+     },
+     {
+      "id": "e12-inkilap-7",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "Toplumsal Devrim Çağında Dünya ve Türkiye"
+     },
+     {
+      "id": "e12-inkilap-8",
+      "no": "8",
+      "tur": "Ünite",
+      "ad": "21. Yüzyılın Eşiğinde Türkiye ve Dünya"
+     }
+    ]
+   },
+   {
+    "dersKodu": "cografya",
+    "ders": "Coğrafya",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e12-cografya-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Doğal Sistemler"
+     },
+     {
+      "id": "e12-cografya-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Beşerî Sistemler"
+     },
+     {
+      "id": "e12-cografya-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Küresel Ortam: Bölgeler ve Ülkeler"
+     },
+     {
+      "id": "e12-cografya-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Çevre ve Toplum"
+     }
+    ]
+   },
+   {
+    "dersKodu": "ingilizce",
+    "ders": "İngilizce",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e12-ingilizce-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "Music"
+     },
+     {
+      "id": "e12-ingilizce-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Friendship"
+     },
+     {
+      "id": "e12-ingilizce-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "Human Rights"
+     },
+     {
+      "id": "e12-ingilizce-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Coming Soon"
+     },
+     {
+      "id": "e12-ingilizce-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Psychology"
+     },
+     {
+      "id": "e12-ingilizce-6",
+      "no": "6",
+      "tur": "Ünite",
+      "ad": "Favors"
+     },
+     {
+      "id": "e12-ingilizce-7",
+      "no": "7",
+      "tur": "Ünite",
+      "ad": "News Stories"
+     },
+     {
+      "id": "e12-ingilizce-8",
+      "no": "8",
+      "tur": "Ünite",
+      "ad": "Alternative Energy"
+     },
+     {
+      "id": "e12-ingilizce-9",
+      "no": "9",
+      "tur": "Ünite",
+      "ad": "Technology"
+     },
+     {
+      "id": "e12-ingilizce-10",
+      "no": "10",
+      "tur": "Ünite",
+      "ad": "Manners"
+     }
+    ]
+   },
+   {
+    "dersKodu": "din",
+    "ders": "Din Kültürü ve Ahlak Bilgisi",
+    "program": "2018",
+    "temalar": [
+     {
+      "id": "e12-din-1",
+      "no": "1",
+      "tur": "Ünite",
+      "ad": "İslam ve Bilim"
+     },
+     {
+      "id": "e12-din-2",
+      "no": "2",
+      "tur": "Ünite",
+      "ad": "Anadolu'da İslam"
+     },
+     {
+      "id": "e12-din-3",
+      "no": "3",
+      "tur": "Ünite",
+      "ad": "İslam Düşüncesinde Tasavvufi Yorumlar"
+     },
+     {
+      "id": "e12-din-4",
+      "no": "4",
+      "tur": "Ünite",
+      "ad": "Güncel Dinî Meseleler"
+     },
+     {
+      "id": "e12-din-5",
+      "no": "5",
+      "tur": "Ünite",
+      "ad": "Hint ve Çin Dinleri"
+     }
+    ]
+   }
+  ]
+ }
+}

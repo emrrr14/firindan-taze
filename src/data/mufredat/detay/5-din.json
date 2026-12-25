@@ -1,0 +1,99 @@
+{
+ "t53": {
+  "icerik": "Evrendeki Mükemmel Düzen; Allah’ın Varlığı ve Birliği; Allah’ın Güzel İsimleri; Bir Sure Öğreniyorum: İhlas Suresi",
+  "cikti": [
+   {
+    "kod": "DKAB.5.1.1",
+    "metin": "Evrendeki mükemmel düzene ilişkin akıl yürütebilme"
+   },
+   {
+    "kod": "DKAB.5.1.2",
+    "metin": "Evrendeki mükemmel düzeni gözlem yoluyla fark edip Allah’ın (cc) varlığı ve birliğini gözleme dayalı tahmin edebilme"
+   },
+   {
+    "kod": "DKAB.5.1.3",
+    "metin": "Allah’ın (cc) güzel isimleri hakkında bilgi toplayabilme"
+   },
+   {
+    "kod": "DKAB.5.1.4",
+    "metin": "İhlas suresini ve bu surenin anlamını okuyarak yorumlayabilme"
+   }
+  ]
+ },
+ "t59": {
+  "icerik": "Allah’ın Huzurunda Olmak: Namaz; Namazın Kılınışı; Namazın İnsana Kazandırdıkları; Bir Dua Öğreniyorum: Tahiyyat Duası",
+  "cikti": [
+   {
+    "kod": "DKAB.5.2.1",
+    "metin": "Namaz ibadetini özetleyebilme"
+   },
+   {
+    "kod": "DKAB.5.2.2",
+    "metin": "Namazın kılınışını gözlemleyebilme"
+   },
+   {
+    "kod": "DKAB.5.2.3",
+    "metin": "Namazın insan hayatına etkileri hakkında düşünebilme"
+   },
+   {
+    "kod": "DKAB.5.2.4",
+    "metin": "Tahiyyat duasını ve bu duanın anlamını okuyarak yorumlayabilme"
+   }
+  ]
+ },
+ "t64": {
+  "icerik": "Kur’an-ı Kerim’in İç Düzeni; Kur’an-ı Kerim’in Temel Özellikleri; Kur’an-ı Kerim’in Ana Konuları; Bir Sure Öğreniyorum: Kevser Suresi",
+  "cikti": [
+   {
+    "kod": "DKAB.5.3.1",
+    "metin": "Kur’an-ı Kerim’in iç düzenini çözümleyebilme"
+   },
+   {
+    "kod": "DKAB.5.3.2",
+    "metin": "Kur’an-ı Kerim’in temel özellikleri hakkında bilgi toplayabilme"
+   },
+   {
+    "kod": "DKAB.5.3.3",
+    "metin": "Kuran-ı Kerim’in ana konularını sınıflandırabilme"
+   },
+   {
+    "kod": "DKAB.5.3.4",
+    "metin": "Kevser suresini ve bu surenin anlamını okuyarak yorumlayabilme"
+   }
+  ]
+ },
+ "t70": {
+  "icerik": "Allah’ın Elçileri: Peygamberler; Kur’an-ı Kerim’den Öğütler: Peygamber Kıssaları; Bir Sure Öğreniyorum: Kureyş Suresi",
+  "cikti": [
+   {
+    "kod": "DKAB.5.4.1",
+    "metin": "Peygamberlik hakkında akıl yürütebilme"
+   },
+   {
+    "kod": "DKAB.5.4.2",
+    "metin": "Peygamber kıssalarında verilen öğütleri sentezleyebilme"
+   },
+   {
+    "kod": "DKAB.5.4.3",
+    "metin": "Kureyş suresini ve bu surenin anlamını okuyarak yorumlayabilme"
+   }
+  ]
+ },
+ "t71": {
+  "icerik": "Dinin Mimarimize Etkisi; Camileri Tanıyalım; Kültürümüzden Cami Örnekleri",
+  "cikti": [
+   {
+    "kod": "DKAB.5.5.1",
+    "metin": "Dinin mimarimize etkisini çözümleyebilme"
+   },
+   {
+    "kod": "DKAB.5.5.2",
+    "metin": "Camilerin bölümlerini tanıyabilme"
+   },
+   {
+    "kod": "DKAB.5.5.3",
+    "metin": "Kültürümüzde yer alan cami örneklerini karşılaştırabilme"
+   }
+  ]
+ }
+}

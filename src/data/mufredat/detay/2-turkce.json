@@ -1,0 +1,474 @@
+{
+ "t353": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.2.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.2.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.2.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.K.2.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.2.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.2.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.2.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.2.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.2.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.Y.2.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.2.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.2.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ },
+ "t357": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.2.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.2.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.2.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.K.2.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.2.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.2.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.2.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.2.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.2.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.Y.2.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.2.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.2.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ },
+ "t373": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerilerine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.2.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.2.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.2.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.K.2.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.2.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.2.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.K.2.5",
+    "metin": "Konuşma sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.O.2.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.2.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.2.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.Y.2.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.2.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.2.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ },
+ "t374": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.2.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.2.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.2.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.D.2.4",
+    "metin": "Dinleme/izleme sürecine etki eden durumları gözden geçirebilme"
+   },
+   {
+    "kod": "T.D.2.5",
+    "metin": "Dinleme/izleme sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.K.2.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.2.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.2.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.2.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.2.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.2.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.O.2.4",
+    "metin": "Okuma sürecine etki eden durumları gözden geçirebilme"
+   },
+   {
+    "kod": "T.Y.2.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.2.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.2.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.Y.2.5",
+    "metin": "Yazma sürecini değerlendirebilme"
+   }
+  ]
+ },
+ "t378": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.2.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.2.2",
+    "metin": "Dinledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.2.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.K.2.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.2.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.2.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.2.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.2.2",
+    "metin": "Okumaları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.2.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.Y.2.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.2.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.2.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.Y.2.4",
+    "metin": "Yazma sürecine etki eden durumları gözden geçirebilme"
+   }
+  ]
+ },
+ "t380": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.2.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.2.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.2.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.K.2.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.2.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.2.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.K.2.4",
+    "metin": "Konuşma sürecine etki eden durumları gözden geçirebilme"
+   },
+   {
+    "kod": "T.O.2.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.2.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.2.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.Y.2.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.2.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.2.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ },
+ "t382": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.2.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "TD.2.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.2.3",
+    "metin": "Dinledikleri/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.K.2.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.2.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.2.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.2.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.2.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.2.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.O.2.5",
+    "metin": "Okuma sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.Y.2.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.2.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.2.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ },
+ "t385": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.2.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.2.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.2.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.D.2.5",
+    "metin": "Dinleme/izleme sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.K.2.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.2.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.2.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.K.2.5",
+    "metin": "Konuşma sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.O.2.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.2.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.2.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.O.2.4",
+    "metin": "Okuma sürecine etki eden durumları gözden geçirebilme"
+   },
+   {
+    "kod": "T.O.2.5",
+    "metin": "Okuma sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.Y.2.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.2.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.2.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ }
+}

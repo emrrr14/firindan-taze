@@ -1,0 +1,145 @@
+{
+ "t367": {
+  "icerik": "Gökyüzündeki Komşumuz: Güneş; Gökyüzündeki Komşumuz: Ay; Dünya’mız ve Gökyüzündeki Komşularımız",
+  "cikti": [
+   {
+    "kod": "FB.5.1.1",
+    "metin": "Güneş’in yapısı ve dönme hareketi ile ilgili bilgi toplayabilme"
+   },
+   {
+    "kod": "FB.5.1.2",
+    "metin": "Ay’ın özellikleri, dönme ve dolanma hareketleri ile ilgili bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "FB.5.1.3",
+    "metin": "Ay’ın evrelerini temsil eden bilimsel model oluşturabilme"
+   },
+   {
+    "kod": "FB.5.1.4",
+    "metin": "Güneş, Dünya ve Ay’ın birbirlerine göre hareketlerini ve hacimsel büyüklüklerini temsil eden bilimsel model oluşturabilme"
+   }
+  ]
+ },
+ "t368": {
+  "icerik": "Kuvvet ve Kuvvetin Ölçülmesi; Kütle ve Ağırlık İlişkisi; Sürtünme Kuvveti",
+  "cikti": [
+   {
+    "kod": "FB.5.2.1",
+    "metin": "Kuvveti büyüklüğü ile operasyonel tanımlayabilme"
+   },
+   {
+    "kod": "FB.5.2.2",
+    "metin": "Basit araç gereçle bilimsel bir dinamometre modeli oluşturabilme"
+   },
+   {
+    "kod": "FB.5.2.3",
+    "metin": "Kütle ve ağırlık kavramlarını karşılaştırabilme"
+   },
+   {
+    "kod": "FB.5.2.4",
+    "metin": "Sürtünme kuvvetinin çeşitli ortamlardaki etkilerine yönelik tümevarımsal akıl yürütebilme"
+   }
+  ]
+ },
+ "t388": {
+  "icerik": "Hücre ve Organelleri; Destek ve Hareket Sistemi",
+  "cikti": [
+   {
+    "kod": "FB.5.3.1",
+    "metin": "Bitki ve hayvan hücrelerini temel kısımları ve özellikleri açısından karşılaştırabilme"
+   },
+   {
+    "kod": "FB.5.3.2",
+    "metin": "Hücre-doku-organ-sistem-organizma kavramlarını yapılandırabilme"
+   },
+   {
+    "kod": "FB.5.3.3",
+    "metin": "Destek ve hareket sistemine ait yapıları sınıflandırabilme"
+   },
+   {
+    "kod": "FB.5.3.4",
+    "metin": "Destek ve hareket sisteminin sağlığı için yapılması gerekenler konusunda bilgi toplayabilme"
+   }
+  ]
+ },
+ "t399": {
+  "icerik": "Işığın Yayılması; Maddenin Işık Geçirgenliği; Tam Gölgenin Oluşumu",
+  "cikti": [
+   {
+    "kod": "FB.5.4.1",
+    "metin": "Bir kaynaktan çıkan ışığın her yönde doğrusal bir yol izlediğini bilimsel olarak gözlemleyebilme"
+   },
+   {
+    "kod": "FB.5.4.2",
+    "metin": "Maddeleri ışığı geçirme durumlarına göre sınıflandırabilme"
+   },
+   {
+    "kod": "FB.5.4.3",
+    "metin": "Tam gölgeyi bilimsel olarak gözlemleyebilme"
+   }
+  ]
+ },
+ "t404": {
+  "icerik": "Maddenin Tanecikli Yapısı; Isı ve Sıcaklık; Maddenin Hâl Değişimi; Madde ve Isı",
+  "cikti": [
+   {
+    "kod": "FB.5.5.1",
+    "metin": "Maddeleri tanecikli, boşluklu ve hareketli yapısına göre sınıflandırabilme"
+   },
+   {
+    "kod": "FB.5.5.2",
+    "metin": "Isı ve sıcaklık kavramlarını karşılaştırabilme"
+   },
+   {
+    "kod": "FB.5.5.3",
+    "metin": "Sıcaklığı farklı olan sıvıların karıştırılması sonucu ısı alışverişi olduğuna yönelik bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "FB.5.5.4",
+    "metin": "Maddenin ısı etkisiyle hâl değiştirebileceğini bilimsel gözleme dayalı tahmin edebilme"
+   },
+   {
+    "kod": "FB.5.5.5",
+    "metin": "Maddeleri ısı iletimi bakımından sınıflandırabilme"
+   },
+   {
+    "kod": "FB.5.5.6",
+    "metin": "Isı yalıtımını gösteren bilimsel model oluşturabilme"
+   }
+  ]
+ },
+ "t407": {
+  "icerik": "Devre Elemanlarının Sembolleri ve Devre Şeması; Basit Bir Elektrik Devresinde Ampul Parlaklığını Etkileyen Değişkenler",
+  "cikti": [
+   {
+    "kod": "FB.5.6.1",
+    "metin": "Bir elektrik devresindeki elemanları sembollerinin olup olmamasına göre sınıflandırabilme"
+   },
+   {
+    "kod": "FB.5.6.2",
+    "metin": "Şemasını çizdiği elektrik devresine uygun deney yapabilme"
+   },
+   {
+    "kod": "FB.5.6.3",
+    "metin": "Bir elektrik devresindeki ampul parlaklığını etkileyen değişkenlerin neler olduğuna ilişkin hipotez oluşturabilme"
+   }
+  ]
+ },
+ "t408": {
+  "icerik": "Evsel Atıklar ve Geri Dönüşüm",
+  "cikti": [
+   {
+    "kod": "FB.5.7.1",
+    "metin": "Evsel atıklarda geri dönüştürülebilen ve dönüştürülemeyen maddeleri sınıflandırabilme"
+   },
+   {
+    "kod": "FB.5.7.2",
+    "metin": "Kaynakların etkili kullanımı konusunda geri dönüşümün önemli olduğuna yönelik bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "FB.5.7.3",
+    "metin": "Yakın çevresinde atık yönetiminin uygulanabilirliğine ilişkin deneyimlerini yansıtabilme"
+   }
+  ]
+ }
+}

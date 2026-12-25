@@ -1,0 +1,101 @@
+{
+ "t138": {
+  "icerik": "Kimyasal Tepkimeler: Kimyasal Değişimin Göstergeleri, Kimyasal Tepkimelerin Oluşumu, Kimyasal Tepkime Türleri, Mol Kavramı, Kimyasal Tepkime Denklemlerinin Denkleştirilmesi, Kimyasal (Stokiyometrik) Hesaplamalar; Gazlar: Gazların Özellikleri ve Kinetik Moleküler Teori, Gaz Yasaları, İdeal Gaz Yasası, Graham Difüzyon ve Efüzyon Yasası",
+  "cikti": [
+   {
+    "kod": "KİM.10.1.1",
+    "metin": "Kimyasal değişimlere ilişkin kanıtları belirlemeye yönelik bilimsel gözlem yapabilme"
+   },
+   {
+    "kod": "KİM.10.1.2",
+    "metin": "Kimyasal tepkimelerin oluşumunu açıklamak için bilimsel model oluşturabilme"
+   },
+   {
+    "kod": "KİM.10.1.3",
+    "metin": "Kimyasal tepkime türlerinin oluşum sürecine ilişkin bilimsel gözlem yapabilme"
+   },
+   {
+    "kod": "KİM.10.1.4",
+    "metin": "Mol kavramına ilişkin operasyonel tanımlama yapabilme"
+   },
+   {
+    "kod": "KİM.10.1.5",
+    "metin": "Saf maddelerin ölçülebilir özellikleri arasındaki ilişkileri belirlemeye yönelik tümdengelimsel akıl yürütebilme"
+   },
+   {
+    "kod": "KİM.10.1.6",
+    "metin": "Kimyasal tepkime denklemlerinde tanecik sayılarının tutarsızlıklarına ilişkin çelişkiyi giderebilme"
+   },
+   {
+    "kod": "KİM.10.1.7",
+    "metin": "Kimyasal tepkimelerde stokiyometrik ilişkilere yönelik tümdengelimsel akıl yürütebilme"
+   },
+   {
+    "kod": "KİM.10.1.8",
+    "metin": "Gazların özelliklerine ilişkin bilimsel gözlem yapabilme"
+   },
+   {
+    "kod": "KİM.10.1.9",
+    "metin": "Gazların özellikleri arasındaki ilişkileri bilimsel sorgulayabilme"
+   },
+   {
+    "kod": "KİM.10.1.10",
+    "metin": "İdeal gaz denklemini tümevarımsal akıl yürütme yoluyla oluşturabilme"
+   },
+   {
+    "kod": "KİM.10.1.11",
+    "metin": "Gazların farklı ortamlarda yayılmasına ilişkin deney yapabilme"
+   }
+  ]
+ },
+ "t159": {
+  "icerik": "Çözeltiler: Çözünme Süreci, Maddelerin Birbiri İçindeki Çözünebilirliği, Çözünme Olayının Sınıflandırılması, Çözünürlük, Çözünürlüğe Etki Eden Faktörler (Sıcaklık, Basınç ve Madde Cinsi), Çözeltilerin Sınıflandırılması, Derişim Birimleri (Molarite ve ppm), Koligatif Özellikler (Kaynama Noktası Yükselmesi ve Donma Noktası Düşmesi)",
+  "cikti": [
+   {
+    "kod": "KİM.10.2.1",
+    "metin": "Çözünme sürecine ilişkin bilimsel model oluşturabilme"
+   },
+   {
+    "kod": "KİM.10.2.2",
+    "metin": "Farklı maddelerin birbiri içinde çözünebilirliğini kanıt kullanarak açıklayabilme"
+   },
+   {
+    "kod": "KİM.10.2.3",
+    "metin": "Çözünme olayını sınıflandırabilme"
+   },
+   {
+    "kod": "KİM.10.2.4",
+    "metin": "Çözünürlük kavramına ilişkin operasyonel tanımlama yapabilme"
+   },
+   {
+    "kod": "KİM.10.2.5",
+    "metin": "Çözünürlüğe etki eden faktörleri belirlemeye yönelik kanıt kullanabilme"
+   },
+   {
+    "kod": "KİM.10.2.6",
+    "metin": "Çözeltileri sınıflandırabilme"
+   },
+   {
+    "kod": "KİM.10.2.7",
+    "metin": "Çözeltilerin molar derişimine ilişkin tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "KİM.10.2.8",
+    "metin": "Çözünen maddenin tanecik sayısının çözeltilerin kaynama ve donma noktasına etkisini belirlemeye yönelik hipotez oluşturabilme"
+   }
+  ]
+ },
+ "t160": {
+  "icerik": "Yeşil Kimya, Çevresel ve Ekolojik Sürdürülebilirlik: Makro ve Mikro Ölçekli Deneyler, Atmosferdeki Tepkimeler ve Küresel Sorunlar",
+  "cikti": [
+   {
+    "kod": "KİM.10.3.1",
+    "metin": "Kimya dersinde mikro ölçekli deney tercih etmenin sonuçlarını ekosistem açısından değerlendirebilme"
+   },
+   {
+    "kod": "KİM.10.3.2",
+    "metin": "Kimyasal tepkimeler sonucunda atmosferin doğasındaki değişimin ekosisteme etkilerine yönelik problem çözebilme"
+   }
+  ]
+ }
+}

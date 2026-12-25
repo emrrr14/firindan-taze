@@ -1,0 +1,68 @@
+{
+ "t2": {
+  "icerik": "Yaşam Bilimi: Biyoloji; Biyolojinin Önemi, Biyoloji Biliminin Gelişimindeki Dönüm Noktaları, Bilimin Doğası, Bilimsel Araştırma Süreçleri, Bilim Etiği, Canlıların Ortak Özellikleri (Hücresel Yapı, Organizasyon, Beslenme, Enerji Üretimi ve Tüketimi, Boşaltım, Büyüme ve Gelişme, Metabolizma, Uyarılara Tepki, Homeostazi, Üreme, Varyasyon ve Adaptasyon); Temel Bileşenler; İnorganik Moleküller (Su, Mineraller), Organik Moleküller (Karbohidratlar [Monosakkaritler (Riboz, Deoksiriboz, Fruktoz, Glikoz, Galaktoz)], Disakkaritler (Sükroz, Maltoz, Laktoz), Polisakkaritler (Glikojen, Nişasta, Selüloz, Kitin), Lipitler (Yağ Asitleri, Trigliseritler, Fosfolipitler, Steroitler), Proteinler (Amino Asitlerin Yapısı, Enzimler (Basit ve Bileşik Enzimler, Aktivasyon Enerjisi, Enzim-Substrat İlişkisi, Enzimatik Reaksiyonlara Etki Eden Faktörler), Nükleik Asitler (DNA ve RNA’nın Yapısı), Vitaminler (Yağda Çözünen Vitaminler, Suda Çözünen Vitaminler)",
+  "cikti": [
+   {
+    "kod": "BİY.9.1.1",
+    "metin": "Biyolojideki dönüm noktalarının insan hayatına katkılarını sorgulayabilme"
+   },
+   {
+    "kod": "BİY.9.1.2",
+    "metin": "Bilimsel araştırma süreçlerinde bilimin doğasını yorumlayabilme"
+   },
+   {
+    "kod": "BİY.9.1.3",
+    "metin": "Bilimsel araştırmaların bilim etiğine uygunluğu ile ilgili bilgi toplayabilme"
+   },
+   {
+    "kod": "BİY.9.1.4",
+    "metin": "Çevresindeki canlıların özelliklerini bilimsel olarak gözlemleyebilme"
+   },
+   {
+    "kod": "BİY.9.1.5",
+    "metin": "İnorganik moleküllerin önemi hakkında bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "BİY.9.1.6",
+    "metin": "Organik moleküllerin yapısı ve çeşitleriyle ilgili bilgi toplayabilme"
+   },
+   {
+    "kod": "BİY.9.1.7",
+    "metin": "Besinlerin yapısında karbohidrat, lipit ve protein varlığının belirlenmesiyle ilgili deney yapabilme"
+   },
+   {
+    "kod": "BİY.9.1.8",
+    "metin": "pH ve sıcaklığın enzim aktivitesini etkilediğini gösteren deney yapabilme"
+   }
+  ]
+ },
+ "t3": {
+  "icerik": "Hücrenin Organizasyonu; Prokaryot ve Ökaryot Hücre, Hücre Zarı, Sitoplazma, Sitoplazmik Yapılar, Organeller ve Çekirdek, Hücre Zarından Madde Geçişleri (Pasif Taşıma, Basit Difüzyon, Kolaylaştırılmış Difüzyon, Ozmoz, Aktif Taşıma, Endositoz, Ekzositoz); Sınıflandırma ve Biyoçeşitlilik; Sınıflandırmada Temel Yaklaşımlar ve Modern Sınıflandırma (Linne ve İkili Adlandırma, Sınıflandırma Kategorileri), Üç Üst Âlem (Domain) Sisteminde Yer Alan Canlılar ve Genel Özellikleri [Bakteriler, Arkeler, Ökaryotlar (Protistler, Bitkiler, Mantarlar, Hayvanlar)], Biyoçeşitlilik",
+  "cikti": [
+   {
+    "kod": "BİY.9.2.1",
+    "metin": "Hücre alt birimlerini ve bu birimlerin işlevleri arasındaki ilişkileri çözümleyebilme"
+   },
+   {
+    "kod": "BİY.9.2.2",
+    "metin": "Hücre zarından madde geçişlerini sınıflandırabilme"
+   },
+   {
+    "kod": "BİY.9.2.3",
+    "metin": "Küçük moleküllerin hücre zarından pasif geçişi ile ilgili deney yapabilme"
+   },
+   {
+    "kod": "BİY.9.2.4",
+    "metin": "Canlıları sınıflandırabilme"
+   },
+   {
+    "kod": "BİY.9.2.5",
+    "metin": "Üç üst âlem (domain) sisteminde yer alan canlıların özellikleri ile ilgili çıkarım yapabilme a) Üç üst âlem (domain) sisteminde yer alan canlıların özellikleri ile ilgili bilgilerinden hareketle varsayımda bulunur"
+   },
+   {
+    "kod": "BİY.9.2.6",
+    "metin": "Biyoçeşitliliği oluşturan unsurlarla ilgili bilimsel çıkarım yapabilme"
+   }
+  ]
+ }
+}

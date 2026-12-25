@@ -1,0 +1,486 @@
+{
+ "t354": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.3.1",
+    "metin": "Dinlemeyi/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.3.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.3.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.K.3.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.3.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.3.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.3.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.3.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.3.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.Y.3.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.3.3",
+    "metin": "Yazma kurallarını uygulayabilme b) Yazılarında sözcükleri yerinde ve anlamına uygun kullanır"
+   }
+  ]
+ },
+ "t360": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.3.1",
+    "metin": "Dinlemeyi/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.3.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.3.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.K.3.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.3.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.3.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.3.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.3.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.3.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.Y.3.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.3.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.3.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ },
+ "t381": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.3.1",
+    "metin": "Dinlemeyi/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.3.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.3.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.D.3.5",
+    "metin": "Dinleme/izleme sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.K.3.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.3.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.3.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.K.3.5",
+    "metin": "Konuşma sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.O.3.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.3.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.3.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.O.3.5",
+    "metin": "Okuma sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.Y.3.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.3.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.3.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ },
+ "t387": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.3.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.3.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.3.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.K.3.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.3.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.3.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.3.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.3.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.3.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.Y.3.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.3.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.3.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.Y.3.5",
+    "metin": "Yazma sürecini değerlendirebilme"
+   }
+  ]
+ },
+ "t391": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.3.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.3.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.3.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.K.3.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.3.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.3.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.3.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.3.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.3.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.Y.3.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.3.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.3.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ },
+ "t395": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.3.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.3.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.3.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.D.3.4",
+    "metin": "Dinleme/izleme sürecine etki eden durumları gözden geçirebilme"
+   },
+   {
+    "kod": "T.D.3.5",
+    "metin": "Dinleme/izleme sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.K.3.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.3.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.3.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.3.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.3.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.3.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.O.3.5",
+    "metin": "Okuma sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.Y.3.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.3.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.3.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ },
+ "t396": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.3.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.3.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.3.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.D.3.4",
+    "metin": "Dinleme/izleme sürecine etki eden durumları gözden geçirebilme"
+   },
+   {
+    "kod": "T.D.3.5",
+    "metin": "Dinleme/izleme sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.K.3.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.3.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.3.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.O.3.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.3.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.3.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.Y.3.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.3.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.3.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   }
+  ]
+ },
+ "t393": {
+  "icerik": "Bu temadaki etkinlikler ve metinler aracılığı ile dinleme/izleme, konuşma, okuma, yazma becerisine ait öğrenme çıktılarının kazandırılması beklenmektedir.",
+  "cikti": [
+   {
+    "kod": "T.D.3.1",
+    "metin": "Dinleme/izlemeyi yönetebilme"
+   },
+   {
+    "kod": "T.D.3.2",
+    "metin": "Dinledikleri/izledikleri ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.D.3.3",
+    "metin": "Dinlediklerini/izlediklerini çözümleyebilme"
+   },
+   {
+    "kod": "T.D.3.4",
+    "metin": "Dinleme/izleme sürecine etki eden durumları gözden geçirebilme"
+   },
+   {
+    "kod": "T.D.3.5",
+    "metin": "Dinleme/izleme sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.K.3.1",
+    "metin": "Konuşmalarını yönetebilme"
+   },
+   {
+    "kod": "T.K.3.2",
+    "metin": "Konuşmalarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.3.3",
+    "metin": "Konuşma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.K.3.4",
+    "metin": "Konuşma sürecine etki eden durumları gözden geçirebilme"
+   },
+   {
+    "kod": "T.K.3.5",
+    "metin": "Konuşma sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.O.3.1",
+    "metin": "Okuma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.O.3.2",
+    "metin": "Okudukları ile ilgili anlam oluşturabilme"
+   },
+   {
+    "kod": "T.O.3.3",
+    "metin": "Okuduklarını çözümleyebilme"
+   },
+   {
+    "kod": "T.O.3.4",
+    "metin": "Okuma sürecine etki eden durumları gözden geçirebilme"
+   },
+   {
+    "kod": "T.O.3.5",
+    "metin": "Okuma sürecini değerlendirebilme"
+   },
+   {
+    "kod": "T.Y.3.1",
+    "metin": "Yazılı anlatım becerilerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.3.2",
+    "metin": "Yazılarında içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.3.3",
+    "metin": "Yazma kurallarını uygulayabilme"
+   },
+   {
+    "kod": "T.Y.3.4",
+    "metin": "Yazma sürecine etki eden durumları gözden geçirebilme"
+   }
+  ]
+ }
+}

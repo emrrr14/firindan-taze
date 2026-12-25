@@ -10,7 +10,8 @@ export type Mesaj = z.infer<typeof MesajSema>;
 
 export const SohbetIstekSema = z.object({
   sinif: z.number().int().min(1).max(12),
-  konu: z.string().trim().min(2).max(80),
+  temaId: z.string().min(2).max(40),
+  ciktiKodu: z.string().min(1).max(24).optional(),
   mesajlar: z.array(MesajSema).min(1).max(12),
 });
 export type SohbetIstek = z.infer<typeof SohbetIstekSema>;

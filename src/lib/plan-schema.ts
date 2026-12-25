@@ -68,18 +68,32 @@ export type Yama = z.infer<typeof YamaSema>;
 
 export const SureSema = z.union([z.literal(40), z.literal(80)]);
 
+const TemaIdSema = z.string().min(2).max(40);
+const CiktiKoduSema = z.string().min(1).max(24);
+
+// What a saved plan was made for. A plan saved before the programme picker has no theme id.
 export const PlanGirdiSema = z.object({
   sinif: z.number().int().min(1).max(12),
-  konu: z.string().trim().min(2).max(80),
+  konu: z.string().trim().min(2).max(120),
   ders: z.string().trim().max(40).optional(),
+  dersKodu: z.string().max(20).optional(),
+  temaId: TemaIdSema.optional(),
+  ciktiKodu: CiktiKoduSema.optional(),
   sure: SureSema,
 });
 export type PlanGirdi = z.infer<typeof PlanGirdiSema>;
 
-export const DersPlaniIstekSema = PlanGirdiSema.extend({
-  sadece: BlokIdSema.optional(),
-  plan: GevsekPlanSema.optional(),
-}).refine((d) => (d.sadece === undefined) === (d.plan === undefined), {
+// The request names the theme only; the server reads the programme text from its own data.
+export const DersPlaniIstekSema = z
+  .object({
+    sinif: z.number().int().min(1).max(12),
+    temaId: TemaIdSema,
+    ciktiKodu: CiktiKoduSema.optional(),
+    sure: SureSema,
+    sadece: BlokIdSema.optional(),
+    plan: GevsekPlanSema.optional(),
+  })
+  .refine((d) => (d.sadece === undefined) === (d.plan === undefined), {
   message: "sadece ve plan birlikte gönderilmelidir.",
 });
 export type DersPlaniIstek = z.infer<typeof DersPlaniIstekSema>;

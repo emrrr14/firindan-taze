@@ -1,0 +1,644 @@
+{
+ "t104": {
+  "icerik": "Türkçenin Anlam Zenginliği; Türkçenin Anlatım Gücü; Bilim ve Kültür Dili Olarak Türkçe; Türkçenin Söz Varlığı; Materyal Seçimlerini Yönetebilme; Strateji, Yöntem ve Teknik Seçimlerini Yönetebilme; Anahtar Kelime; Yüzey Anlam; Sesin Uygun Şekilde Kullanımı; Kendini Uyarlama (Öz Yansıtma)",
+  "cikti": [
+   {
+    "kod": "T.D.6.1",
+    "metin": "Dinlemede/izlemede materyal seçimini yönetebilme"
+   },
+   {
+    "kod": "T.D.6.2",
+    "metin": "Dinlemede/izlemede strateji ve yöntem seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.D.6.4",
+    "metin": "Dinlediğinde/izlediğinde geçen anlamını bilmediği söz varlığı unsurlarının anlamını tahmin edebilme"
+   },
+   {
+    "kod": "T.D.6.5",
+    "metin": "Dinlediğinin/izlediğinin yüzey anlamını belirleyebilme"
+   },
+   {
+    "kod": "T.D.6.15",
+    "metin": "Bilgilendirici metinde anahtar kelimeleri belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.D.6.19",
+    "metin": "Dinlediğinden/izlediğinden hareketle söz varlığını geliştirmeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.D.6.25",
+    "metin": "Dinleme/izleme sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.O.6.1",
+    "metin": "Okumada materyal seçimini yönetebilme"
+   },
+   {
+    "kod": "T.O.6.2",
+    "metin": "Sesli ve sessiz okurken akıcı okuma unsurlarını yönetebilme"
+   },
+   {
+    "kod": "T.O.6.3",
+    "metin": "Okumada strateji ve yöntem seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.O.6.4",
+    "metin": "Okuyacağı metnin içeriğine yönelik tahminde bulunabilme"
+   },
+   {
+    "kod": "T.O.6.5",
+    "metin": "Metinde geçen anlamını bilmediği söz varlığı unsurlarının anlamını tahmin edebilme"
+   },
+   {
+    "kod": "T.O.6.6",
+    "metin": "Metnin yüzey anlamını belirleyebilme"
+   },
+   {
+    "kod": "T.O.6.16",
+    "metin": "Bilgilendirici metinde anahtar kelimeleri belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.O.6.21",
+    "metin": "Metinden hareketle söz varlığını geliştirmeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.O.6.27",
+    "metin": "Okuma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.K.6.1",
+    "metin": "Konuşma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.K.6.2",
+    "metin": "Konuşma yöntem ve tekniklerine yönelik seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.K.6.3",
+    "metin": "Konuşmasında amaç ve içeriğe yönelik seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.K.6.9",
+    "metin": "Konuşmasında sesini uygun şekilde kullanabilme"
+   },
+   {
+    "kod": "T.K.6.22",
+    "metin": "Konuşmasını zenginleştirecek biçimde söz varlığını kullanabilme"
+   },
+   {
+    "kod": "T.K.6.26",
+    "metin": "Konuşma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.Y.6.1",
+    "metin": "Yazma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.2",
+    "metin": "Yazma strateji, yöntem ve tekniklerine yönelik seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.3",
+    "metin": "Yazısında içerik ve yapıya yönelik seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.18",
+    "metin": "Yazısını zenginleştirecek biçimde söz varlığını kullanabilme"
+   },
+   {
+    "kod": "T.Y.6.21",
+    "metin": "Yazım kuralları ve noktalama işaretlerini uygulayabilme"
+   },
+   {
+    "kod": "T.Y.6.22",
+    "metin": "Yazma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   }
+  ]
+ },
+ "t118": {
+  "icerik": "Çözümleme; Metin İçi Karşılaştırma; Metinler Arası Karşılaştırma; Dili Yaratıcı Biçimde Kullanma; İçerik Oluşturma; Özetleme; Sınıflandırma; Duygu Yönetimi; Empati",
+  "cikti": [
+   {
+    "kod": "T.D.6.2",
+    "metin": "Dinlemede/izlemede strateji ve yöntem seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.D.6.3",
+    "metin": "Dinleyeceğinin/izleyeceğinin içeriğine yönelik tahminde bulunabilme"
+   },
+   {
+    "kod": "T.D.6.6",
+    "metin": "Görselle iletilen anlamı belirleyebilme"
+   },
+   {
+    "kod": "T.D.6.7",
+    "metin": "Dinlediğinin/izlediğinin derin anlamını belirlemeye yönelik basit çıkarımlar yapabilme"
+   },
+   {
+    "kod": "T.D.6.8",
+    "metin": "Dinlediğinin/izlediğinin derin anlamını belirlemeye yönelik üst düzey çıkarımlar yapabilme"
+   },
+   {
+    "kod": "T.D.6.9",
+    "metin": "Dinlediğini/izlediğini kendi içinde karşılaştırabilme"
+   },
+   {
+    "kod": "T.D.6.11",
+    "metin": "Dinlediğindeki/izlediğindeki unsurları sınıflandırabilme"
+   },
+   {
+    "kod": "T.D.6.25",
+    "metin": "Dinleme/izleme sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.O.6.3",
+    "metin": "Okumada strateji ve yöntem seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.O.6.5",
+    "metin": "Metinde geçen anlamını bilmediği söz varlığı unsurlarının anlamını tahmin edebilme"
+   },
+   {
+    "kod": "T.O.6.8",
+    "metin": "Metnin derin anlamını belirlemeye yönelik basit çıkarımlar yapabilme"
+   },
+   {
+    "kod": "T.O.6.9",
+    "metin": "Metnin derin anlamını belirlemeye yönelik üst düzey çıkarımlar yapabilme"
+   },
+   {
+    "kod": "T.O.6.10",
+    "metin": "Metin içi karşılaştırma yapabilme"
+   },
+   {
+    "kod": "T.O.6.11",
+    "metin": "Metinler arası karşılaştırma yapabilme"
+   },
+   {
+    "kod": "T.O.6.12",
+    "metin": "Metindeki unsurları sınıflandırabilme"
+   },
+   {
+    "kod": "T.O.6.23",
+    "metin": "Okuduğunu özetleyebilme"
+   },
+   {
+    "kod": "T.O.6.27",
+    "metin": "Okuma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.K.6.1",
+    "metin": "Konuşma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.K.6.4",
+    "metin": "Konuşmasında ön bilgilerinden yararlanabilme"
+   },
+   {
+    "kod": "T.K.6.5",
+    "metin": "Konuşmasında uygun tepki verebilme"
+   },
+   {
+    "kod": "T.K.6.7",
+    "metin": "Yaratıcı konuşma yapabilme"
+   },
+   {
+    "kod": "T.K.6.8",
+    "metin": "Hazırlıksız konuşma yapabilme"
+   },
+   {
+    "kod": "T.K.6.12",
+    "metin": "Konuşmasında karşılaştırma yapabilme"
+   },
+   {
+    "kod": "T.K.6.15",
+    "metin": "Sözlü olarak özetleyebilme"
+   },
+   {
+    "kod": "T.K.6.25",
+    "metin": "Konuşmasında beden dilini ve mekânı etkili kullanabilme"
+   },
+   {
+    "kod": "T.K.6.26",
+    "metin": "Konuşma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.Y.6.1",
+    "metin": "Yazma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.3",
+    "metin": "Yazısında içerik ve yapıya yönelik seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.4",
+    "metin": "Yazılı üretim ve yazılı etkileşiminde ön bilgilerinden yararlanabilme"
+   },
+   {
+    "kod": "T.Y.6.5",
+    "metin": "Yazılı etkileşiminde uygun tepki verebilme"
+   },
+   {
+    "kod": "T.Y.6.11",
+    "metin": "Yorumunu yazılı olarak ifade edebilme"
+   },
+   {
+    "kod": "T.Y.6.21",
+    "metin": "Yazım kuralları ve noktalama işaretlerini uygulayabilme"
+   },
+   {
+    "kod": "T.Y.6.22",
+    "metin": "Yazma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   }
+  ]
+ },
+ "t124": {
+  "icerik": "Farklı Ülkelerin Kültürleri; Beden Dili; Merak; Empati; Açık Fikirlilik; Çıkarım; Çözümleme; Karşılaştırma; Düşünceyi Geliştirme Yolları; Özetleme; Sınıflandırma; Tartışma; Dili Yaratıcı Kullanma",
+  "cikti": [
+   {
+    "kod": "T.D.6.1",
+    "metin": "Dinlemede/izlemede materyal seçimini yönetebilme"
+   },
+   {
+    "kod": "T.D.6.8",
+    "metin": "Dinlediğinin/izlediğinin derin anlamını belirlemeye yönelik üst düzey çıkarımlar yapabilme"
+   },
+   {
+    "kod": "T.D.6.9",
+    "metin": "Dinlediğini/izlediğini kendi içinde karşılaştırabilme"
+   },
+   {
+    "kod": "T.D.6.10",
+    "metin": "Dinledikleri/izledikleri arasında karşılaştırma yapabilme"
+   },
+   {
+    "kod": "T.D.6.17",
+    "metin": "Bilgilendirici metinde düşünceyi geliştirme yollarını belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.D.6.20",
+    "metin": "Çoklu ortam ögelerine yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.D.6.21",
+    "metin": "Dinlediğini/izlediğini özetleyebilme"
+   },
+   {
+    "kod": "T.D.6.25",
+    "metin": "Dinleme/izleme sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.O.6.1",
+    "metin": "Okumada materyal seçimini yönetebilme"
+   },
+   {
+    "kod": "T.O.6.7",
+    "metin": "Görselle iletilen anlamı belirleyebilme"
+   },
+   {
+    "kod": "T.O.6.17",
+    "metin": "Metnin bölümlerini belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.O.6.18",
+    "metin": "Şiirin biçim özelliklerini belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.O.6.19",
+    "metin": "Bilgilendirici metinde düşünceyi geliştirme yollarını belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.O.6.27",
+    "metin": "Okuma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.K.6.1",
+    "metin": "Konuşma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.K.6.6",
+    "metin": "Konuşmasında çoklu ortam ögeleriyle içerik oluşturabilme"
+   },
+   {
+    "kod": "T.K.6.13",
+    "metin": "Konuşmasında sınıflandırma yapabilme"
+   },
+   {
+    "kod": "T.K.6.14",
+    "metin": "Yorumunu sözlü olarak ifade edebilme"
+   },
+   {
+    "kod": "T.K.6.17",
+    "metin": "Sözlü olarak tartışmaya katılabilme"
+   },
+   {
+    "kod": "T.K.6.26",
+    "metin": "Konuşma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.Y.6.1",
+    "metin": "Yazma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.7",
+    "metin": "Yaratıcı yazı yazabilme"
+   },
+   {
+    "kod": "T.Y.6.9",
+    "metin": "Yazısında karşılaştırma yapabilme"
+   },
+   {
+    "kod": "T.Y.6.10",
+    "metin": "Yazısında sınıflandırma yapabilme"
+   },
+   {
+    "kod": "T.Y.6.17",
+    "metin": "Yazısında düşünceyi geliştirme yollarını kullanabilme"
+   },
+   {
+    "kod": "T.Y.6.21",
+    "metin": "Yazım kuralları ve noktalama işaretlerini uygulayabilme"
+   },
+   {
+    "kod": "T.Y.6.22",
+    "metin": "Yazma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   }
+  ]
+ },
+ "t270": {
+  "icerik": "Metin Yapıları; Yorumlama; Çözümleme; Özetleme; Hazırlıklı Konuşma; Yazım Kurallarını Uygulama; Noktalama İşaretlerini Uygulama",
+  "cikti": [
+   {
+    "kod": "T.D.6.1",
+    "metin": "Dinlemede/izlemede materyal seçimini yönetebilme"
+   },
+   {
+    "kod": "T.D.6.2",
+    "metin": "Dinlemede/izlemede strateji ve yöntem seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.D.6.12",
+    "metin": "Dinlediğini/izlediğini yorumlayabilme"
+   },
+   {
+    "kod": "T.D.6.14",
+    "metin": "Bilgilendirici metinlerde metin yapılarından hareketle önemli bilgileri belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.D.6.25",
+    "metin": "Dinleme/izleme sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.O.6.1",
+    "metin": "Okumada materyal seçimini yönetebilme"
+   },
+   {
+    "kod": "T.O.6.3",
+    "metin": "Okumada strateji ve yöntem seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.O.6.13",
+    "metin": "Metni yorumlayabilme"
+   },
+   {
+    "kod": "T.O.6.15",
+    "metin": "Bilgilendirici metinlerde metin yapılarından hareketle önemli bilgileri belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.O.6.22",
+    "metin": "Çoklu ortam ögelerine yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.O.6.27",
+    "metin": "Okuma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.K.6.1",
+    "metin": "Konuşma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.K.6.20",
+    "metin": "Hazırlıklı konuşmasını yapılandırabilme"
+   },
+   {
+    "kod": "T.K.6.21",
+    "metin": "Konuşmasında düşünceyi geliştirme yollarını kullanabilme"
+   },
+   {
+    "kod": "T.K.6.24",
+    "metin": "Uygun geçiş ve bağlantı ifadelerini kullanabilme"
+   },
+   {
+    "kod": "T.K.6.26",
+    "metin": "Konuşma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.Y.6.1",
+    "metin": "Yazma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.3",
+    "metin": "Yazısında içerik ve yapıya yönelik seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.6",
+    "metin": "Yazısında çoklu ortam ögeleriyle içerik oluşturabilme"
+   },
+   {
+    "kod": "T.Y.6.12",
+    "metin": "Yazılı olarak özetleyebilme"
+   },
+   {
+    "kod": "T.Y.6.21",
+    "metin": "Yazım kuralları ve noktalama işaretlerini uygulayabilme"
+   },
+   {
+    "kod": "T.Y.6.22",
+    "metin": "Yazma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   }
+  ]
+ },
+ "t278": {
+  "icerik": "Bilim; Teknoloji; Yapay Zekâ; Çözümleme; Söz Sanatları; Açık ve Örtük İfade; Tartışma",
+  "cikti": [
+   {
+    "kod": "T.D.6.2",
+    "metin": "Dinlemede/izlemede strateji ve yöntem seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.D.6.13",
+    "metin": "Öyküleyici metinlerdeki hikâye unsurlarını belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.D.6.16",
+    "metin": "Metnin bölümlerini belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.D.6.18",
+    "metin": "Dinlediğindeki/izlediğindeki söz sanatlarını belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.D.6.25",
+    "metin": "Dinleme/izleme sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.O.6.3",
+    "metin": "Okumada strateji ve yöntem seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.O.6.14",
+    "metin": "Öyküleyici metinlerdeki hikâye unsurlarını belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.O.6.20",
+    "metin": "Metindeki söz sanatlarını belirlemeye yönelik çözümleme yapabilme"
+   },
+   {
+    "kod": "T.O.6.27",
+    "metin": "Okuma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.K.6.1",
+    "metin": "Konuşma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.K.6.10",
+    "metin": "Sözlü sunum yapabilme"
+   },
+   {
+    "kod": "T.K.6.11",
+    "metin": "Konuşmasında tahminlerinden yararlanabilme"
+   },
+   {
+    "kod": "T.K.6.23",
+    "metin": "Konuşmasında açık ve örtük ifadeleri kullanabilme"
+   },
+   {
+    "kod": "T.K.6.26",
+    "metin": "Konuşma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.Y.6.1",
+    "metin": "Yazma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.3",
+    "metin": "Yazısında içerik ve yapıya yönelik seçimlerini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.8",
+    "metin": "Yazılı üretim ve yazılı etkileşiminde tahminlerinden yararlanabilme"
+   },
+   {
+    "kod": "T.Y.6.14",
+    "metin": "Yazılı üretiminde ve yazılı etkileşiminde tartışabilme"
+   },
+   {
+    "kod": "T.Y.6.19",
+    "metin": "Yazısında açık ve örtük ifade etmeye yönelik yapıları kullanabilme"
+   },
+   {
+    "kod": "T.Y.6.20",
+    "metin": "Uygun geçiş ve bağlantı ifadelerini kullanabilme"
+   },
+   {
+    "kod": "T.Y.6.21",
+    "metin": "Yazım kuralları ve noktalama işaretlerini uygulayabilme"
+   },
+   {
+    "kod": "T.Y.6.22",
+    "metin": "Yazma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   }
+  ]
+ },
+ "t282": {
+  "icerik": "Ünlü Türk Bilim İnsanları; Devlet Sanatçısı; Ünlü Türk Sporcular; Başarılı Türk Girişimciler; Finansal Okuryazarlık; Değerlendirme; Eleştirme; Probleme Çözüm Üretebilme; Azim ve Kararlılık; Girişkenlik; Yaratıcılık",
+  "cikti": [
+   {
+    "kod": "T.D.6.1",
+    "metin": "Dinlemede/izlemede materyal seçimini yönetebilme"
+   },
+   {
+    "kod": "T.D.6.22",
+    "metin": "Dinlediğini/izlediğini değerlendirebilme"
+   },
+   {
+    "kod": "T.D.6.23",
+    "metin": "Dinlediğini/izlediğini eleştirebilme"
+   },
+   {
+    "kod": "T.D.6.24",
+    "metin": "Dinlediğindeki/izlediğindeki probleme çözüm üretebilme"
+   },
+   {
+    "kod": "T.D.6.25",
+    "metin": "Dinleme/izleme sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.O.6.1",
+    "metin": "Okumada materyal seçimini yönetebilme"
+   },
+   {
+    "kod": "T.O.6.24",
+    "metin": "Okuduğunu değerlendirebilme"
+   },
+   {
+    "kod": "T.O.6.25",
+    "metin": "Metni eleştirebilme"
+   },
+   {
+    "kod": "T.O.6.26",
+    "metin": "Metindeki probleme çözüm üretebilme"
+   },
+   {
+    "kod": "T.O.6.27",
+    "metin": "Okuma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.K.6.1",
+    "metin": "Konuşma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.K.6.16",
+    "metin": "Değerlendirmesini sözlü olarak ifade edebilme"
+   },
+   {
+    "kod": "T.K.6.18",
+    "metin": "Eleştirisini sözlü olarak ifade edebilme"
+   },
+   {
+    "kod": "T.K.6.19",
+    "metin": "Problem çözümüne yönelik konuşma yapabilme"
+   },
+   {
+    "kod": "T.K.6.26",
+    "metin": "Konuşma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   },
+   {
+    "kod": "T.Y.6.1",
+    "metin": "Yazma sürecini yönetebilme"
+   },
+   {
+    "kod": "T.Y.6.13",
+    "metin": "Değerlendirmesini yazılı olarak ifade edebilme"
+   },
+   {
+    "kod": "T.Y.6.15",
+    "metin": "Eleştirisini yazılı olarak ifade edebilme"
+   },
+   {
+    "kod": "T.Y.6.16",
+    "metin": "Problem çözümüne yönelik yazabilme"
+   },
+   {
+    "kod": "T.Y.6.21",
+    "metin": "Yazım kuralları ve noktalama işaretlerini uygulayabilme"
+   },
+   {
+    "kod": "T.Y.6.22",
+    "metin": "Yazma sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+   }
+  ]
+ }
+}

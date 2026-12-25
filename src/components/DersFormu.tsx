@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { AlanHatasi } from "@/components/AlanHatasi";
+import { Firinda } from "@/components/Firinda";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -12,14 +12,39 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Ders } from "@/lib/lesson-context";
+import {
+  PROGRAM_ADLARI,
+  dersler,
+  detayYukle,
+  temaBul,
+  temaEtiketi,
+  type TemaDetayi,
+} from "@/lib/mufredat";
 
 const SINIFLAR = Array.from({ length: 12 }, (_, i) => i + 1);
+const GENEL = "genel";
+// Long option lists open no wider than the screen, and their text wraps.
+const GENIS_LISTE = "max-w-[min(44rem,calc(100vw-1.5rem))]";
+const UZUN_DEGER = "whitespace-normal text-left";
 
-export const ORNEKLER: { sinif: number; konu: string }[] = [
-  { sinif: 5, konu: "Kesirler" },
-  { sinif: 7, konu: "Kuvvet ve enerji" },
-  { sinif: 10, konu: "Tanzimat edebiyatı" },
-];
+// Real picks from the programme.
+export const ORNEKLER = [
+  { sinif: 5, temaId: "t447" },
+  { sinif: 7, temaId: "t429" },
+  { sinif: 10, temaId: "t242" },
+].flatMap((o) => {
+  const b = temaBul(o.sinif, o.temaId);
+  return b ? [{ sinif: o.sinif, dersKodu: b.liste.dersKodu, ders: b.liste.ders, tema: b.tema }] : [];
+});
+
+function kisalt(metin: string, sinir: number): string {
+  if (metin.length <= sinir) return metin;
+  const kesik = metin.slice(0, sinir);
+  const bosluk = kesik.lastIndexOf(" ");
+  return `${kesik.slice(0, bosluk > sinir * 0.6 ? bosluk : sinir).trimEnd()}…`;
+}
+
+type Hatalar = { sinif?: string; ders?: string; tema?: string };
 
 export function DersFormu({
   baslangic,
@@ -34,57 +59,115 @@ export function DersFormu({
 }) {
   const kimlik = useId();
   const [sinif, setSinif] = useState(baslangic ? String(baslangic.sinif) : "");
-  const [konu, setKonu] = useState(baslangic?.konu ?? "");
-  const [hatalar, setHatalar] = useState<{ sinif?: string; konu?: string }>({});
+  const [dersKodu, setDersKodu] = useState(baslangic?.dersKodu ?? "");
+  const [temaId, setTemaId] = useState(baslangic?.temaId ?? "");
+  const [ciktiKodu, setCiktiKodu] = useState(baslangic?.ciktiKodu ?? GENEL);
+  const [hatalar, setHatalar] = useState<Hatalar>({});
+  const [detay, setDetay] = useState<{ anahtar: string; veri: Record<string, TemaDetayi> } | null>(
+    null,
+  );
+  const [yuklenemedi, setYuklenemedi] = useState<string | null>(null);
+  const [icerikAcik, setIcerikAcik] = useState(false);
   const sinifRef = useRef<HTMLButtonElement>(null);
-  const konuRef = useRef<HTMLInputElement>(null);
+  const dersRef = useRef<HTMLButtonElement>(null);
+  const temaRef = useRef<HTMLButtonElement>(null);
 
   // Fill the form once the saved lesson has been read from the browser.
-  const baslangicSinif = baslangic?.sinif;
-  const baslangicKonu = baslangic?.konu;
+  const bSinif = baslangic?.sinif;
+  const bDers = baslangic?.dersKodu;
+  const bTema = baslangic?.temaId;
+  const bCikti = baslangic?.ciktiKodu;
   useEffect(() => {
-    if (baslangicSinif !== undefined && baslangicKonu !== undefined) {
-      setSinif(String(baslangicSinif));
-      setKonu(baslangicKonu);
+    if (bSinif !== undefined && bDers !== undefined && bTema !== undefined) {
+      setSinif(String(bSinif));
+      setDersKodu(bDers);
+      setTemaId(bTema);
+      setCiktiKodu(bCikti ?? GENEL);
     }
-  }, [baslangicSinif, baslangicKonu]);
+  }, [bSinif, bDers, bTema, bCikti]);
+
+  const dersListesi = sinif ? dersler(Number(sinif)) : [];
+  const liste = dersListesi.find((d) => d.dersKodu === dersKodu) ?? null;
+  const tema = liste?.temalar.find((t) => t.id === temaId) ?? null;
+
+  // Outcomes and the content framework live in a per-course file, loaded when a course is set.
+  const anahtar = liste && liste.program === "maarif" ? `${sinif}-${liste.dersKodu}` : null;
+  useEffect(() => {
+    if (!anahtar) return;
+    const [s, ...kod] = anahtar.split("-");
+    let iptal = false;
+    detayYukle(Number(s), kod.join("-"))
+      .then((veri) => {
+        if (iptal) return;
+        if (veri) setDetay({ anahtar, veri });
+        else setYuklenemedi(anahtar);
+      })
+      .catch(() => {
+        if (!iptal) setYuklenemedi(anahtar);
+      });
+    return () => {
+      iptal = true;
+    };
+  }, [anahtar]);
+
+  const temaDetayi =
+    tema && detay && detay.anahtar === anahtar ? (detay.veri[tema.id] ?? null) : null;
+  const ciktiVar = tema !== null && (tema.n ?? 0) > 0 && yuklenemedi !== anahtar;
+  const yukleniyor = ciktiVar && !temaDetayi;
+  const seciliCikti = temaDetayi?.cikti.find((c) => c.kod === ciktiKodu) ?? null;
+  const icerik = temaDetayi?.icerik ?? "";
+
+  function sinifSec(v: string) {
+    setSinif(v);
+    setDersKodu("");
+    setTemaId("");
+    setCiktiKodu(GENEL);
+    setIcerikAcik(false);
+    setHatalar({});
+  }
+  function dersSec(v: string) {
+    setDersKodu(v);
+    setTemaId("");
+    setCiktiKodu(GENEL);
+    setIcerikAcik(false);
+    setHatalar({});
+  }
+  function temaSec(v: string) {
+    setTemaId(v);
+    setCiktiKodu(GENEL);
+    setIcerikAcik(false);
+    setHatalar({});
+  }
 
   function gonder(e: FormEvent) {
     e.preventDefault();
-    const temizKonu = konu.trim();
-    const yeni: { sinif?: string; konu?: string } = {};
+    const yeni: Hatalar = {};
     if (!sinif) yeni.sinif = "Sınıf seçin.";
-    if (temizKonu.length < 2) yeni.konu = "Konu yazın (en az 2 karakter).";
+    else if (!liste) yeni.ders = "Ders seçin.";
+    else if (!tema) yeni.tema = "Ünite ya da tema seçin.";
     setHatalar(yeni);
-    if (yeni.sinif) {
-      sinifRef.current?.focus();
-      return;
-    }
-    if (yeni.konu) {
-      konuRef.current?.focus();
-      return;
-    }
+    if (yeni.sinif) return void sinifRef.current?.focus();
+    if (yeni.ders) return void dersRef.current?.focus();
+    if (yeni.tema) return void temaRef.current?.focus();
+    if (!liste || !tema) return;
     onGonder({
       sinif: Number(sinif),
-      konu: temizKonu,
-      ...(baslangic?.ders ? { ders: baslangic.ders } : {}),
+      dersKodu: liste.dersKodu,
+      ders: liste.ders,
+      temaId: tema.id,
+      konu: tema.ad,
+      ...(ciktiVar && ciktiKodu !== GENEL ? { ciktiKodu } : {}),
     });
   }
 
   return (
     <form onSubmit={gonder} noValidate className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
+      <div className="grid gap-4 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${kimlik}-sinif`} className="font-medium">
             Sınıf
           </label>
-          <Select
-            value={sinif}
-            onValueChange={(v) => {
-              setSinif(v);
-              setHatalar((h) => (h.konu ? { konu: h.konu } : {}));
-            }}
-          >
+          <Select value={sinif} onValueChange={sinifSec}>
             <SelectTrigger
               ref={sinifRef}
               id={`${kimlik}-sinif`}
@@ -103,27 +186,121 @@ export function DersFormu({
           </Select>
           <AlanHatasi id={`${kimlik}-sinif-hata`}>{hatalar.sinif}</AlanHatasi>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${kimlik}-konu`} className="font-medium">
-            Konu
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor={`${kimlik}-ders`} className="font-medium">
+            Ders
           </label>
-          <Input
-            ref={konuRef}
-            id={`${kimlik}-konu`}
-            value={konu}
-            maxLength={80}
-            placeholder="Örn. Kuvvet ve enerji"
-            autoComplete="off"
-            aria-invalid={hatalar.konu ? true : undefined}
-            aria-describedby={hatalar.konu ? `${kimlik}-konu-hata` : undefined}
-            onChange={(e) => {
-              setKonu(e.target.value);
-              setHatalar((h) => (h.sinif ? { sinif: h.sinif } : {}));
-            }}
-          />
-          <AlanHatasi id={`${kimlik}-konu-hata`}>{hatalar.konu}</AlanHatasi>
+          <Select value={dersKodu} onValueChange={dersSec} disabled={!sinif}>
+            <SelectTrigger
+              ref={dersRef}
+              id={`${kimlik}-ders`}
+              className={UZUN_DEGER}
+              aria-invalid={hatalar.ders ? true : undefined}
+              aria-describedby={hatalar.ders ? `${kimlik}-ders-hata` : undefined}
+            >
+              <SelectValue placeholder="Ders seçin" />
+            </SelectTrigger>
+            <SelectContent>
+              {dersListesi.map((d) => (
+                <SelectItem key={d.dersKodu} value={d.dersKodu}>
+                  {d.ders}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <AlanHatasi id={`${kimlik}-ders-hata`}>{hatalar.ders}</AlanHatasi>
         </div>
       </div>
+
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <label htmlFor={`${kimlik}-tema`} className="font-medium">
+          Ünite / tema
+        </label>
+        <Select value={temaId} onValueChange={temaSec} disabled={!liste}>
+          <SelectTrigger
+            ref={temaRef}
+            id={`${kimlik}-tema`}
+            className={UZUN_DEGER}
+            aria-invalid={hatalar.tema ? true : undefined}
+            aria-describedby={hatalar.tema ? `${kimlik}-tema-hata` : undefined}
+          >
+            <SelectValue placeholder="Ünite ya da tema seçin" />
+          </SelectTrigger>
+          <SelectContent className={GENIS_LISTE}>
+            {(liste?.temalar ?? []).map((t) => (
+              <SelectItem key={t.id} value={t.id}>
+                {temaEtiketi(t)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <AlanHatasi id={`${kimlik}-tema-hata`}>{hatalar.tema}</AlanHatasi>
+      </div>
+
+      {ciktiVar ? (
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor={`${kimlik}-cikti`} className="font-medium">
+            Öğrenme çıktısı (isteğe bağlı)
+          </label>
+          <Select value={ciktiKodu} onValueChange={setCiktiKodu} disabled={yukleniyor}>
+            <SelectTrigger
+              id={`${kimlik}-cikti`}
+              className={UZUN_DEGER}
+              aria-describedby={seciliCikti ? `${kimlik}-cikti-tam` : undefined}
+            >
+              <SelectValue placeholder="Temanın geneli" />
+            </SelectTrigger>
+            <SelectContent className={GENIS_LISTE}>
+              <SelectItem value={GENEL}>Temanın geneli</SelectItem>
+              {(temaDetayi?.cikti ?? []).map((c) => (
+                <SelectItem key={c.kod} value={c.kod}>
+                  {c.kod} · {kisalt(c.metin, 110)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {yukleniyor ? <Firinda className="text-[15px]" /> : null}
+          {seciliCikti ? (
+            <p id={`${kimlik}-cikti-tam`} className="text-[15px] text-ikincil">
+              {seciliCikti.kod} {seciliCikti.metin}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {liste && liste.program === "maarif" && tema ? (
+        <div className="flex flex-col gap-1 text-[15px] text-ikincil">
+          <p>
+            MEB programı: {PROGRAM_ADLARI.maarif} · {tema.saat} ders saati
+          </p>
+          {icerik ? (
+            <>
+              <p className={icerikAcik ? undefined : "line-clamp-3"}>İçerik: {icerik}</p>
+              {icerik.length > 150 ? (
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={icerikAcik}
+                    onClick={() => setIcerikAcik((a) => !a)}
+                    className="inline-flex min-h-11 cursor-pointer items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
+                  >
+                    {icerikAcik ? "Daha az göster" : "Tümünü göster"}
+                  </button>
+                </div>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      ) : null}
+      {liste && liste.program === "2018" ? (
+        <div className="flex flex-col gap-1 text-[15px] text-ikincil">
+          <p>MEB programı: 2018 öğretim programı. Bu sınıfta öğrenme çıktısı listesi yok.</p>
+          {liste.dersKodu === "turkce" && (sinif === "4" || sinif === "8") ? (
+            <p>Bu sınıfta temalar ders kitabına göre değişir; ilk üç tema zorunludur.</p>
+          ) : null}
+        </div>
+      ) : null}
+
       <div>
         <Button type="submit" className="w-full sm:w-auto">
           {dugmeMetni}
@@ -134,17 +311,20 @@ export function DersFormu({
           <p className="text-[15px] text-ikincil">Ya da bir örnekle başlayın:</p>
           <ul className="flex flex-wrap gap-2">
             {ORNEKLER.map((o) => (
-              <li key={o.konu}>
+              <li key={o.tema.id}>
                 <button
                   type="button"
                   onClick={() => {
                     setSinif(String(o.sinif));
-                    setKonu(o.konu);
+                    setDersKodu(o.dersKodu);
+                    setTemaId(o.tema.id);
+                    setCiktiKodu(GENEL);
+                    setIcerikAcik(false);
                     setHatalar({});
                   }}
-                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-yumusak-cizgi bg-yumusak px-4 text-[15px] text-kabuk transition-colors hover:bg-beyaz"
+                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-yumusak-cizgi bg-yumusak px-4 py-1.5 text-left text-[15px] text-kabuk transition-colors hover:bg-beyaz"
                 >
-                  {o.sinif}. sınıf, {o.konu}
+                  {o.sinif}. sınıf {o.ders}: {o.tema.ad}
                 </button>
               </li>
             ))}

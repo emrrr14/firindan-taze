@@ -291,6 +291,9 @@ function DegerlendirSayfasi() {
           <DersGerekli />
         ) : (
           <>
+            <p className="mt-1">
+              {ders.sinif}. sınıf, {ders.ders} · {ders.konu}
+            </p>
             <p className="mt-2 max-w-[70ch]">
               {ders.sinif}. sınıf düzeyine göre puan taslağı, metin üzerinde yorumlar ve öğrenciye
               kısa bir not hazırlanır. Hepsini siz düzeltir ve onaylarsınız.

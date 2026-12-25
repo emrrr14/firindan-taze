@@ -1,0 +1,87 @@
+{
+ "t298": {
+  "icerik": "İki Nicel Değişkenli Veriler; Başkaları Tarafından Oluşturulan İki Nicel Değişkenli Verileri İnceleme; Aynı gözlem birimlerinden elde edilen/toplanan verilerden hareketle oluşturulan iki nicel değişkenli dağılımlar, verilerin birlikte değişebilirliğindeki eğilimine ilişkin bilgi verir.; İki nicel değişken arasındaki ilişkililik, bu iki değişken arasındaki ilişkili olma durumunu ifade eder.; İki nicel değişken arasındaki doğrusal ilişkinin yönü ve gücü, sayısal bir değer olan korelasyon katsayısı olarak ifade edilir.; İki nicel değişkenin ilişkili olması, bu iki değişken arasında bir neden-sonuç ilişkisi olduğu anlamına gelmez.",
+  "cikti": [
+   {
+    "kod": "MAT.11.1.1",
+    "metin": "İki nicel değişkenli veri ile çalışabilme ve iki nicel değişken arasındaki ilişkililiğe dayalı karar verebilme"
+   },
+   {
+    "kod": "MAT.11.1.2",
+    "metin": "Başkaları tarafından oluşturulan iki nicel değişkenli verilerin ilişkililiğine dayalı istatistiksel sonuç veya yorumları tartışabilme"
+   }
+  ]
+ },
+ "t297": {
+  "icerik": "Dörtgenlerin Özellikleri; Özel Dörtgenler Arasındaki İlişkiler; Çokgenlerin Sınıflandırılması; Dışbükey Çokgenlerin Özellikleri; Çokgenlerle İlgili Problemler; Çokgenlerin özellikleri ve çokgenlere ilişkin bağıntılar, çokgenlerin üçgenlere parçalanarak incelenmesi ile elde edilebilir.; Dörtgenler arasındaki ilişkiler, dörtgenlerin temel elemanları ya da köşegen ve simetri gibi özellikleri kullanılarak oluşturulur.",
+  "cikti": [
+   {
+    "kod": "MAT.11.2.1",
+    "metin": "Üçgenlerde açı, benzerlik ve alan özelliklerinden yola çıkarak dörtgenlerin açı, kenar, köşegen, simetri ve alan özelliklerine ilişkin muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.11.2.2",
+    "metin": "Özel dörtgenlerin kenar, açı, köşegen ve simetri özelliklerinden hareketle aralarındaki ilişkileri yapılandırabilme"
+   },
+   {
+    "kod": "MAT.11.2.3",
+    "metin": "Çokgenleri içbükey veya dışbükey olarak sınıflandırabilme"
+   },
+   {
+    "kod": "MAT.11.2.4",
+    "metin": "Dışbükey çokgenlerin kenar, açı, köşegen, simetri ve alan özelliklerine dair çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.11.2.5",
+    "metin": "Çokgenlerin kenar, açı, köşegen, simetri ve alan özelliklerini içeren problemler çözebilme"
+   }
+  ]
+ },
+ "t281": {
+  "icerik": "Trigonometrik Fonksiyonlar ve Nitel Özellikleri; Trigonometrik Fonksiyonlarla İfade Edilebilen Denklemler İçeren Problemler; Fonksiyonlar, nitel özelliklerine göre sınıflandırılabilir.; Referans fonksiyonlar, bir fonksiyon grubunun üretecidir.; Fonksiyon grafikleri, cebirsel denklem ve eşitsizlikleri inceleme ve yorumlamanın temel araçlarından biridir.",
+  "cikti": [
+   {
+    "kod": "MAT.11.3.1",
+    "metin": "f(x)=sinx (x∈ℝ), f(x)=cosx (x∈ℝ), f(x)=tanx (x∈ℝ, x≠π/2+kπ, k∈ℤ ) ve f(x)=cotx (x∈ℝ, x≠kπ, k∈ℤ) şeklinde tanımlı trigonometrik referans fonksiyonların nitel özellikleri ile bu fonksiyonlardan türetilen [g(x) = k∙f(mx±r)±s (k, m, r, s ∈ ℝ, k≠0, m≠0)] trigonometrik fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.11.3.2",
+    "metin": "Trigonometrik fonksiyonlarla ifade edilebilen denklemleri içeren problemleri çözebilme"
+   }
+  ]
+ },
+ "t295": {
+  "icerik": "Üstel Fonksiyonlar ve Nitel Özellikleri; Üstel Fonksiyonların Ters Fonksiyonları; Logaritmik Fonksiyonlar ve Nitel Özellikleri; Üstel ve Logaritmik Fonksiyonlarla İfade Edilebilen Denklem ve Eşitsizlikler İçeren Problemler; Fonksiyonlar nitel özelliklerine göre sınıflandırılabilir.; Referans fonksiyonlar, bir fonksiyon grubunun üretecidir.; Fonksiyon grafikleri, cebirsel denklem ve eşitsizlikleri inceleme ve yorumlamanın temel araçlarından biridir.",
+  "cikti": [
+   {
+    "kod": "MAT.11.3.3",
+    "metin": "Gerçek sayılarda f(x) = aˣ (a>0, a≠1) şeklinde tanımlı üstel referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen [g(x)=k∙f(mx ± r)±s (k, m, r, s ∈ ℝ, k≠0, m≠0)] üstel fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.11.3.4",
+    "metin": "Üstel fonksiyonların ters fonksiyonlarını inceleyerek logaritmik fonksiyona dair çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.11.3.5",
+    "metin": "f(x)=logₐx (a>0, a≠1, x>0 ) şeklinde tanımlı logaritmik referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen [g(x)=k∙f(mx±r)±s (k, m, r, s ∈ ℝ, k≠0, m≠0)] logaritmik fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.11.3.6",
+    "metin": "Gerçek yaşam durumlarında üstel ve logaritmik fonksiyonlarla ifade edilen denklem ve eşitsizlikleri içeren problemler çözebilme"
+   }
+  ]
+ },
+ "t296": {
+  "icerik": "Fonksiyonların Bileşkesi; Fonksiyonlarda Dört İşlem; Fonksiyonlar, nitel özelliklerine göre sınıflandırılabilir.; Fonksiyon grafikleri, cebirsel denklem ve eşitsizlikleri inceleme ve yorumlamanın temel araçlarından biridir.",
+  "cikti": [
+   {
+    "kod": "MAT.11.3.7",
+    "metin": "Fonksiyonların bileşkelerine ilişkin muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.11.3.8",
+    "metin": "Fonksiyonlarda dört işlem özelliklerini yorumlayabilme"
+   }
+  ]
+ }
+}

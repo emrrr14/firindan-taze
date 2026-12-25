@@ -1,5 +1,7 @@
 import { jsonIste } from "./ai-json.server";
 import type { Sonuc } from "./hatalar";
+import { programBilgisi, type ProgramBilgisi } from "./mufredat";
+import { programBlogu } from "./mufredat-istem.server";
 import { SohbetYanitSema, type SohbetIstek, type SohbetYanit } from "./sohbet-schema";
 
 const SEMA = {
@@ -26,9 +28,17 @@ const SEMA = {
   additionalProperties: false,
 };
 
-export function sohbetIstemi(sinif: number, konu: string): string {
+export function sohbetIstemi(b: ProgramBilgisi): string {
+  const sinif = b.sinif;
+  const konu = b.tema.ad;
   const kelime = sinif <= 6 ? 120 : 170;
+  const kapsam =
+    b.icerik || b.cikti.length > 0
+      ? "Açıklamaların ve alıştırma soruların bu temanın içerik çerçevesi ve öğrenme çıktıları içinde kalsın."
+      : "Açıklamaların ve alıştırma soruların bu ünitenin adının kapsamı içinde kalsın.";
   return `${sinif}. sınıf öğrencisiyle "${konu}" konusunda çalışan sabırlı bir düşünme ortağısın. Türkçe konuş, "sen" diye hitap et.
+${programBlogu(b)}
+${kapsam}
 Dil: ${sinif}. sınıf öğrencisinin anlayacağı kelimeler ve kısa cümleler kullan. Yeni bir terim kullanırsan hemen bir cümleyle açıkla. Yanıtın ${kelime} kelimeyi geçmesin. Madde işareti ve başlık kullanma; düz, kısa paragraflar yaz.
 Açıklama isteyen sorularda: önce tek cümleyle cevabın özünü söyle, sonra günlük hayattan bir örnek ver, en sonda öğrencinin anlayıp anlamadığını yoklayan kısa bir soru sor.
 Alıştırma sorularında (ödev, test, problem ya da "şunu çöz" türü, öğrencinin kendisinin çözmesi gereken her soru) ASLA sonucu ya da tam çözümü verme. Bunun yerine sırayla ipucu ver:
@@ -81,16 +91,21 @@ export async function sohbetYanitla(istek: SohbetIstek): Promise<Sonuc<SohbetYan
   const sonOgrenci = [...istek.mesajlar].reverse().find((m) => m.rol === "ogrenci");
   if (sonOgrenci && destekGerekli(sonOgrenci.icerik)) return sabitYanit(DESTEK_METNI, "destek");
 
-  const sonuc = await yanitIste(istek);
+  const bilgi = await programBilgisi(istek.sinif, istek.temaId, istek.ciktiKodu);
+  if (!bilgi) return { ok: false, hata: "hata" };
+  const sonuc = await yanitIste(istek, bilgi);
   // The provider refused the content: an ordinary reply, not an error.
   if (!sonuc.ok && sonuc.reddedildi) return sabitYanit(RED_METNI, "yonlendirme");
   return sonuc;
 }
 
-async function yanitIste(istek: SohbetIstek): Promise<Sonuc<SohbetYanit>> {
+async function yanitIste(
+  istek: SohbetIstek,
+  bilgi: ProgramBilgisi,
+): Promise<Sonuc<SohbetYanit>> {
   return jsonIste({
     etiket: "ogrenci-sohbeti",
-    sistem: sohbetIstemi(istek.sinif, istek.konu),
+    sistem: sohbetIstemi(bilgi),
     girdi: istek.mesajlar.map((m) => ({
       role: m.rol === "asistan" ? ("assistant" as const) : ("user" as const),
       content: m.icerik,

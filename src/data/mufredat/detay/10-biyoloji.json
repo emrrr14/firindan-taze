@@ -1,0 +1,88 @@
+{
+ "t8": {
+  "icerik": "Güneşten Besinlere; Canlılık İçin Enerjinin Önemi (ATP’nin Yapısı ve Enerji Aktarımında ATP’nin Rolü), Işık Enerjisi Kullanılarak Besin Sentezi: Fotosentez (Işığın Kullanıldığı Tepkimeler, Işığın Kullanılmadığı Tepkimeler, Fotosentez Hızına Etki Eden Çevresel Faktörler), Işık Enerjisi Kullanılmadan Besin Sentezi: Kemosentez; Besinlerden Enerjiye; Sindirim (Hücre İçi Sindirim ve Hücre Dışı Sindirim), Canlılarda Sindirim Yapıları, İnsanda Sindirim, Emilim ve Taşınma, Hücresel Solunum (Glikoliz, Sitrik Asit Döngüsü, Elektron Taşıma Sistemi), Besinlerin Solunuma Katılma Yolları, Fermantasyon (Laktik Asit Fermantasyonu, Etil Alkol Fermantasyonu), Enerji-Metabolizma İlişkisi",
+  "cikti": [
+   {
+    "kod": "BİY.10.1.1",
+    "metin": "Canlıların yaşamına devam edebilmesi için enerjinin gerekliliğini sorgulayabilme"
+   },
+   {
+    "kod": "BİY.10.1.2",
+    "metin": "Fotosentez reaksiyonlarıyla ilgili bilimsel model oluşturabilme"
+   },
+   {
+    "kod": "BİY.10.1.3",
+    "metin": "Fotosentezde kullanılan ve üretilen maddelerle ilgili deney yapabilme"
+   },
+   {
+    "kod": "BİY.10.1.4",
+    "metin": "Kemosentez hakkında bilgi toplayabilme"
+   },
+   {
+    "kod": "BİY.10.1.5",
+    "metin": "Canlılarda sindirim çeşitlerini ve yapılarını sınıflandırabilme"
+   },
+   {
+    "kod": "BİY.10.1.6",
+    "metin": "İnsanda enerji eldesi için sindirim, emilim ve taşıma süreçlerinin gerekliliği ile ilgili bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "BİY.10.1.7",
+    "metin": "Hücresel solunum reaksiyonlarıyla ilgili bilimsel model oluşturabilme"
+   },
+   {
+    "kod": "BİY.10.1.8",
+    "metin": "Farklı besin gruplarından enerji eldesi süreçlerini karşılaştırabilme"
+   },
+   {
+    "kod": "BİY.10.1.9",
+    "metin": "Fermantasyon ile ilgili deney yapabilme"
+   },
+   {
+    "kod": "BİY.10.1.10",
+    "metin": "Besinlerden elde edilen enerjinin canlının metabolik süreçlerine katkısı ile ilgili bilimsel çıkarım yapabilme"
+   }
+  ]
+ },
+ "t10": {
+  "icerik": "Ekosistemler; Ekosistemin Bileşenleri (Cansız ve Canlı Bileşenler, Popülasyon, Komünite, Ekosistem), Tür İçi ve Türler Arası Etkileşimler, Süksesyon, Popülasyon Dinamikleri, Ekosistemde Madde ve Enerji Akışı (Besin Zinciri, Besin Ağı, Ekolojik Piramitler, Biyolojik Birikim ve Etkileri), Madde Döngüleri (Su, Karbon, Azot Döngüsü); Ekolojik Sürdürülebilirlik; Ekolojik Sürdürülebilirliğin Önemi, Ekolojik Sürdürülebilirliği Kısıtlayan/Engelleyen Durumlar (Habitat Kaybı/Parçalanması, Kirlilik ve Çevre Sorunları, Biyoçeşitlilik Kaybı), Ekolojik Sürdürülebilirliğin Sağlanması (Ekolojik Ayak İzinin Küçültülmesi, Doğal Kaynakların ve Biyoçeşitliliğin Korunması, Atık Yönetimi)",
+  "cikti": [
+   {
+    "kod": "BİY.10.2.1",
+    "metin": "Ekosistemin cansız ve canlı bileşenleri arasındaki ilişkileri çözümleyebilme"
+   },
+   {
+    "kod": "BİY.10.2.2",
+    "metin": "Komünitelerde ve popülasyonlarda görülen etkileşimleri ve değişimleri sorgulayabilme"
+   },
+   {
+    "kod": "BİY.10.2.3",
+    "metin": "Ekosistemdeki enerji akışıyla ilgili tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "BİY.10.2.4",
+    "metin": "Madde döngüleri ile ilgili bilimsel model oluşturabilme"
+   },
+   {
+    "kod": "BİY.10.2.5",
+    "metin": "Ekolojik sürdürülebilirliğin önemini yorumlayabilme"
+   },
+   {
+    "kod": "BİY.10.2.6",
+    "metin": "Çevresinde sürdürülebilirliği kısıtlayan durumlarla ilgili gözleme dayalı tahmin yapabilme"
+   },
+   {
+    "kod": "BİY.10.2.7",
+    "metin": "Ekolojik ayak izini küçültebilme yollarını bilimsel olarak sorgulayabilme"
+   },
+   {
+    "kod": "BİY.10.2.8",
+    "metin": "Doğal kaynakların ve biyoçeşitliliğin korunması için alınan önlemleri sorgulayabilme"
+   },
+   {
+    "kod": "BİY.10.2.9",
+    "metin": "Çevresinde atık yönetimi konusunda yapılan çalışmalarla ilgili bilgi toplayabilme"
+   }
+  ]
+ }
+}

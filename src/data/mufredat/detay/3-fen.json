@@ -1,0 +1,122 @@
+{
+ "t327": {
+  "icerik": "Bilimsel Bilgiye Ulaşma Yolları; Bilim İnsanlarının Özellikleri",
+  "cikti": [
+   {
+    "kod": "FB.3.1.1",
+    "metin": "Bilimsel bilgiye ulaşma yollarını sorgulayabilme"
+   },
+   {
+    "kod": "FB.3.1.2",
+    "metin": "Bilim insanlarının özelliklerine ilişkin genelleme yapabilme"
+   }
+  ]
+ },
+ "t331": {
+  "icerik": "Canlıların Sınıflandırılması; Duyu Organlarının İşlevleri; Canlıların Yaşam Döngüleri",
+  "cikti": [
+   {
+    "kod": "FB.3.2.1",
+    "metin": "Canlıları; mikroskopla görülebilen canlılar, mantarlar, bitkiler ve hayvanlar olarak sınıflandırabilme"
+   },
+   {
+    "kod": "FB.3.2.2",
+    "metin": "Canlıların çevrelerini farklı yollarla algılamaları konusunda bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "FB.3.2.3",
+    "metin": "Canlıların yaşam döngülerini açıklamada tümevarımsal akıl yürütebilme"
+   }
+  ]
+ },
+ "t454": {
+  "icerik": "Kayaçlar, Madenler ve Mineraller Fosil Oluşumu",
+  "cikti": [
+   {
+    "kod": "FB.3.3.1",
+    "metin": "Kayaçlar, madenler ve mineraller ile ilgili tümdengelimsel akıl yürütebilme"
+   },
+   {
+    "kod": "FB.3.3.2",
+    "metin": "Fosil oluşumu ile ilgili sentez yapabilme"
+   }
+  ]
+ },
+ "t334": {
+  "icerik": "Maddenin Katı, Sıvı ve Gaz Hâli; Karışımlar ve Karışımların Ayrılması; Atıkların Ayrıştırılması",
+  "cikti": [
+   {
+    "kod": "FB.3.4.1",
+    "metin": "Çevresindeki maddeleri hâllerine göre sınıflandırabilme"
+   },
+   {
+    "kod": "FB.3.4.2",
+    "metin": "Günlük yaşamda karşılaştığı karışımların ayrılmasında kullanılabilecek uygun yöntemleri kullanarak deney yapabilme"
+   },
+   {
+    "kod": "FB.3.4.3",
+    "metin": "Atıkların ayrıştırılmasına ilişkin problem çözebilme"
+   }
+  ]
+ },
+ "t336": {
+  "icerik": "Varlıkların Hareketleri; Kuvvet ve Etkileri",
+  "cikti": [
+   {
+    "kod": "FB.3.5.1",
+    "metin": "Varlıkların hareket durumlarını gözleme dayalı tahmin edebilme"
+   },
+   {
+    "kod": "FB.3.5.2",
+    "metin": "Kuvvetin varlıklar üzerindeki etkilerini bilimsel gözleme dayalı tahmin edebilme"
+   }
+  ]
+ },
+ "t339": {
+  "icerik": "Elektrikli Araç Gereçler; Elektrikli Araç Gereçlerin Güvenli Kullanımı; Elektriğin Tasarruflu Kullanım",
+  "cikti": [
+   {
+    "kod": "FB.3.6.1",
+    "metin": "Bazı araç gerecin elektrikli olduğuna ilişkin bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "FB.3.6.2",
+    "metin": "Elektrikli araç gerecin güvenli kullanımı ile ilgili eleştirel düşünebilme"
+   },
+   {
+    "kod": "FB.3.6.3",
+    "metin": "Elektriği tasarruflu kullanma konusunda bilimsel veriye dayalı tahmin edebilme"
+   }
+  ]
+ },
+ "t342": {
+  "icerik": "Toprak Oluşumu ve Yapısı; Bitki Yetiştirme",
+  "cikti": [
+   {
+    "kod": "FB.3.7.1",
+    "metin": "Toprak oluşumuna ve yapısına ilişkin bilimsel gözlem yapabilme"
+   },
+   {
+    "kod": "FB.3.7.2",
+    "metin": "Bir bitkinin yetişmesi için gerekenlere ilişkin genelleme yapabilme"
+   }
+  ]
+ },
+ "t344": {
+  "icerik": "Yaşam Alanları; Canlı Çeşitliliği; Yaşam Alanlarının Korunmasının Canlı Çeşitliliğine Etkisi",
+  "cikti": [
+   {
+    "kod": "FB.3.8.1",
+    "metin": "Canlıların yaşam alanlarının özelliklerini belirlemeye yönelik kanıt kullanabilme"
+   },
+   {
+    "kod": "FB.3.8.2",
+    "metin": "Yaşam alanındaki canlı çeşitliliğini operasyonel olarak tanımlayabilme"
+   },
+   {
+    "kod": "FB.3.8.3",
+    "metin": "Yaşam alanlarının korunması için yapılacakları sorgulayabilme"
+   }
+  ]
+ }
+}

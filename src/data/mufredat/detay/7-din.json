@@ -1,0 +1,95 @@
+{
+ "t119": {
+  "icerik": "Varlıklar Âlemi; Dünya ve Ahiret Hayatı; Melek ve Ahiret İnancının İnsan Davranışına Etkileri; Bir Sure Öğreniyorum: Nâs Suresi",
+  "cikti": [
+   {
+    "kod": "DKAB.7.1.1",
+    "metin": "Melekleri sınıflandırabilme"
+   },
+   {
+    "kod": "DKAB.7.1.2",
+    "metin": "Ahiret hayatının aşamalarını çözümleyebilme"
+   },
+   {
+    "kod": "DKAB.7.1.3",
+    "metin": "Melek ve ahiret inancının insan davranışına etkisi hakkında düşünebilme"
+   },
+   {
+    "kod": "DKAB.7.1.4",
+    "metin": "Nâs suresini ve bu surenin anlamını okuyarak yorumlayabilme"
+   }
+  ]
+ },
+ "t120": {
+  "icerik": "Hac ve Umre İbadeti; Kurban İbadeti; Hac ve Kurban İbadetinin Kültürümüze Yansımaları; Bir Sure Öğreniyorum: Kâfirun Suresi",
+  "cikti": [
+   {
+    "kod": "DKAB.7.2.1",
+    "metin": "Hac ve umre ibadetlerini inceleyebilme"
+   },
+   {
+    "kod": "DKAB.7.2.2",
+    "metin": "Kurban ibadetini yapılandırabilme"
+   },
+   {
+    "kod": "DKAB.7.2.3",
+    "metin": "Hac ve kurban ibadetinin kültürümüze yansımalarını gözleme dayalı tahmin edebilme"
+   },
+   {
+    "kod": "DKAB.7.2.4",
+    "metin": "Kâfirun suresini ve bu surenin anlamını okuyarak yorumlayabilme"
+   }
+  ]
+ },
+ "t129": {
+  "icerik": "Din Anlayışındaki Yorum Farklılıkları; İslam Düşüncesinde Yorum Biçimleri; Kültürümüzdeki Tasavvufi Yorumlar; Alevilik Bektaşilik ile İlgili Temel Kavramlar ve Cem Erkânları",
+  "cikti": [
+   {
+    "kod": "DKAB.7.3.1",
+    "metin": "Din anlayışındaki yorum farklılıklarının sebeplerini sorgulayabilme"
+   },
+   {
+    "kod": "DKAB.7.3.2",
+    "metin": "İslam düşüncesindeki yorum biçimlerini sınıflandırabilme"
+   },
+   {
+    "kod": "DKAB.7.3.3",
+    "metin": "Kültürümüzdeki tasavvufi yorumları çözümleyebilme"
+   },
+   {
+    "kod": "DKAB.7.3.4",
+    "metin": "Alevilik Bektaşilik ile ilgili temel kavramlar ve cem erkânları hakkında bilgi toplayabilme"
+   }
+  ]
+ },
+ "t130": {
+  "icerik": "Hz. Muhammed’in Daveti: Mekke Dönemi; Hicret; Hz. Muhammed’in Daveti: Medine Dönemi; Bir Sure Öğreniyorum: Nasr Suresi",
+  "cikti": [
+   {
+    "kod": "DKAB.7.4.1",
+    "metin": "Hz. Muhammed’in (sav) Mekke’de yaşadıklarını yorumlayabilme"
+   },
+   {
+    "kod": "DKAB.7.4.2",
+    "metin": "Hicret konusunu tarihsel bağlamda değerlendirebilme"
+   },
+   {
+    "kod": "DKAB.7.4.3",
+    "metin": "Hz. Muhammed’in (sav) Medine Dönemi konusunu yapılandırabilme"
+   },
+   {
+    "kod": "DKAB.7.4.4",
+    "metin": "Nasr suresini ve bu surenin anlamını okuyarak yorumlayabilme"
+   }
+  ]
+ },
+ "t131": {
+  "icerik": "Yahudilik; Hristiyanlık; Hinduizm; Budizm",
+  "cikti": [
+   {
+    "kod": "DKAB.7.5.1",
+    "metin": "Yahudilik, Hristiyanlık, Hinduizm ve Budizm dinleri hakkında bilgi toplayabilme"
+   }
+  ]
+ }
+}

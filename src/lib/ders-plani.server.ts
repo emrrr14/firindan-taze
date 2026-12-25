@@ -14,6 +14,8 @@ import {
   type Yama,
 } from "./plan-schema";
 import { slaytSirasi } from "./plan-blocks";
+import { programBilgisi, type ProgramBilgisi } from "./mufredat";
+import { programBlogu } from "./mufredat-istem.server";
 
 const yazi = (description: string): JsonSema => ({ type: "string", description });
 const nesne = (properties: Record<string, JsonSema>): JsonSema => ({
@@ -72,11 +74,35 @@ const TAM_SEMA = nesne({
   kontrolNotu: yazi("Öğretmenin neyi iki kez kontrol etmesi gerektiğini söyleyen tek satır."),
 });
 
-export function sistemIstemi(g: Pick<DersPlaniIstek, "sinif" | "konu" | "ders" | "sure">): string {
-  const ders = g.ders ? ` Ders: ${g.ders}.` : "";
-  return `Deneyimli bir öğretmene ders hazırlığında yardım eden bir asistansın. ${g.sinif}. sınıf düzeyinde, "${g.konu}" konusunda ${g.sure} dakikalık bir ders için plan taslağı hazırla.${ders}
+/** How the plan uses the official programme: one chosen outcome, or the theme's opening lesson. */
+function programKurallari(b: ProgramBilgisi, sure: number): string {
+  const kurallar: string[] = [];
+  if (b.odak) {
+    kurallar.push(
+      `- Dersi yalnızca "Bu dersin odağı" satırındaki öğrenme çıktısı için planla; temanın diğer öğrenme çıktılarına girme.`,
+    );
+  } else if (b.cikti.length > 0) {
+    kurallar.push(
+      `- Bunu temanın açılış dersi olarak planla: ilk öğrenme çıktısından başla ve yalnızca ${sure} dakikaya sığanı işle.`,
+    );
+  } else {
+    kurallar.push(
+      `- Bunu ünitenin açılış dersi olarak planla ve yalnızca ${sure} dakikaya sığanı işle.`,
+    );
+  }
+  if (b.cikti.length > 0) {
+    kurallar.push("- Hedefler, listelenen öğrenme çıktılarından türesin.");
+  }
+  kurallar.push("- Çıktıda öğrenme çıktısı kodu yazma.");
+  return kurallar.join("\n");
+}
+
+export function sistemIstemi(b: ProgramBilgisi, sure: number): string {
+  return `Deneyimli bir öğretmene ders hazırlığında yardım eden bir asistansın. ${b.sinif}. sınıf düzeyinde, "${b.tema.ad}" konusunda ${sure} dakikalık bir ders için plan taslağı hazırla. Ders: ${b.liste.ders}.
+${programBlogu(b)}
 Kurallar:
-- Türkçe yaz. Dili ve derinliği ${g.sinif}. sınıf öğrencisinin yaşına göre ayarla.
+${programKurallari(b, sure)}
+- Türkçe yaz. Dili ve derinliği ${b.sinif}. sınıf öğrencisinin yaşına göre ayarla.
 - Türkiye'deki öğretim programının bu sınıf düzeyindeki kapsamının dışına çıkma. Kazanım kodu ya da resmî belge numarası uydurma.
 - Hedefler gözlenebilir bir fiille bitsin (… açıklar, … karşılaştırır, … hesaplar). Hedefin başına fiil ya da iki nokta koyma.
 - Tam 5 slayt yaz: merak uyandıran giriş, kavram, örnek, uygulama, özet ve çıkış. Her slayt için sınıfta gerçekten gösterilebilecek tek bir somut görsel öner.
@@ -140,10 +166,13 @@ function hedefSec(istek: DersPlaniIstek): Hedef {
 }
 
 export async function dersPlaniUret(istek: DersPlaniIstek): Promise<DersPlaniSonuc> {
+  // The theme and outcome are looked up in the bundled programme data, never taken from the client.
+  const bilgi = await programBilgisi(istek.sinif, istek.temaId, istek.ciktiKodu);
+  if (!bilgi) return { ok: false, hata: "hata" };
   const hedef = hedefSec(istek);
   const sonuc = await jsonIste({
     etiket: "ders-plani",
-    sistem: sistemIstemi(istek),
+    sistem: sistemIstemi(bilgi, istek.sure),
     girdi: [{ role: "user", content: hedef.kullanici }],
     ad: hedef.ad,
     sema: hedef.sema,

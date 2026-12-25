@@ -31,6 +31,7 @@ const plan: Plan = {
   kontrolNotu: "Birimleri kontrol edin.",
 };
 const girdi = { sinif: 7, konu: "Kuvvet ve enerji", sure: 40 };
+const istek = { sinif: 7, temaId: "t429", sure: 40 };
 
 describe("draft marking in copied text", () => {
   it("marks every unapproved block with (taslak)", () => {
@@ -75,13 +76,12 @@ describe("regenerating or editing one block keeps the rest", () => {
 });
 
 describe("request validation", () => {
-  it("accepts sinif 1 to 12, konu 2 to 80 chars, sure 40 or 80", () => {
-    expect(DersPlaniIstekSema.safeParse({ ...girdi }).success).toBe(true);
-    expect(DersPlaniIstekSema.safeParse({ ...girdi, sinif: 13 }).success).toBe(false);
-    expect(DersPlaniIstekSema.safeParse({ ...girdi, konu: "a" }).success).toBe(false);
-    expect(DersPlaniIstekSema.safeParse({ ...girdi, sure: 60 }).success).toBe(false);
-    expect(DersPlaniIstekSema.safeParse({ ...girdi, ders: "x".repeat(41) }).success).toBe(false);
-    expect(DersPlaniIstekSema.safeParse({ ...girdi, sadece: "hedefler" }).success).toBe(false);
-    expect(DersPlaniIstekSema.safeParse({ ...girdi, sadece: "hedefler", plan }).success).toBe(true);
+  it("accepts sinif 1 to 12, a theme id, sure 40 or 80", () => {
+    expect(DersPlaniIstekSema.safeParse({ ...istek }).success).toBe(true);
+    expect(DersPlaniIstekSema.safeParse({ ...istek, sinif: 13 }).success).toBe(false);
+    expect(DersPlaniIstekSema.safeParse({ sinif: 7, sure: 40 }).success).toBe(false);
+    expect(DersPlaniIstekSema.safeParse({ ...istek, sure: 60 }).success).toBe(false);
+    expect(DersPlaniIstekSema.safeParse({ ...istek, sadece: "hedefler" }).success).toBe(false);
+    expect(DersPlaniIstekSema.safeParse({ ...istek, sadece: "hedefler", plan }).success).toBe(true);
   });
 });

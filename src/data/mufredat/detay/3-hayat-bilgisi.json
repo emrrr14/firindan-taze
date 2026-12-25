@@ -1,0 +1,112 @@
+{
+ "t310": {
+  "icerik": "Güçlü ve Gelişime Açık Alanlar; Okuldaki Hak ve Sorumluluklar; Çocuk Hakları",
+  "cikti": [
+   {
+    "kod": "HB.3.1.1",
+    "metin": "Güçlü ve gelişime açık olduğu alanlara karar verebilme"
+   },
+   {
+    "kod": "HB.3.1.2",
+    "metin": "Okuldaki hak ve sorumluluklarına uygun davranabilme"
+   },
+   {
+    "kod": "HB.3.1.3",
+    "metin": "Çocuk haklarını tanıtmak için fikirlerini eyleme dönüştürebilme"
+   }
+  ]
+ },
+ "t311": {
+  "icerik": "Sağlığı Koruma; Güvenliği Tehdit Eden Durumlar; Trafik Kuralları",
+  "cikti": [
+   {
+    "kod": "HB.3.2.1",
+    "metin": "Sağlığını korumaya yönelik davranışlarını düzenleyebilme"
+   },
+   {
+    "kod": "HB.3.2.2",
+    "metin": "Güvenliğini tehdit eden bir durumla karşılaştığında yapılması gerekenleri sor gulayabilme"
+   },
+   {
+    "kod": "HB.3.2.3",
+    "metin": "Trafik kurallarına uymanın önemine ilişkin özgün ürünler sentezleyebilme"
+   }
+  ]
+ },
+ "t313": {
+  "icerik": "Aile ve Toplum; Yardımlaşma; Toplumsal Yaşamda Meslekler",
+  "cikti": [
+   {
+    "kod": "HB.3.3.1",
+    "metin": "Aile ve toplum arasındaki ilişkiyi çözümleyebilme"
+   },
+   {
+    "kod": "HB.3.3.2",
+    "metin": "Yardıma ihtiyacı olan bireylerin yaşamını kolaylaştırmak için fikirlerini eyleme dönüştürebilme"
+   },
+   {
+    "kod": "HB.3.3.3",
+    "metin": "Mesleklerin toplumsal yaşamdaki önemini yorumlayabilme"
+   }
+  ]
+ },
+ "t320": {
+  "icerik": "Tarihî Mekân ve Doğal Güzellikler; Ülkemizin Yönetim Şekli; Mustafa Kemal Atatürk’ün Başarıları ve Kişilik Özellikleri; Millî Birlik ve Beraberlik",
+  "cikti": [
+   {
+    "kod": "HB.3.4.1",
+    "metin": "Yakın çevresindeki tarihî mekân ve doğal güzelliklerin korunmasının önemini fark edebilme"
+   },
+   {
+    "kod": "HB.3.4.2",
+    "metin": "Ülkemizin yönetim şekli ile ilgili kaynaklardan bilgi toplayabilme"
+   },
+   {
+    "kod": "HB.3.4.3",
+    "metin": "Mustafa Kemal Atatürk’ün kişilik özelliklerini çözümleyebilme"
+   },
+   {
+    "kod": "HB.3.4.4",
+    "metin": "Millî birlik ve beraberliğimizin ülkemize katkılarını açıklayabilme"
+   }
+  ]
+ },
+ "t324": {
+  "icerik": "Doğadaki Varlıkların İnsan Yaşamındaki Önemi; Kroki ve Konum; Afet Öncesi, Afet Anı ve Afet Sonrasında Yapılması Gerekenler; Çevresel Sürdürülebilirlik",
+  "cikti": [
+   {
+    "kod": "HB.3.5.1",
+    "metin": "Doğadaki varlıkların insan yaşamı için önemini yorumlayabilme"
+   },
+   {
+    "kod": "HB.3.5.2",
+    "metin": "Krokiyi kullanarak bulunduğu yerin konumunu algılayabilme"
+   },
+   {
+    "kod": "HB.3.5.3",
+    "metin": "Afetlere yönelik yapılması gerekenleri sınıflandırabilme"
+   },
+   {
+    "kod": "HB.3.5.4",
+    "metin": "Çevresel sürdürülebilirliğe yönelik kaynaklardan bilgi toplayabilme"
+   }
+  ]
+ },
+ "t328": {
+  "icerik": "Bilimsel Gelişmelerin Günlük Yaşama Etkisi; Teknolojik Gelişmelerin Günlük Yaşama Etkisi; Sanatçıların Sanata Katkıları",
+  "cikti": [
+   {
+    "kod": "HB.3.6.1",
+    "metin": "Bilimsel gelişmelerin günlük yaşama etkisini yorumlayabilme"
+   },
+   {
+    "kod": "HB.3.6.2",
+    "metin": "Teknolojik gelişmelerin günlük yaşama etkisini çözümleyebilme"
+   },
+   {
+    "kod": "HB.3.6.3",
+    "metin": "Sanatçıların sanata katkılarına yönelik kaynaklardan bilgi toplayabilme"
+   }
+  ]
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "t45": {
+  "icerik": "Rakamlar ve Sayılar, Sayıları Çözümleme, Sıra Sayıları, Büyüklükleri Karşılaştırma, Ritmik Sayma, Sayı ve Şekil Örüntüleri, Nesne Sayısını Tahmin Etme",
+  "cikti": [
+   {
+    "kod": "MAT.1.1.1",
+    "metin": "Rakamları ve 20’ye kadar olan sayıları (20 dâhil), niceliklerin büyüklüklerini temsil etmek için kullanabilme"
+   },
+   {
+    "kod": "MAT.1.1.2",
+    "metin": "Ögeleri dağınık veya düzenli bir şekilde bulunan bir nesne grubunu sayarken parçalar arasında ilişkileri çözümleyebilme"
+   },
+   {
+    "kod": "MAT.1.1.3",
+    "metin": "Nesnelerin sıra sayısını gösterebilme"
+   },
+   {
+    "kod": "MAT.1.1.4",
+    "metin": "İki niceliğin büyüklüğünü “çok”, “daha çok”, “az”, “daha az” veya “eşit” terimleriyle karşılaştırabilme"
+   },
+   {
+    "kod": "MAT.1.1.5",
+    "metin": "100’e kadar ileriye ve 20’den geriye doğru ritmik sayabilme"
+   },
+   {
+    "kod": "MAT.1.1.6",
+    "metin": "Artan veya azalan sayı ve şekil örüntülerini çözümleyebilme"
+   },
+   {
+    "kod": "MAT.1.1.7",
+    "metin": "Verilen bir çokluktaki ilişkilerden yararlanarak 20’ye kadar (20 dâhil) olan nesnelerin sayısını tahmin edebilme"
+   }
+  ]
+ },
+ "t86": {
+  "icerik": "Uzunluk ve Kütle Ölçme",
+  "cikti": [
+   {
+    "kod": "MAT.1.1.8",
+    "metin": "Standart olmayan uygun ölçme araçları ile nesnelerin uzunluğunu ve tartacağı kütlenin ölçüm sonuçlarını tahmin edebilme"
+   }
+  ]
+ },
+ "t95": {
+  "icerik": "Paralarımız",
+  "cikti": [
+   {
+    "kod": "MAT.1.1.9",
+    "metin": "Paraların (1 TL, 5 TL, 10 TL, 20 TL, 50 TL, 100 TL ve 200 TL) temsil ettiği büyüklükleri tanıyabilme"
+   }
+  ]
+ },
+ "t99": {
+  "icerik": "Toplama ve Çıkarma İşlemlerini Çözümleme, Toplama ve Çıkarma İşlemlerinin Sonuçlarını Tahmin Etme ve Zihinden İşlem, Toplama ve Çıkarma İşlemlerinde Eşitlik, Toplama ve Çıkarma İşlemlerinin İlişkisi",
+  "cikti": [
+   {
+    "kod": "MAT.1.2.1",
+    "metin": "Günlük yaşamın içerdiği toplama ve çıkarma işlemlerini çözümleyebilme"
+   },
+   {
+    "kod": "MAT.1.2.2",
+    "metin": "Toplama ve çıkarma işlemlerinin sonuçlarını tahminde bulunarak ve zihinden işlem yaparak muhakeme edebilme"
+   },
+   {
+    "kod": "MAT.1.2.3",
+    "metin": "Eşit işaretinin anlamını toplama ve çıkarma işlemi bağlamında yorumlayabilme"
+   },
+   {
+    "kod": "MAT.1.2.4",
+    "metin": "Toplama ve çıkarma işlemlerinin ilişkisini yorumlayabilme"
+   }
+  ]
+ },
+ "t109": {
+  "icerik": "Uzamsal İlişkiler, Eş Nesneler",
+  "cikti": [
+   {
+    "kod": "MAT.1.3.1",
+    "metin": "Hedefe ulaşmak için mesafeleri ve yönleri içeren yönergeleri çözümleyebilme"
+   },
+   {
+    "kod": "MAT.1.3.2",
+    "metin": "Nesnelerin eşliğini değerlendirebilme"
+   }
+  ]
+ },
+ "t113": {
+  "icerik": "Nesnelerin Biçimsel Özellikleri, Geometrik Yapılardaki Geometrik Şekiller, Geometrik Şekilleri Sınıflandırma",
+  "cikti": [
+   {
+    "kod": "MAT.1.3.3",
+    "metin": "Günlük yaşamdaki nesneleri biçimsel özelliklerine göre ayırt edebilme"
+   },
+   {
+    "kod": "MAT.1.3.4",
+    "metin": "Günlük yaşamda karşılaşılan geometrik yapılardaki geometrik şekilleri çözümleyebilme"
+   },
+   {
+    "kod": "MAT.1.3.5",
+    "metin": "Biçimsel özelliklerine göre geometrik şekilleri sınıflandırabilme"
+   }
+  ]
+ },
+ "t115": {
+  "icerik": "Veriyle Çalışma ve Veriye Dayalı Karar Verme",
+  "cikti": [
+   {
+    "kod": "MAT.1.4.1",
+    "metin": "Kategorik veriye dayalı temel veri grubu ile çalışabilme ve veriye dayalı karar verebilme"
+   }
+  ]
+ }
+}

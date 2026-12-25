@@ -125,12 +125,24 @@ export function alanlariUygula(plan: Plan, id: BlokId, degerler: string[]): Plan
 
 export type PlanBasligi = { sinif: number; konu: string; ders?: string | undefined; sure: number };
 
+/** "7. sınıf, Fen Bilimleri · Kuvvet ve Enerjiyi Keşfedelim" */
+export function dersSatiri(d: { sinif: number; konu: string; ders?: string | undefined }): string {
+  return d.ders ? `${d.sinif}. sınıf, ${d.ders} · ${d.konu}` : `${d.sinif}. sınıf, ${d.konu}`;
+}
+
 // Plain text for "Kopyala". Blocks the teacher has not approved are marked "(taslak)".
-export function planMetni(plan: Plan, onay: OnayDurumu, girdi: PlanBasligi): string {
+// `resmi` is the official basis line (MEB outcomes), taken from the programme data.
+export function planMetni(
+  plan: Plan,
+  onay: OnayDurumu,
+  girdi: PlanBasligi,
+  resmi?: string | null,
+): string {
   const isaret = (id: BlokId) => (onay[id] ? "" : " (taslak)");
   const satirlar: string[] = [];
   satirlar.push(
-    `Ders planı: ${girdi.sinif}. sınıf, ${girdi.konu}${girdi.ders ? `, ${girdi.ders}` : ""} (${girdi.sure} dk)`,
+    `Ders planı: ${dersSatiri(girdi)} (${girdi.sure} dk)`,
+    ...(resmi ? [resmi] : []),
     "",
     `Hedefler${isaret("hedefler")}`,
     ...plan.hedefler.map((h, i) => `${i + 1}. ${h}`),

@@ -1,0 +1,109 @@
+{
+ "t92": {
+  "icerik": "Kimya Hayattır: Günlük Hayatta Kimya, Kimyasal Maddelerin Kullanımı ve Güvenlik, Kimyanın Alt Disiplinleri, Kimya Alanında Kariyer Olanakları; Atomdan Periyodik Tabloya: Atom Teorileri (Bohr Atom Teorisi, Modern Atom Teorisi) ve Atomun Yapısı, Atom Orbitalleri ve Elektron Dizilimi, Periyodik Tabloda Yer Bulma, Periyodik Özellikler (Atom Yarıçapı, İyonlaşma Enerjisi ve Elektronegatiflik)",
+  "cikti": [
+   {
+    "kod": "KİM.9.1.1",
+    "metin": "Kimya biliminin günlük hayata katkısına ilişkin bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "KİM.9.1.2",
+    "metin": "Farklı ortamlarda kimyasal maddelerin kullanımından kaynaklanan problemleri çözebilme"
+   },
+   {
+    "kod": "KİM.9.1.3",
+    "metin": "Atom teorilerindeki varsayımları kullanarak bilimsel bilginin değişebilirliliğine ilişkin bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "KİM.9.1.4",
+    "metin": "Atom orbitallerinin bağıl enerjilerine ilişkin bilimsel veriye dayalı tahminde bulunabilme"
+   },
+   {
+    "kod": "KİM.9.1.5",
+    "metin": "Elektronların atom orbitallerine yerleşimine ilişkin tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "KİM.9.1.6",
+    "metin": "Elementlerin periyodik tablodaki yerlerine ilişkin tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "KİM.9.1.7",
+    "metin": "İyon oluşumuna ilişkin tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "KİM.9.1.8",
+    "metin": "Elementlerin periyodik özelliklerinin periyodik tablodaki değişimini çözümleyebilme"
+   }
+  ]
+ },
+ "t121": {
+  "icerik": "Etkileşimler: Metalik Bağ, İyonik Bağ, Kovalent Bağ, Lewis Nokta Yapısı, Molekül Polarlığı ve Apolarlığı, Bileşiklerin Adlandırılması; Etkileşimden Maddeye: Moleküller Arası Etkileşimler, Katılar ve Özellikleri (Amorf ve Kristal Katılar), Sıvılar ve Özellikleri (Kaynama Sıcaklığı ve Buhar Basıncı, Viskozite, Adezyon ve Kohezyon Kuvvetleri, Yüzey Gerilimi)",
+  "cikti": [
+   {
+    "kod": "KİM.9.2.1",
+    "metin": "Metalik bağın oluşumuna yönelik tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "KİM.9.2.2",
+    "metin": "İyonik bağın oluşumunu bilimsel gözleme dayalı tahmin edebilme"
+   },
+   {
+    "kod": "KİM.9.2.3",
+    "metin": "Kovalent bağ oluşumunu bilimsel gözleme dayalı tahmin edebilme"
+   },
+   {
+    "kod": "KİM.9.2.4",
+    "metin": "Moleküllerin Lewis nokta yapısına ilişkin çıkarımda bulunabilme"
+   },
+   {
+    "kod": "KİM.9.2.5",
+    "metin": "Molekülleri polar ya da apolar olarak sınıflandırabilme"
+   },
+   {
+    "kod": "KİM.9.2.6",
+    "metin": "Bileşikleri adlandırma kurallarına ilişkin tümdengelimsel akıl yürütebilme"
+   },
+   {
+    "kod": "KİM.9.2.7",
+    "metin": "Moleküller arası etkileşimleri sınıflandırabilme"
+   },
+   {
+    "kod": "KİM.9.2.8",
+    "metin": "Etkileşimlerin katıların özellikleri üzerindeki etkilerine ilişkin bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "KİM.9.2.9",
+    "metin": "Sıvıların buhar basıncını etkileyen faktörlere ilişkin hipotez oluşturabilme"
+   },
+   {
+    "kod": "KİM.9.2.10",
+    "metin": "Sıvıların kaynama sıcaklığını etkileyen faktörleri belirlemeye yönelik kanıt kullanabilme"
+   },
+   {
+    "kod": "KİM.9.2.11",
+    "metin": "Sıvıların viskozitesini etkileyen faktörlere ilişkin bilimsel gözlem yapabilme"
+   },
+   {
+    "kod": "KİM.9.2.12",
+    "metin": "Adezyon ve kohezyon kuvvetlerinin sıvıların özelliklerine etkilerine ilişkin bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "KİM.9.2.13",
+    "metin": "Sıvıların yüzey gerilimini etkileyen faktörlere ilişkin bilimsel sorgulama yapabilme"
+   }
+  ]
+ },
+ "t137": {
+  "icerik": "Nanoparçacıklar ve Ekolojik Sürdürülebilirlik: Metal Nanoparçacıklar, Metal, Alaşım ve Metal Nanoparçacıkların Çevresel Etkileri, Yeşil Kimyanın Atık Önleme İlkesi",
+  "cikti": [
+   {
+    "kod": "KİM.9.3.1",
+    "metin": "Evsel atıklardan metal nanoparçacık elde etmek üzere deney yapabilme"
+   },
+   {
+    "kod": "KİM.9.3.2",
+    "metin": "Metal, alaşım ve metal nanoparçacıkların ekosistemdeki etkilerine ilişkin problem çözebilme"
+   }
+  ]
+ }
+}

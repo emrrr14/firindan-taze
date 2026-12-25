@@ -4,6 +4,7 @@ import { DersFormu } from "@/components/DersFormu";
 import { Tepsi } from "@/components/Tepsi";
 import { Button } from "@/components/ui/button";
 import { useDers } from "@/lib/lesson-context";
+import { useProgramBilgisi } from "@/lib/use-program";
 
 const BASLIK = "Fırından Taze: aynı dersi paylaşan üç yapay zekâ aracı";
 const ACIKLAMA =
@@ -28,6 +29,8 @@ const BASLIK_SINIFI =
 
 function AnaSayfa() {
   const { ders, hazir, dersiAyarla, duzenleAyarla } = useDers();
+  const bilgi = useProgramBilgisi(ders?.sinif, ders?.temaId, ders?.ciktiKodu);
+  const odak = ders?.ciktiKodu ? (bilgi?.odak ?? null) : null;
 
   return (
     <div className="grid gap-10 min-[900px]:grid-cols-[5fr_7fr] min-[900px]:items-center min-[900px]:gap-12">
@@ -37,8 +40,17 @@ function AnaSayfa() {
           <>
             <p className="text-[15px] font-medium text-baglanti">Tepside</p>
             <h1 className={BASLIK_SINIFI}>
-              {ders.sinif}. sınıf, {ders.konu}
+              {ders.sinif}. sınıf {ders.ders}
             </h1>
+            <p className="mt-2 break-words font-display text-[24px] font-medium leading-snug">
+              {ders.konu}
+            </p>
+            {ders.ciktiKodu ? (
+              <p className="mt-2 max-w-[70ch] text-[15px] text-ikincil">
+                Öğrenme çıktısı: {ders.ciktiKodu}
+                {odak ? ` ${odak.metin}` : ""}
+              </p>
+            ) : null}
             <p className="mt-4 max-w-[70ch]">
               Üç araç da bu dersi biliyor. Yapay zekâ hamuru hazırlar; son söz sizde.
             </p>
@@ -50,7 +62,7 @@ function AnaSayfa() {
           <>
             <h1 className={BASLIK_SINIFI}>Bugün hangi dersi pişiriyoruz?</h1>
             <p className="mt-4 max-w-[70ch]">
-              Sınıfı ve konuyu bir kez yazın; üç araç da aynı dersle açılır.
+              Sınıfı, dersi ve temayı bir kez seçin; üç araç da aynı dersle açılır.
             </p>
             <div className="mt-6">
               <DersFormu

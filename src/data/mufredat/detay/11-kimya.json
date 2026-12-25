@@ -1,0 +1,117 @@
+{
+ "t161": {
+  "icerik": "Enerji: Tepkimelerde Meydana Gelen Enerji Değişimi, Maddelerin Enerji Kaynağı Olma Potansiyeli, Bağ Enerjileriyle Tepkime Entalpisinin Hesaplanması, Standart Oluşum Entalpileriyle Tepkime Entalpisinin Hesaplanması; Kimyasal Tepkimelerde Hız: Kimyasal Tepkimelerin Gerçekleşmesi İçin Gerekli Şartlar, Tepken ve Ürün Derişimleriyle Ortalama Tepkime Hızlarının Hesaplanması, Tepkime Hızına Etki Eden Faktörler (Tepken Cinsi, Maddelerin Fiziksel Hâlleri, Derişim, Sıcaklık, Katı Tepkenin Temas Yüzeyi ve Katalizör), Tek Basamaklı Kimyasal Tepkimelerin Hız Denkleminin Deneysel Veriler Yardımıyla Belirlenmesi",
+  "cikti": [
+   {
+    "kod": "KİM.11.1.1",
+    "metin": "Fiziksel ve kimyasal olaylardaki enerji değişimine ilişkin deney yapabilme"
+   },
+   {
+    "kod": "KİM.11.1.2",
+    "metin": "Maddelerin enerji kaynağı olma potansiyeline ilişkin hipotezler oluşturabilme"
+   },
+   {
+    "kod": "KİM.11.1.3",
+    "metin": "Bağ enerjileri temelinde tepkimelerin entalpi değişimine ilişkin tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "KİM.11.1.4",
+    "metin": "Kimyasal tepkimelerin standart tepkime entalpilerini standart oluşum entalpi verilerini kullanarak tahmin edebilme"
+   },
+   {
+    "kod": "KİM.11.1.5",
+    "metin": "Kimyasal tepkimelerin gerçekleşme şartlarını açıklamak için kanıt kullanabilme"
+   },
+   {
+    "kod": "KİM.11.1.6",
+    "metin": "Tepkime hızının zamanla değişimini bilimsel veriye dayalı tahmin edebilme"
+   },
+   {
+    "kod": "KİM.11.1.7",
+    "metin": "Tepkime hızına etki eden faktörleri bilimsel sorgulayabilme"
+   },
+   {
+    "kod": "KİM.11.1.8",
+    "metin": "Kimyasal tepkimelerin hız denklemini bilimsel veriye dayalı tahmin edebilme"
+   }
+  ]
+ },
+ "t162": {
+  "icerik": "Denge: Tersinir Tepkimelerin Özellikleri, Fiziksel ve Kimyasal Değişimlerde Denge, Denge Sabiti İfadesinin Yazılması, Tepkime Oranı, Dengeyi Etkileyen Faktörler (Derişim, Hacim, Basınç, Sıcaklık ve Katalizör); Asit ve Baz Çözeltilerinde Denge: Suyun Otoiyonizasyonu, Asit Baz Teorilerinin Karşılaştırılması, Asitlerin ve Bazların Kuvveti, Kuvvetli Asit-Zayıf Asit ve Kuvvetli Baz-Zayıf Baz Sulu Çözeltilerindeki pH Hesaplamaları, Kuvvetli Asit ve Kuvvetli Bazların Nötralleşme Tepkimeleri, Kuvvetli Asit-Kuvvetli Baz Titrasyonları, Asidik ve Bazik Ürünlerin Seçiminde Dikkat Edilmesi Gerekenler; Çözünürlük Dengesi: Suda Az Çözünen Tuzların Molar Çözünürlükleri, Çözünürlük Çarpımı (Kçç), Tuzların Çözünürlüğüne Etki Eden Faktörler (Sıcaklık ve Ortak İyon)",
+  "cikti": [
+   {
+    "kod": "KİM.11.2.1",
+    "metin": "Tepkimelerin tersinir olabileceğine ilişkin bilimsel gözlem yapabilme"
+   },
+   {
+    "kod": "KİM.11.2.2",
+    "metin": "Tepkimelerdeki denge sürecine ilişkin bilimsel gözleme dayalı tahminde bulunabilme"
+   },
+   {
+    "kod": "KİM.11.2.3",
+    "metin": "Denge sabiti ifadesinin oluşturulmasına ilişkin tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "KİM.11.2.4",
+    "metin": "Tersinir tepkimelerin dengeye ulaşıp ulaşmadığını bilimsel veriye dayalı tahmin edebilme"
+   },
+   {
+    "kod": "KİM.11.2.5",
+    "metin": "Dengeye etki eden faktörleri bilimsel sorgulayabilme"
+   },
+   {
+    "kod": "KİM.11.2.6",
+    "metin": "Saf suyun otoiyonizasyonuna ilişkin bilimsel gözlem yapabilme"
+   },
+   {
+    "kod": "KİM.11.2.7",
+    "metin": "Asit ve baz teorilerini karşılaştırabilme"
+   },
+   {
+    "kod": "KİM.11.2.8",
+    "metin": "Asitlerin ve bazların kuvvetlerine ilişkin bilimsel sorgulama yapabilme"
+   },
+   {
+    "kod": "KİM.11.2.9",
+    "metin": "Kuvvetli asit-zayıf asit ve kuvvetli baz-zayıf baz sulu çözeltilerindeki pH hesaplamalarını karşılaştırabilme"
+   },
+   {
+    "kod": "KİM.11.2.10",
+    "metin": "Nötralleşme olayını operasyonel tanımlayabilme"
+   },
+   {
+    "kod": "KİM.11.2.11",
+    "metin": "Kuvvetli asit ve kuvvetli baz çözeltilerinin derişimlerini titrasyon yöntemiyle belirlemeye yönelik deney yapabilme"
+   },
+   {
+    "kod": "KİM.11.2.12",
+    "metin": "Asidik ya da bazik ürünlerin en uygun olanına karar verebilme"
+   },
+   {
+    "kod": "KİM.11.2.13",
+    "metin": "Suda az çözünen tuzların çözünürlüğüne ilişkin bilimsel model oluşturabilme"
+   },
+   {
+    "kod": "KİM.11.2.14",
+    "metin": "Suda az çözünen tuzların çözünürlüğüne etki eden faktörlere ilişkin bilimsel çıkarım yapabilme"
+   }
+  ]
+ },
+ "t163": {
+  "icerik": "Nanoteknoloji ve Sürdürülebilirlik: Fermantasyon Yöntemi ile Yeşil Hidrojen Enerjisi ve Hidrojen Gazı Miktarına Etki Eden Faktörler, Nanoteknolojik Ürünlerin Potansiyel Faydaları ve Olası Zararları, Mikroplastik ve Nanoplastiklerin Etkileri",
+  "cikti": [
+   {
+    "kod": "KİM.11.3.1",
+    "metin": "Evsel atıklardan fermantasyon yöntemi ile yeşil hidrojen enerjisi elde etme sürecine yönelik hipotez oluşturabilme"
+   },
+   {
+    "kod": "KİM.11.3.2",
+    "metin": "Nanoteknolojik ürünlerin seçimine yönelik eleştirel düşünebilme"
+   },
+   {
+    "kod": "KİM.11.3.3",
+    "metin": "Mikroplastik ve nanoplastiklerin etkilerini sorgulayabilme"
+   }
+  ]
+ }
+}

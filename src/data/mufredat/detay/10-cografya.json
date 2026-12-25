@@ -1,0 +1,109 @@
+{
+ "t56": {
+  "icerik": "Coğrafi Bakış",
+  "cikti": [
+   {
+    "kod": "COĞ.10.1.1",
+    "metin": "Örnek olay, olgu ve/veya mekânı coğrafyanın temel kavramları ile ilişkilendirebilme"
+   }
+  ]
+ },
+ "t58": {
+  "icerik": "CBS ve Uzaktan Algılamanın Uygulama Alanları; Mekânsal Verilerin Haritalara Aktarılması",
+  "cikti": [
+   {
+    "kod": "COĞ.10.2.1",
+    "metin": "Örnek uygulamalar üzerinden CBS ve uzaktan algılamanın kullanım alanlarını özetleyebilme"
+   },
+   {
+    "kod": "COĞ.10.2.2",
+    "metin": "Mekânsal bilgi teknolojilerini kullanarak altlık haritalar üzerinde mekânsal veriler oluşturabilme"
+   }
+  ]
+ },
+ "t63": {
+  "icerik": "Tektonik Süreçler; İklim ve Kayaç Yapısının Aşınma ve Çözünme Süreçlerine Etkisi; Aşınım ve Birikim Süreçlerinin Yeryüzü Şekillerinin Oluşumuna Etkisi; Yeryüzü Şekilleri ile İlgili Gözlem ve Saha Çalışması; Yeryüzü Şekilleri ile Beşerî Faaliyetler Arasındaki Etkileşim",
+  "cikti": [
+   {
+    "kod": "COĞ.10.3.1",
+    "metin": "Yerkürenin tektonik yapısını çözümleyebilme"
+   },
+   {
+    "kod": "COĞ.10.3.2",
+    "metin": "Yeryüzü şekillerinin oluşumunda etkili olan aşınma ve çözünme süreçleri ile iklim ve kayaç özellikleri arasındaki ilişkileri yapılandırabilme"
+   },
+   {
+    "kod": "COĞ.10.3.3",
+    "metin": "Yeryüzü şekillerinin oluşumunu aşınım ve birikim süreçleri açısından çözümleyebilme"
+   },
+   {
+    "kod": "COĞ.10.3.4",
+    "metin": "Yeryüzü şekillerinin oluşumunda doğal süreçlerin etkilerini saha/sanal saha çalışmalarıyla araştırabilme"
+   },
+   {
+    "kod": "COĞ.10.3.5",
+    "metin": "Yakın çevresindeki yeryüzü şekilleri ile beşerî faaliyetler arasındaki etkileşimi sorgulayabilme"
+   }
+  ]
+ },
+ "t81": {
+  "icerik": "Yerleşmelerin Kuruluşu ve Gelişimi; Yerleşmelerin Fonksiyonları",
+  "cikti": [
+   {
+    "kod": "COĞ.10.4.1",
+    "metin": "Yerleşme yeri seçiminde ve yerleşmelerin gelişiminde etkili olan coğrafi faktörleri sorgulayabilme"
+   },
+   {
+    "kod": "COĞ.10.4.2",
+    "metin": "Türkiye ve dünyadaki yerleşmeleri fonksiyonlarına göre sınıflandırabilme"
+   }
+  ]
+ },
+ "t89": {
+  "icerik": "Ekonomik Faaliyetlerin Özellikleri; Ekonomik Sektörler ve Gelişmişlik; Türkiye Ekonomisinin Sektörel Dağılımı",
+  "cikti": [
+   {
+    "kod": "COĞ.10.5.1",
+    "metin": "Ekonomik faaliyetleri sektörlere göre sınıflandırabilme"
+   },
+   {
+    "kod": "COĞ.10.5.2",
+    "metin": "Ekonomik sektörlerin dağılımını gösteren tablo, grafik, şekil ve/veya diyagramlar üzerinden farklı gelişmişlik seviyesine sahip ülkeleri karşılaştırabilme"
+   },
+   {
+    "kod": "COĞ.10.5.3",
+    "metin": "Ekonomik sektörlerin Türkiye ekonomisindeki yeri ve önemini gösteren tablo, grafik, şekil ve/veya diyagram hazırlayabilme"
+   }
+  ]
+ },
+ "t94": {
+  "icerik": "Afetlerle Mücadelede İyi Uygulama Örnekleri; Afetlere Karşı Dirençli Yaşam Alanları; Afetlerden Korunma; Afet Bilinci",
+  "cikti": [
+   {
+    "kod": "COĞ.10.6.1",
+    "metin": "Afetlerle mücadelede iyi uygulama örneklerini sorgulayabilme"
+   },
+   {
+    "kod": "COĞ.10.6.2",
+    "metin": "Afete dirençli yaşam alanlarının coğrafi koşullarını çözümleyebilme"
+   },
+   {
+    "kod": "COĞ.10.6.3",
+    "metin": "Mekânın özelliklerine göre afetlerden korunma uygulamalarına karar verebilme"
+   },
+   {
+    "kod": "COĞ.10.6.4",
+    "metin": "Afetlerden korunma amacı ile afet bilinci oluşturmanın faydalarını yansıtabilme"
+   }
+  ]
+ },
+ "t98": {
+  "icerik": "Türk Kültürünün Mekânsal Özellikleri",
+  "cikti": [
+   {
+    "kod": "COĞ.10.7.1",
+    "metin": "Türk dünyasının ortak kültürel özellikleri hakkında analojik çıkarım yapabilme"
+   }
+  ]
+ }
+}

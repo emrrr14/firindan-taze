@@ -1,0 +1,164 @@
+{
+ "t249": {
+  "icerik": "Sayılar, Sayıları Çözümleme, Sayıları Sıralama, Ritmik Sayma, Tek ve Çift Sayılar, Tek ve Çift Sayıların Toplamı, Sayı ve Şekil Örüntüleri, Nesne Sayısını Tahmin Etme",
+  "cikti": [
+   {
+    "kod": "MAT.3.1.1",
+    "metin": "Niceliklerin büyüklüklerine karşılık gelen 1000’e kadar olan sayıların temsillerinden yararlanabilme"
+   },
+   {
+    "kod": "MAT.3.1.2",
+    "metin": "1000’e kadar olan sayıları çözümleyebilme"
+   },
+   {
+    "kod": "MAT.3.1.3",
+    "metin": "Sayıları sıralayabilme"
+   },
+   {
+    "kod": "MAT.3.1.4",
+    "metin": "Sayıları ileriye ve geriye doğru ritmik sayabilme"
+   },
+   {
+    "kod": "MAT.3.1.5",
+    "metin": "Sayıları tek-çift olarak sınıflandırabilme"
+   },
+   {
+    "kod": "MAT.3.1.6",
+    "metin": "Tek ve çift sayıların toplamlarının tek ya da çift olma durumu arasındaki ilişkiye yönelik tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "MAT.3.1.7",
+    "metin": "Sayı ve sayı temsiline dönüşen şekil örüntülerine dayalı çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.3.1.8",
+    "metin": "Bir çokluktaki ilişkilerden yararlanarak 100’e kadar olan nesnelerin sayısını tahmin edebilme"
+   }
+  ]
+ },
+ "t254": {
+  "icerik": "Bütün, Yarım ve Çeyreğin Kesir Gösterimi, Bir Bütünü Oluşturan Eş Parçalar, Bir Kesrin Payı İle Paydası Arasındaki İlişki, Analog ve Dijital Saatlerde Zamanı Okuma ve Yazma, Zaman Ölçü Birimleri, Olayların Oluş Sürelerini Tahmin Etme, Uzunluk ve Kütle Ölçü Birimleri, Madenî ve Kâğıt Paralar",
+  "cikti": [
+   {
+    "kod": "MAT.3.1.9",
+    "metin": "Bütün, yarım ve çeyreğin kesirle gösterimi için modellerden yararlanabilme"
+   },
+   {
+    "kod": "MAT.3.1.10",
+    "metin": "Bir bütünü eş parçalar oluşturacak şekilde birim kesir olarak çözümleyebilme"
+   },
+   {
+    "kod": "MAT.3.1.11",
+    "metin": "Bir kesrin payı ile paydası arasındaki ilişkiyi çözümleyebilme"
+   },
+   {
+    "kod": "MAT.3.1.12",
+    "metin": "Analog ve dijital saatlerde zamanı okuyabilme ve yazabilme"
+   },
+   {
+    "kod": "MAT.3.1.13",
+    "metin": "Zaman ölçü birimlerini çözümleyebilme"
+   },
+   {
+    "kod": "MAT.3.1.14",
+    "metin": "Olayların oluş sürelerini tahmin ederek yargıda bulunabilme"
+   },
+   {
+    "kod": "MAT.3.1.15",
+    "metin": "Uzunluk ve kütle birimleri arasındaki ilişkileri kullanarak bu birimleri kendi içerisinde çözümleyebilme"
+   },
+   {
+    "kod": "MAT.3.1.16",
+    "metin": "Madenî ve kâğıt paraları değerlerine göre ilişkilendirerek yorumlayabilme"
+   }
+  ]
+ },
+ "t264": {
+  "icerik": "Toplama ve Çıkarma İşlemlerinin Sonuçlarını Tahmin Etme ve Zihinden İşlem, Toplama ve Çıkarma İşlemlerini Çözümleme, Çarpma ve Bölme İşlemlerinin Sonuçlarını Tahmin Etme ve Zihinden İşlem, Çarpma ve Bölme İşlemlerini Çözümleme, Dört İşlemi Yönergelere Göre Yorumlama, Dört İşlem Gerektiren Problemleri Çözme, Dört İşlem Gerektiren Problemleri Yapılandırma, Dört İşlemde Eşitlik",
+  "cikti": [
+   {
+    "kod": "MAT.3.2.1",
+    "metin": "Toplama ve çıkarma işlemlerinin sonuçlarını tahminde bulunarak ve zihinden işlem yaparak muhakeme edebilme"
+   },
+   {
+    "kod": "MAT.3.2.2",
+    "metin": "Toplama ve çıkarma işlemlerini çözümleyebilme"
+   },
+   {
+    "kod": "MAT.3.2.3",
+    "metin": "Çarpma ve bölme işlemlerinin sonuçlarını tahminde bulunarak ve zihinden işlem yaparak muhakeme edebilme"
+   },
+   {
+    "kod": "MAT.3.2.4",
+    "metin": "Çarpma ve bölme işlemlerini çözümleyebilme"
+   },
+   {
+    "kod": "MAT.3.2.5",
+    "metin": "Dört işlem gerektiren durumlar için verilen yönergeleri takip ederek yorumlayabilme"
+   },
+   {
+    "kod": "MAT.3.2.6",
+    "metin": "Dört işlem gerektiren günlük yaşam problemlerini çözebilme"
+   },
+   {
+    "kod": "MAT.3.2.7",
+    "metin": "Dört işlem gerektiren problem durumlarını yapılandırabilme"
+   },
+   {
+    "kod": "MAT.3.2.8",
+    "metin": "Dört işlem bağlamında eşitliğin farklı anlamlarını yorumlayabilme"
+   }
+  ]
+ },
+ "t275": {
+  "icerik": "Geometrik Cisimlerin Özellikleri, Geometrik Şekilleri Sınıflandırma, Geometrik Şekiller ve Cisimler Çizme, Geometrik Şekillerin Çevre Uzunluklarını Tahmin Etme, Sıvı Miktarını Tahmin Etme",
+  "cikti": [
+   {
+    "kod": "MAT.3.3.1",
+    "metin": "Geometrik cisimlerin özelliklerini yorumlayabilme"
+   },
+   {
+    "kod": "MAT.3.3.2",
+    "metin": "Kenar sayılarına göre geometrik şekilleri sınıflandırabilme"
+   },
+   {
+    "kod": "MAT.3.3.3",
+    "metin": "Matematiksel araç ve teknolojileri kullanarak çeşitli geometrik şekilleri ve cisimleri çizebilme"
+   },
+   {
+    "kod": "MAT.3.3.4",
+    "metin": "Standart olmayan ve standart ölçme araçları ile geometrik şekillerin çevre uzunluğunu tahmin edebilme"
+   },
+   {
+    "kod": "MAT.3.3.5",
+    "metin": "Standart sıvı ölçü birimleri cinsinden sıvı miktarını tahmin edebilme"
+   }
+  ]
+ },
+ "t284": {
+  "icerik": "Simetri Doğrusu, Simetrik Şekli Tamamlama, Simetrik Şekil Oluşturma",
+  "cikti": [
+   {
+    "kod": "MAT.3.3.6",
+    "metin": "Birden fazla simetri doğrusu olan şekilleri çözümleyebilme"
+   },
+   {
+    "kod": "MAT.3.3.7",
+    "metin": "Bir parçası verilen simetrik şekli simetri doğrusuna göre yapılandırabilme"
+   },
+   {
+    "kod": "MAT.3.3.8",
+    "metin": "Yönerge ile yapılandırılan ve bir parçası verilen bir şekli tamamlayarak simetrisini oluşturmaya ilişkin kodlama stratejilerini kullanarak yargıda bulunabilme"
+   }
+  ]
+ },
+ "t288": {
+  "icerik": "Veriyle Çalışma ve Veriye Dayalı Karar Verme",
+  "cikti": [
+   {
+    "kod": "MAT.3.4.1",
+    "metin": "Kategorik ve sayma ile elde edilen nicel veriye dayalı tek veri grubu ile çalışabilme ve veriye dayalı karar verebilme"
+   }
+  ]
+ }
+}

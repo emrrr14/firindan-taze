@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useDers } from "@/lib/lesson-context";
+import { VERI_TARIHI } from "@/lib/mufredat";
 import { cn } from "@/lib/utils";
 
 export const ISTASYONLAR = [
@@ -47,6 +48,12 @@ function Hakkinda() {
             adı gibi kişisel bilgi yazmayın.
           </DialogDescription>
         </DialogHeader>
+        <p>
+          Müfredat: sınıf, ders, tema ve öğrenme çıktıları MEB'in öğretim programları sitesinden
+          (tymm.meb.gov.tr) alınmıştır; veri tarihi {VERI_TARIHI}. 2026-2027'de Türkiye Yüzyılı
+          Maarif Modeli 1, 2, 3, 5, 6, 7, 9, 10 ve 11. sınıflarda uygulanıyor; 4, 8 ve 12.
+          sınıflarda 2018 programının ünite adları kullanılır.
+        </p>
       </DialogContent>
     </Dialog>
   );
@@ -63,7 +70,8 @@ function DersCipleri() {
     return (
       <div className="flex min-w-0 items-center gap-2" aria-hidden="true">
         <div className="h-11 w-[104px] rounded-full border border-yumusak-cizgi bg-beyaz" />
-        <div className="h-11 w-[176px] rounded-full border border-yumusak-cizgi bg-beyaz" />
+        <div className="h-11 w-[140px] rounded-full border border-yumusak-cizgi bg-beyaz" />
+        <div className="hidden h-11 w-[176px] rounded-full border border-yumusak-cizgi bg-beyaz sm:block" />
       </div>
     );
   }
@@ -77,8 +85,16 @@ function DersCipleri() {
               {ders.sinif}. sınıf
               <Pencil className="size-4 shrink-0 text-ikincil" strokeWidth={1.75} aria-hidden />
             </DialogTrigger>
-            <DialogTrigger className={CIP} aria-label={`Konuyu değiştir: ${ders.konu}`}>
-              <span className="truncate">{ders.konu}</span>
+            <DialogTrigger className={CIP} aria-label={`Dersi değiştir: ${ders.ders}`}>
+              <span className="truncate">{ders.ders}</span>
+              <Pencil className="size-4 shrink-0 text-ikincil" strokeWidth={1.75} aria-hidden />
+            </DialogTrigger>
+            <DialogTrigger
+              className={CIP}
+              title={ders.konu}
+              aria-label={`Temayı değiştir: ${ders.konu}`}
+            >
+              <span className="max-w-[16rem] truncate">{ders.konu}</span>
               <Pencil className="size-4 shrink-0 text-ikincil" strokeWidth={1.75} aria-hidden />
             </DialogTrigger>
           </>
@@ -89,10 +105,12 @@ function DersCipleri() {
           </>
         )}
       </div>
-      <DialogContent>
+      <DialogContent className="max-h-[92dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{ders ? "Dersi değiştir" : "Ders seç"}</DialogTitle>
-          <DialogDescription>Seçtiğiniz sınıf ve konu üç araçta da kullanılır.</DialogDescription>
+          <DialogDescription>
+            Seçtiğiniz sınıf, ders ve tema üç araçta da kullanılır.
+          </DialogDescription>
         </DialogHeader>
         <DersFormu
           baslangic={ders}

@@ -1,0 +1,91 @@
+{
+ "t149": {
+  "icerik": "İnsan ve Kader; Akıl, İrade ve Sorumluluk Sahibi Bir Varlık Olarak İnsan; Kur’an’dan Mesajlar",
+  "cikti": [
+   {
+    "kod": "DKAB.11.1.1",
+    "metin": "Kader ve kaderle ilgili kavramları yapılandırabilme"
+   },
+   {
+    "kod": "DKAB.11.1.2",
+    "metin": "İnsan, akıl, irade ve sorumluluk kavramları arasındaki ilişki hakkında eleştirel düşünebilme"
+   },
+   {
+    "kod": "DKAB.11.1.3",
+    "metin": "Bakara suresi 286. ayetin mesajlarını özetleyebilme"
+   }
+  ]
+ },
+ "t150": {
+  "icerik": "Din; Din, Felsefe ve Bilim; Din ve Sanat; Kur’an’dan Mesajlar",
+  "cikti": [
+   {
+    "kod": "DKAB.11.2.1",
+    "metin": "Din tanımlarını ve din ile ilgili yaklaşımları genelleyebilme"
+   },
+   {
+    "kod": "DKAB.11.2.2",
+    "metin": "Dinin felsefe ve bilimle ilişkisini sorgulayabilme"
+   },
+   {
+    "kod": "DKAB.11.2.3",
+    "metin": "Din ve sanat arasındaki ilişkiyi çözümleyebilme"
+   },
+   {
+    "kod": "DKAB.11.2.4",
+    "metin": "Al-i İmran suresi 190-191. ayetlerin mesajlarını özetleyebilme"
+   }
+  ]
+ },
+ "t151": {
+  "icerik": "Medeniyetin Oluşumu; İslam Medeniyetinin İzleri; İslam Medeniyetinin Bugünü ve Geleceği; Kur’an’dan Mesajlar",
+  "cikti": [
+   {
+    "kod": "DKAB.11.3.1",
+    "metin": "Medeniyetin oluşumuna etki eden unsurları çözümleyebilme"
+   },
+   {
+    "kod": "DKAB.11.3.2",
+    "metin": "İslam medeniyetinin izlerini özetleyebilme"
+   },
+   {
+    "kod": "DKAB.11.3.3",
+    "metin": "İslam medeniyetinin bugünü ve geleceği hakkında akıl yürütebilme"
+   },
+   {
+    "kod": "DKAB.11.3.4",
+    "metin": "Rum suresi 9. ayetin mesajlarını özetleyebilme"
+   }
+  ]
+ },
+ "t152": {
+  "icerik": "İnançla İlgili Felsefi Yaklaşımlar; Kötülük Problemi; Yeni Dinî Hareketler ve Din İstismarı; Kur’an’dan Mesajlar",
+  "cikti": [
+   {
+    "kod": "DKAB.11.4.1",
+    "metin": "İnançla ilgili felsefi yaklaşımları sorgulayabilme"
+   },
+   {
+    "kod": "DKAB.11.4.2",
+    "metin": "Kötülük problemi hakkında eleştirel düşünebilme"
+   },
+   {
+    "kod": "DKAB.11.4.3",
+    "metin": "Din istismarının ve yeni dinî hareketlerin ortaya çıkış sebeplerinisonuçlarını sorgulayabilme"
+   },
+   {
+    "kod": "DKAB.11.4.4",
+    "metin": "Hadid suresi 1-5. ayetlerin mesajlarını özetleyebilme"
+   }
+  ]
+ },
+ "t153": {
+  "icerik": "Yahudilik; Hristiyanlık",
+  "cikti": [
+   {
+    "kod": "DKAB.11.5.1",
+    "metin": "Yahudilik ve Hristiyanlık dinlerinin tarihini ve temel özelliklerini özetleyebilme"
+   }
+  ]
+ }
+}

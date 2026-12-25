@@ -1,0 +1,117 @@
+{
+ "t21": {
+  "icerik": "Gerçek Sayıların Üslü ve Köklü Gösterimleri ile Yapılan İşlemler; Gerçek Sayı Aralıklarının Gösterimi ve Aralıklarla İlgili İşlemlerde Küme Sembollerinin Kullanımı; Sayı Kümeleri ve İşlem Özellikleri; Gerçek Sayıların İşlem Özelliklerini Cebirsel Olarak İfade Etme; Gerçek sayılar ve gerçek sayı aralıkları, sayı doğrusu ile temsil edilebilir.; Bir gerçek sayıya karşılık gelen nicelik, farklı şekillerde (ondalık, üslü, köklü gibi) gösterilebilir.",
+  "cikti": [
+   {
+    "kod": "MAT.9.1.1",
+    "metin": "Gerçek sayıların üslü ve köklü gösterimleriyle yapılan işlemlere dair muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.9.1.2",
+    "metin": "Gerçek sayı aralıklarının gösteriminde ve aralıklarla ilgili işlemlerde küme sembol ve işlemlerinden yararlanabilme"
+   },
+   {
+    "kod": "MAT.9.1.3",
+    "metin": "Farklı sayı kümelerinin özellikleri hakkında muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.9.1.4",
+    "metin": "Gerçek sayıların işlem özelliklerini cebirsel olarak ifade etmede analojik akıl yürütebilme"
+   }
+  ]
+ },
+ "t23": {
+  "icerik": "Doğrusal Fonksiyonlar ve Nitel Özellikleri; Mutlak Değer Fonksiyonu ve Nitel Özellikleri; Doğrusal Fonksiyonlarla İfade Edilebilen Denklem ve Eşitsizlikler İçeren Problemler; Fonksiyonlar, niceliklerin birbirine bağlı değişimlerini temsil eder.; Doğrusal değişim, doğrusal fonksiyonlarla temsil edilebilir.; Doğrusal fonksiyonlar, doğrusal referans fonksiyondan türetilebilir.",
+  "cikti": [
+   {
+    "kod": "MAT.9.2.1",
+    "metin": "Gerçek sayılarda f(x) = x şeklinde tanımlı doğrusal referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen g(x) = a ∙ f(x ± r) ± k, (a, r, k ∈ ℝ, a ≠ 0) doğrusal fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.9.2.2",
+    "metin": "Gerçek sayılarda m(x) = ± |ax ± b| ± c (a, b, c ∈ℝ, a ≠ 0) şeklinde tanımlı mutlak değer fonksiyonlarının nitel özelliklerini incelemek için doğrusal fonksiyonlara bağlı analojik akıl yürütebilme"
+   },
+   {
+    "kod": "MAT.9.2.3",
+    "metin": "Doğrusal fonksiyonlarla ifade edilebilen denklem ve eşitsizlikler içeren problem çözebilme"
+   }
+  ]
+ },
+ "t25": {
+  "icerik": "Üçgende Açı ve Kenarla İlgili Özellikler ve Bu Özellikler Arasındaki İlişkiler; Üçgende en uzun kenarın karşısındaki açının ölçüsü en büyüktür.; Öklid geometrisinin aksiyomatik yapısı, geometrideki bağıntıların ve ilişkilerin ispatlanmasının temelini oluşturur.; Üçgenin temel özellikleri ve geometrik yapısının anlaşılması sayesinde üçgen oluşturabilme koşulları belirlenir.",
+  "cikti": [
+   {
+    "kod": "MAT.9.3.1",
+    "metin": "Üçgende açı ve kenarla ilgili özellikleri, üçgenin açıları ve kenarları arasındaki ilişkileri doğrulayabilme veya ispatlayabilme"
+   }
+  ]
+ },
+ "t83": {
+  "icerik": "Geometrik Dönüşümler; Eşlik ve Benzerlik Koşulları; Benzer Üçgenler Oluşturma; Tales, Öklid ve Pisagor Teoremleri; Eşlik ve Benzerlik Problemleri; Tüm kenar uzunlukları belli olan sadece bir üçgen vardır. Geometrik dönüşümlerle (öteleme, yansıma, dönme) bu üçgene eş üçgenler üretilebilir.; Öteleme, yansıma ve dönme dönüşümleri sonucunda başlangıçtaki şekil ile dönüşüm sonrası oluşan şeklin görüntüsü eştir.; Benzer üçgenlerde karşılıklı açıların ölçüleri eşittir ve bu açıların karşısındaki kenarlar orantılıdır.; Eş üçgenlerde benzerlik oranı 1'dir.; Birbirine paralel en az üç doğrunun kendilerini kesen doğrular üzerinde oluşan karşılıklı doğru parçalarının uzunlukları orantılıdır.; Bir dik üçgende hipotenüse ait yükseklik çizildiğinde oluşan dik üçgenler birbirine ve başlangıçtaki üçgene benzerdir.; Öklid ve Tales teoremleri, bir üçgenden hareketle o üçgene benzer üçgenler oluşturma yoluyla elde edilebilir.",
+  "cikti": [
+   {
+    "kod": "MAT.9.4.1",
+    "metin": "Geometrik dönüşümlerle ilgili çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.9.4.2",
+    "metin": "İki üçgenin eş veya benzer olması için gerekli olan asgari koşullarla ilgili çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.9.4.3",
+    "metin": "Bir üçgenden hareketle ona benzer üçgenler oluşturma ile ilgili yansıtma yapabilme"
+   },
+   {
+    "kod": "MAT.9.4.4",
+    "metin": "Tales, Öklid ve Pisagor teoremlerini ispatlayabilme"
+   },
+   {
+    "kod": "MAT.9.4.5",
+    "metin": "Eşlik ve benzerlikle ilgili çıkarım ve teoremleri içeren problemleri çözebilme"
+   }
+  ]
+ },
+ "t24": {
+  "icerik": "Algoritma Temelli Problemler; Mantık Bağlaçları ve Niceleyiciler; Mantık Bağlaçları ve Niceleyicilerin Algoritmik Problemlerde Kullanımı; Çizge ve diyagramlar, etkin problem çözme araçlarıdır.; Şifrelemede ve şifre çözmede algoritmalar kullanılır.; Mantık bağlaçları ve niceleyiciler, algoritmaların temel ögelerindendir.; Matematiksel doğrulama ve ispat süreçleri, algoritmik bir yaklaşımla gerçekleştirilebilir.",
+  "cikti": [
+   {
+    "kod": "MAT.9.5.1",
+    "metin": "Algoritma temelli yaklaşımlarla problem çözebilme"
+   },
+   {
+    "kod": "MAT.9.5.2",
+    "metin": "Algoritmik yapılar içerisindeki mantık bağlaçlarını ve niceleyicileri çözümleyebilme"
+   },
+   {
+    "kod": "MAT.9.5.3",
+    "metin": "Mantık bağlaçları ve niceleyicilerin algoritmalarda kullanımına yönelik edindiği deneyimi farklı matematiksel görev ve problemlere yansıtabilme"
+   }
+  ]
+ },
+ "t91": {
+  "icerik": "Tek Nicel Değişkenli Veri Dağılımları; Başkaları Tarafından Oluşturulan Tek Nicel Değişkenli Veri Dağılımlarını İnceleme; Nicel veri dağılımları, verilerdeki değişebilirliğin nasıl olduğuna ilişkin bilgi verir.; Nicel verilerin dağılımlarını tanımlamada kullanılacak sayısal özetler, ilgili dağılımın merkezinin; nereye eğilim gösterdiğini ve nasıl yayıldığını belirlemede kullanılır.; Örneklemin dağılımı, evrenin dağılımına ilişkin fikir verir.",
+  "cikti": [
+   {
+    "kod": "MAT.9.6.1",
+    "metin": "Tek nicel değişkenli veri dağılımları ile çalışabilme ve tek nicel değişken içeren veriye dayalı karar verebilme"
+   },
+   {
+    "kod": "MAT.9.6.2",
+    "metin": "Başkaları tarafından oluşturulan tek nicel değişkenli veri dağılımlarına ilişkin istatistiksel sonuç veya yorumları tartışabilme"
+   }
+  ]
+ },
+ "t97": {
+  "icerik": "Deneysel Olasılık; Teorik Olasılık; Deneye ait tekrar sayısı arttıkça elde edilen göreli sıklıkların değişebilirliği azalır.; Deneye ait tekrar sayısı arttıkça deneysel olasılık değeri, teorik olasılık değerine yaklaşır.",
+  "cikti": [
+   {
+    "kod": "MAT.9.7.1",
+    "metin": "Olayların olasılığını gözleme dayalı tahmin edebilme"
+   },
+   {
+    "kod": "MAT.9.7.2",
+    "metin": "Olayların olasılığına ilişkin tümevarımsal akıl yürütebilme"
+   }
+  ]
+ }
+}

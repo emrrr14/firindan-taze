@@ -64,20 +64,20 @@ type Satir = z.infer<typeof SatirSema>;
 
 const KayitSema = z.object({
   sinif: z.number(),
-  konu: z.string(),
+  temaId: z.string(),
   satirlar: z.array(SatirSema).max(200),
   /** Why the last student message has no reply yet, when a request failed. */
   hata: z.enum(HATA_KODLARI).optional(),
 });
 
-function sohbetOku(sinif: number, konu: string): { satirlar: Satir[]; hata: HataKodu | null } {
+function sohbetOku(sinif: number, temaId: string): { satirlar: Satir[]; hata: HataKodu | null } {
   const bos = { satirlar: [], hata: null };
   try {
     const ham = window.sessionStorage.getItem(ANAHTAR);
     if (!ham) return bos;
     const r = KayitSema.safeParse(JSON.parse(ham));
-    // A conversation belongs to one lesson; a new class or topic starts fresh.
-    if (!r.success || r.data.sinif !== sinif || r.data.konu !== konu) return bos;
+    // A conversation belongs to one lesson; a new class or theme starts fresh.
+    if (!r.success || r.data.sinif !== sinif || r.data.temaId !== temaId) return bos;
     return { satirlar: r.data.satirlar, hata: r.data.hata ?? null };
   } catch {
     return bos;
@@ -125,28 +125,29 @@ function SorSayfasi() {
   const kimlik = useId();
 
   const sinif = ders?.sinif;
-  const konu = ders?.konu;
-  const dersAnahtari = sinif !== undefined && konu !== undefined ? `${sinif}|${konu}` : null;
+  const temaId = ders?.temaId;
+  const ciktiKodu = ders?.ciktiKodu;
+  const dersAnahtari = sinif !== undefined && temaId !== undefined ? `${sinif}|${temaId}` : null;
 
   useEffect(() => {
-    if (sinif === undefined || konu === undefined) return;
-    const kayit = sohbetOku(sinif, konu);
+    if (sinif === undefined || temaId === undefined) return;
+    const kayit = sohbetOku(sinif, temaId);
     setSatirlar(kayit.satirlar);
     setKayitliHata(kayit.hata);
-    setOkunan(`${sinif}|${konu}`);
-  }, [sinif, konu]);
+    setOkunan(`${sinif}|${temaId}`);
+  }, [sinif, temaId]);
 
   const okundu = dersAnahtari !== null && okunan === dersAnahtari;
 
   useEffect(() => {
-    if (!okundu || sinif === undefined || konu === undefined) return;
+    if (!okundu || sinif === undefined || temaId === undefined) return;
     try {
       if (satirlar.length > 0) {
         // The failure is saved with the turn, so a reload still shows why there is no reply.
         const kod = hata ?? kayitliHata;
         window.sessionStorage.setItem(
           ANAHTAR,
-          JSON.stringify({ sinif, konu, satirlar, ...(kod ? { hata: kod } : {}) }),
+          JSON.stringify({ sinif, temaId, satirlar, ...(kod ? { hata: kod } : {}) }),
         );
       } else {
         window.sessionStorage.removeItem(ANAHTAR);
@@ -154,18 +155,19 @@ function SorSayfasi() {
     } catch {
       // Storage blocked: the conversation stays for this page only.
     }
-  }, [satirlar, okundu, sinif, konu, hata, kayitliHata]);
+  }, [satirlar, okundu, sinif, temaId, hata, kayitliHata]);
 
   useEffect(() => {
     if (satirlar.length > 0 || mesgul) sonRef.current?.scrollIntoView({ block: "nearest" });
   }, [satirlar.length, mesgul, hata]);
 
   async function yanitIste(liste: Satir[]) {
-    if (sinif === undefined || konu === undefined) return;
+    if (sinif === undefined || temaId === undefined) return;
     setKayitliHata(null);
     const veri = await calistir({
       sinif,
-      konu,
+      temaId,
+      ...(ciktiKodu ? { ciktiKodu } : {}),
       mesajlar: liste
         .slice(-12)
         .map((s) =>
@@ -222,7 +224,7 @@ function SorSayfasi() {
       ) : (
         <>
           <p className="mt-1">
-            {ders.sinif}. sınıf, {ders.konu}
+            {ders.sinif}. sınıf, {ders.ders} · {ders.konu}
           </p>
           <p className="mt-4 rounded-control border border-yumusak-cizgi bg-yumusak px-4 py-3">
             Alıştırma sorularında cevabı ben söylemem; ipuçlarıyla birlikte buluruz.

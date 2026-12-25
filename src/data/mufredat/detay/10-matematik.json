@@ -1,0 +1,121 @@
+{
+ "t260": {
+  "icerik": "Dik Üçgende Trigonometrik Oranlar ve Trigonometrik Özdeşlikler; Üçgende Yardımcı Elemanlar; Üçgenin Alanı; Sinüs ve Kosinüs Teoremleri; Trigonometrik oranlar, bir açının benzer üçgenlerde korunan oran yapısını temsil eder.; Benzer üçgenlerin alanları orantılıdır.",
+  "cikti": [
+   {
+    "kod": "MAT.10.1.1",
+    "metin": "Dik üçgende trigonometrik oranlara (sinüs, kosinüs, tanjant, kotanjant) ve trigonometrik özdeşliklere ilişkin çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.10.1.2",
+    "metin": "Üçgenin yardımcı elemanlarının özellikleri ile ilgili çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.10.1.3",
+    "metin": "Üçgenin bir kenarı ve o kenara ait yüksekliğinin değişimine bağlı olarak alanının değişimine ilişkin çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.10.1.4",
+    "metin": "Sinüs ve kosinüs teoremlerini doğrulayabilme veya ispatlayabilme"
+   }
+  ]
+ },
+ "t271": {
+  "icerik": "İki Kategorik Değişkenli Veriler; Başkaları Tarafından Oluşturulan İki Kategorik Değişkenli Verileri İnceleme; Aynı gözlem birimlerinden elde edilen/toplanan verilerden hareketle oluşturulan iki kategorik değişkenli dağılımlar, verilerin birlikte değişebilirliğindeki eğilimine ilişkin bilgi verir.; İki kategorik değişkenin ilişkili olması, bu iki değişken arasında bir neden-sonuç ilişkisi olduğu anlamına gelmez.",
+  "cikti": [
+   {
+    "kod": "MAT.10.2.1",
+    "metin": "İki kategorik değişkenli veri ile çalışabilme ve iki kategorik değişken arasındaki ilişkililiğe dayalı karar verebilme"
+   },
+   {
+    "kod": "MAT.10.2.2",
+    "metin": "Başkaları tarafından oluşturulan iki kategorik değişkenli verilerin ilişkililiğine dayalı istatistiksel sonuç veya yorumları tartışabilme"
+   }
+  ]
+ },
+ "t244": {
+  "icerik": "Bir Doğal Sayının Asal Çarpanları, Bölenleri; En Büyük Ortak Bölen, En Küçük Ortak Kat; Bölünebilme; 1’den büyük her doğal sayı, asal sayıların çarpımı şeklinde tek türlü yazılır.; Bölünebilme kuralları, bölünen çözümlenerek elde edilir.",
+  "cikti": [
+   {
+    "kod": "MAT.10.3.1",
+    "metin": "Bir doğal sayı ile asal çarpanları ve bölenleri arasındaki ilişkilere dair çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.10.3.2",
+    "metin": "Birden çok doğal sayının ortak bölenleriyle bunların en büyüğü ve ortak katlarıyla bunların en küçüğü arasındaki ilişkilere dair muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.10.3.3",
+    "metin": "Bir doğal sayının belirli doğal sayılara bölümünden kalanlarına dair muhakeme yapabilme"
+   }
+  ]
+ },
+ "t250": {
+  "icerik": "Gerçek Sayılarda Fonksiyon Olma Şartları; Karesel Fonksiyon ve Nitel Özellikleri; Karekök Fonksiyonu ve Nitel Özellikleri; Rasyonel Fonksiyon ve Nitel Özellikleri; Doğrusal, Karesel, Karekök ve Rasyonel Fonksiyonların Ters Fonksiyonları; Gerçek Sayılarda Tanımlı Fonksiyonlarla İfade Edilebilen Denklem ve Eşitsizlikler İçeren Problemler; Fonksiyonlar, niceliklerin birbirine bağlı değişimlerini temsil eder.; Gerçek yaşam durumları, fonksiyonlarla modellenebilir.; Fonksiyonlar, nitel özelliklerine göre sınıflandırılabilir.; Referans fonksiyonlar, bir fonksiyon grubunun üretecidir.; Fonksiyon grafikleri, cebirsel denklem ile eşitsizliklerin incelemesinin ve yorumlanmasının temel araçlarından biridir.",
+  "cikti": [
+   {
+    "kod": "MAT.10.4.1",
+    "metin": "Gerçek sayılarda fonksiyon olma şartları ile gerçek sayılarda tanımlı fonksiyonların nitel özelliklerini matematiksel temsillerle değerlendirebilme"
+   },
+   {
+    "kod": "MAT.10.4.2",
+    "metin": "Gerçek sayılarda f(x) = x² şeklinde tanımlı karesel referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen (g(x) = a ∙ f(x ± r) ± k (a, r, k ∈ ℝ, a ≠ 0)) karesel fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.10.4.3",
+    "metin": "Gerçek sayılarda şeklinde tanımlı karekök referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen (g(x) = a ∙ f(x ± r) ± k (a, r, k ∈ ℝ, a ≠ 0)) karekök fonksiyonlarının nitel özelliklerine ilişkin matematiksel muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.10.4.4",
+    "metin": "Gerçek sayılarda f(x) = 1/x (x ≠ 0) şeklinde tanımlı rasyonel referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen (g(x) = a ∙ f(x ± r) ± k (a, r, k ∈ ℝ, a ≠ 0)) rasyonel fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme"
+   },
+   {
+    "kod": "MAT.10.4.5",
+    "metin": "Doğrusal, karesel, karekök ve rasyonel referans fonksiyonlar ile bu fonksiyonlardan türetilebilen fonksiyonların ters fonksiyonlarına dair çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.10.4.6",
+    "metin": "Doğrusal, karesel, karekök, rasyonel referans fonksiyonlar ve bunlardan türetilen fonksiyonlarla ifade edilebilen denklem ve eşitsizlikler içeren problemleri çözebilme"
+   }
+  ]
+ },
+ "t251": {
+  "icerik": "Sayma Stratejileri; Cebirsel ve Fonksiyonel İşlemlerin Algoritmik Yapısı; Sonlu sayıda nesnenin belirli bir durumdaki sayısı ile ilgili problemler, sayma stratejileri kullanılarak çözülebilir.; Cebirsel ve fonksiyonel işlemler, algoritmik bir dille temsil edilebilir.",
+  "cikti": [
+   {
+    "kod": "MAT.10.5.1",
+    "metin": "Sayma stratejileri kullanarak problem çözebilme"
+   },
+   {
+    "kod": "MAT.10.5.2",
+    "metin": "Cebirsel ve fonksiyonel işlemleri algoritmik bir dille yapılandırabilme"
+   }
+  ]
+ },
+ "t263": {
+  "icerik": "Dik Koordinat Sisteminde Noktanın Analitik İncelenmesi; Dik Koordinat Sisteminde Doğrunun Analitik İncelenmesi; Dik koordinat sistemi, geometrik özelliklerin cebirsel ve grafiksel bir yaklaşımla incelenmesini sağlar.; İki doğrunun dik koordinat sisteminde birbirine göre konumlarını belirlemede bu doğruların eğimlerinden yararlanılır.",
+  "cikti": [
+   {
+    "kod": "MAT.10.6.1",
+    "metin": "Dik koordinat sisteminde iki nokta arasındaki uzaklık ve bir doğru parçasını belli oranda bölen noktanın koordinatlarıyla ilgili çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.10.6.2",
+    "metin": "Dik koordinat sistemini doğrunun özelliklerini incelemek ve doğru ile ilgili problemleri çözebilmek için uygun bir temsil aracı olarak kullanabilme"
+   }
+  ]
+ },
+ "t274": {
+  "icerik": "Koşullu Olasılık; Bayes Teoremi; Bir olay, başka olaylara bağlı olarak gerçekleşebilir.; Bir olayın olasılık değeri, bağımlı olduğu olaylara göre değişebilir.",
+  "cikti": [
+   {
+    "kod": "MAT.10.7.1",
+    "metin": "Koşullu olasılık ile çıkarım yapabilme"
+   },
+   {
+    "kod": "MAT.10.7.2",
+    "metin": "Bir olayın gerçekleşmesinin diğer bir olayın meydana gelmesine bağlı olduğu durumların olasılığını mevcut bilgiye/veriye dayalı tahmin edebilme"
+   }
+  ]
+ }
+}

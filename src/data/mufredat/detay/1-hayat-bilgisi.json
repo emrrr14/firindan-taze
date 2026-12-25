@@ -1,0 +1,124 @@
+{
+ "t96": {
+  "icerik": "Öğretmen ve Arkadaşlar; Okul Ortamı; Sınıf ve Okul Kuralları; Bireysel Özellikler",
+  "cikti": [
+   {
+    "kod": "HB.1.1.1",
+    "metin": "Öğretmeni ve arkadaşlarıyla tanışabilme"
+   },
+   {
+    "kod": "HB.1.1.2",
+    "metin": "Sınıf ve okul ortamını tanıyabilme"
+   },
+   {
+    "kod": "HB.1.1.3",
+    "metin": "Sınıf ve okul ortamında kurallara uygun davranabilme"
+   },
+   {
+    "kod": "HB.1.1.4",
+    "metin": "Bireysel özelliklerini açıklayabilme"
+   }
+  ]
+ },
+ "t102": {
+  "icerik": "Sağlıklı Büyüme ve Gelişme; Kişisel Alan; Temel Trafik Kuralları; Acil Durumlar",
+  "cikti": [
+   {
+    "kod": "HB.1.2.1",
+    "metin": "Sağlıklı büyüme ve gelişme için yapılması gerekenleri belirleyebilme"
+   },
+   {
+    "kod": "HB.1.2.2",
+    "metin": "Kişisel alan sınırlarını koruyabilme"
+   },
+   {
+    "kod": "HB.1.2.3",
+    "metin": "Temel trafik kurallarına uygun davranabilme"
+   },
+   {
+    "kod": "HB.1.2.4",
+    "metin": "Acil durumlarda yapılması gerekenleri belirleyebilme"
+   }
+  ]
+ },
+ "t105": {
+  "icerik": "Ailenin Önemi; Ailede Nezaket ve Görgü Kuralları; Ailedeki Görev ve Sorumluluklar",
+  "cikti": [
+   {
+    "kod": "HB.1.3.1",
+    "metin": "Ailenin özelliklerini ifade edebilme"
+   },
+   {
+    "kod": "HB.1.3.2",
+    "metin": "Aile yaşamında nezaket ve görgü kurallarına uygun davranabilme"
+   },
+   {
+    "kod": "HB.1.3.3",
+    "metin": "Aile bireylerinin görev ve sorumluluklarını çözümleyebilme"
+   }
+  ]
+ },
+ "t117": {
+  "icerik": "Yaşadığımız Yer ve Ülkemizin Genel Özellikleri; Türk Bayrağı ve İstiklâl Marşı; Mustafa Kemal Atatürk’ün Hayatı; Millî Gün ve Bayramlar; Dinî Gün ve Bayramlar",
+  "cikti": [
+   {
+    "kod": "HB.1.4.1",
+    "metin": "Yaşadığı yerin ve ülkemizin genel özelliklerini açıklayabilme"
+   },
+   {
+    "kod": "HB.1.4.2",
+    "metin": "Türk bayrağı ve İstiklâl Marşı’nın önemini ifade edebilme"
+   },
+   {
+    "kod": "HB.1.4.3",
+    "metin": "Mustafa Kemal Atatürk’ün hayatıyla ilgili bilgileri ifade edebilme"
+   },
+   {
+    "kod": "HB.1.4.4",
+    "metin": "Millî gün ve bayramlarda yaşadığı duyguları ifade edebilme"
+   },
+   {
+    "kod": "HB.1.4.5",
+    "metin": "Dinî gün ve bayramlarda yaşadığı duyguları ifade edebilme"
+   }
+  ]
+ },
+ "t126": {
+  "icerik": "Doğayı Gözlemleme; Gök Cisimleri (Güneş, Dünya, Ay); Afetler; Geri Dönüşüm",
+  "cikti": [
+   {
+    "kod": "HB.1.5.1",
+    "metin": "Yakın çevresinde bulunan doğadaki varlıkları gözlemleyebilme"
+   },
+   {
+    "kod": "HB.1.5.2",
+    "metin": "Modeller üzerinden gök cisimlerini karşılaştırabilme"
+   },
+   {
+    "kod": "HB.1.5.3",
+    "metin": "Afet türlerini tanıyabilme"
+   },
+   {
+    "kod": "HB.1.5.4",
+    "metin": "Geri dönüştürülebilen atıkları sınıflandırabilme"
+   }
+  ]
+ },
+ "t127": {
+  "icerik": "Bilim ile İlgili Merak Edilenler; Teknoloji ile İlgili Merak Edilenler; Sanat ile İlgili Merak Edilenler",
+  "cikti": [
+   {
+    "kod": "HB.1.6.1",
+    "metin": "Bilimle ilgili merak ettiklerini sorabilme"
+   },
+   {
+    "kod": "HB.1.6.2",
+    "metin": "Teknoloji ile ilgili merak ettiklerini sorabilme"
+   },
+   {
+    "kod": "HB.1.6.3",
+    "metin": "Sanatla ilgili merak ettiklerini sorabilme"
+   }
+  ]
+ }
+}

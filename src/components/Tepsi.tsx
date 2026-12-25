@@ -29,7 +29,11 @@ const GOZLER = [
 ] as const;
 
 const PlanOzetiSema = z.object({
-  girdi: z.object({ sinif: z.number(), konu: z.string() }),
+  girdi: z.object({
+    sinif: z.number(),
+    temaId: z.string().optional(),
+    ciktiKodu: z.string().optional(),
+  }),
   onay: z.record(z.string(), z.boolean()),
 });
 const DegerlendirmeOzetiSema = z.object({
@@ -57,10 +61,11 @@ function oku(depo: Storage, anahtar: string): unknown {
 function useTepsiDurumu(ders: Ders | null): Durum {
   const [durum, setDurum] = useState<Durum>(BOS_DURUM);
   const sinif = ders?.sinif;
-  const konu = ders?.konu;
+  const temaId = ders?.temaId;
+  const ciktiKodu = ders?.ciktiKodu;
 
   useEffect(() => {
-    if (sinif === undefined || konu === undefined) {
+    if (sinif === undefined || temaId === undefined) {
       setDurum(BOS_DURUM);
       return;
     }
@@ -71,7 +76,10 @@ function useTepsiDurumu(ders: Ders | null): Durum {
     const onay = sonuc.success ? sonuc.data.onay : null;
     setDurum({
       plan:
-        plan.success && plan.data.girdi.sinif === sinif && plan.data.girdi.konu === konu
+        plan.success &&
+        plan.data.girdi.sinif === sinif &&
+        plan.data.girdi.temaId === temaId &&
+        plan.data.girdi.ciktiKodu === ciktiKodu
           ? BLOK_IDLERI.filter((id) => plan.data.onay[id] === true).length
           : null,
       kompozisyon: !onay
@@ -80,7 +88,7 @@ function useTepsiDurumu(ders: Ders | null): Durum {
           ? "onayli"
           : "taslak",
     });
-  }, [sinif, konu]);
+  }, [sinif, temaId, ciktiKodu]);
 
   return durum;
 }

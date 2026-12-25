@@ -1,0 +1,118 @@
+{
+ "t43": {
+  "icerik": "Fizik Bilimi; Fizik Biliminin Alt Dalları; Fizik Bilimine Yön Verenler; Fizik Bilimi İle İlgili Kariyer Keşfi",
+  "cikti": [
+   {
+    "kod": "FİZ.9.1.1",
+    "metin": "Fizik biliminin tanımına yönelik tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "FİZ.9.1.2",
+    "metin": "Fizik biliminin alt dallarını sınıflandırabilme"
+   },
+   {
+    "kod": "FİZ.9.1.3",
+    "metin": "Fizik bilimine katkıda bulunmuş bilim insanlarının deneyimlerini yansıtabilme"
+   },
+   {
+    "kod": "FİZ.9.1.4",
+    "metin": "Bilim ve teknoloji alanında faaliyet gösteren kurum veya kuruluşlarda fizik bilimi ile ilişkili kariyer olanaklarını sorgulayabilme"
+   }
+  ]
+ },
+ "t57": {
+  "icerik": "Temel ve Türetilmiş Nicelikler; Skaler ve Vektörel Nicelikler; Vektörler; Doğadaki Temel Kuvvetler; Hareket ve Hareket Türleri",
+  "cikti": [
+   {
+    "kod": "FİZ.9.2.1",
+    "metin": "Birimleri SI birim sisteminde verilen temel ve türetilmiş nicelikleri sınıflandırabilme"
+   },
+   {
+    "kod": "FİZ.9.2.2",
+    "metin": "Skaler ve vektörel nicelikleri karşılaştırabilme"
+   },
+   {
+    "kod": "FİZ.9.2.3",
+    "metin": "Aynı doğrultu üzerinde yer alan farklı vektörlerin yön ve büyüklüklerine yönelik bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "FİZ.9.2.4",
+    "metin": "Vektörlerin toplanmasında kullanılan uç uca ekleme ve paralelkenar yöntemi ile bileşenlerine ayırma işlemine ilişkin tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "FİZ.9.2.5",
+    "metin": "Doğadaki temel kuvvetleri karşılaştırabilme"
+   },
+   {
+    "kod": "FİZ.9.2.6",
+    "metin": "Hareketin temel kavramlarının tanımlarına yönelik tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "FİZ.9.2.7",
+    "metin": "Hareket türlerini sınıflandırabilme"
+   }
+  ]
+ },
+ "t65": {
+  "icerik": "Basınç; Sıvılarda Basınç; Açık Hava Basıncı; Kaldırma Kuvveti; Bernoulli İlkesi",
+  "cikti": [
+   {
+    "kod": "FİZ.9.3.1",
+    "metin": "Basınca yönelik bilimsel çıkarımlarda bulunabilme"
+   },
+   {
+    "kod": "FİZ.9.3.2",
+    "metin": "Durgun sıvılarda basınca yönelik bilimsel çıkarımlarda bulunabilme"
+   },
+   {
+    "kod": "FİZ.9.3.3",
+    "metin": "Sıvılarda basıncın kullanıldığı günlük hayat örneklerine ilişkin sorgulama yapabilme"
+   },
+   {
+    "kod": "FİZ.9.3.4",
+    "metin": "Açık hava basıncına ilişkin çıkarım yapabilme"
+   },
+   {
+    "kod": "FİZ.9.3.5",
+    "metin": "Kaldırma kuvvetini etkileyen değişkenleri belirlemeye yönelik deney yapabilme"
+   },
+   {
+    "kod": "FİZ.9.3.6",
+    "metin": "Kaldırma kuvveti ile sıvılardaki basınca neden olan kuvvet arasındaki ilişkiye yönelik çıkarım yapabilme"
+   },
+   {
+    "kod": "FİZ.9.3.7",
+    "metin": "Akışkanın geçtiği borunun kesit alanı ile akışkanın sürati ve boru çeperlerine yaptığı basınç arasındaki ilişkiye yönelik tümevarımsal akıl yürütebilme"
+   }
+  ]
+ },
+ "t82": {
+  "icerik": "İç Enerji, Isı ve Sıcaklık Arasındaki İlişki; Isı, Öz Isı, Isı Sığası ve Sıcaklık Farkı Arasındaki İlişki; Hâl Değişimi; Isıl Denge; Isı Aktarım Yolları; Isı İletim Hızı",
+  "cikti": [
+   {
+    "kod": "FİZ.9.4.1",
+    "metin": "İç enerjinin ısı ve sıcaklık ile arasındaki ilişki hakkında tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "FİZ.9.4.2",
+    "metin": "Isı, öz ısı, ısı sığası ve sıcaklık farkı arasındaki matematiksel modele ilişkin tümevarımsal akıl yürütebilme"
+   },
+   {
+    "kod": "FİZ.9.4.3",
+    "metin": "Hâl değiştirme sıcaklığında bulunan saf bir maddenin hâl değiştirmesi için alınan veya verilen ısı miktarının bağlı olduğu değişkenler hakkında bilimsel çıkarım yapabilme"
+   },
+   {
+    "kod": "FİZ.9.4.4",
+    "metin": "Isıl denge durumu hakkında bilimsel gözlem yapabilme"
+   },
+   {
+    "kod": "FİZ.9.4.5",
+    "metin": "Isı aktarım yollarını sınıflayabilme"
+   },
+   {
+    "kod": "FİZ.9.4.6",
+    "metin": "Günlük hayattaki deneyimlerinden yola çıkarak katı maddelerdeki ısı iletim hızını etkileyen etmenlere yönelik yansıtma yapabilme"
+   }
+  ]
+ }
+}
