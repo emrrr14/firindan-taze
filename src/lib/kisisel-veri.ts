@@ -1,5 +1,5 @@
 // Turkish mobile number, with or without +90 or a leading 0; spaces and dashes allowed.
-const TELEFON = /(?:^|\D)(?:\+?90[\s-]*|0[\s-]*)?\(?5\d{2}\)?[\s-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)/;
+const TELEFON = /(?:^|\D)(?:\+?90[\s.-]*|0[\s.-]*)?\(?5\d{2}\)?[\s.-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}(?!\d)/;
 const EPOSTA = /[^\s@]+@[^\s@]+\.[^\s@]{2,}/;
 const ON_BIR_RAKAM = /\d{11}/;
 

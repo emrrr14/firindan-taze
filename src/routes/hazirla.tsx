@@ -108,6 +108,7 @@ function HazirlaSayfasi() {
   const [hata, setHata] = useState<HataKodu | null>(null);
   const [duzenlenen, setDuzenlenen] = useState<BlokId | null>(null);
   const [kopyalandi, setKopyalandi] = useState(false);
+  const [silAcik, setSilAcik] = useState(false);
   const mesgulRef = useRef(false);
   const sonHedef = useRef<Hedef>("plan");
   const kayitRef = useRef<Kayit | null>(null);
@@ -326,6 +327,8 @@ function HazirlaSayfasi() {
 
   const { plan, onay, girdi } = kayit;
   const sayi = onayliSayisi(onay);
+  // The saved plan can belong to a lesson other than the one in the strip.
+  const baskaDers = ders !== null && (ders.sinif !== girdi.sinif || ders.konu !== girdi.konu);
 
   const blok = (id: BlokId) => (
     <Blok
@@ -360,6 +363,39 @@ function HazirlaSayfasi() {
         {girdi.sinif}. sınıf, {girdi.konu}
         {girdi.ders ? `, ${girdi.ders}` : ""} ({girdi.sure} dk)
       </p>
+
+      {baskaDers && ders ? (
+        <div
+          role="status"
+          className="yazdirma-gizle mt-4 grid max-w-[760px] grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-yumusak-cizgi bg-yumusak p-4"
+        >
+          <Info className="mt-0.5 size-5 text-kabuk" strokeWidth={1.75} aria-hidden />
+          <div className="min-w-0">
+            <p>
+              Bu plan {girdi.sinif}. sınıf, {girdi.konu} için hazırlandı. Seçili ders: {ders.sinif}. sınıf,{" "}
+              {ders.konu}.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                disabled={mesgul !== null}
+                onClick={() =>
+                  dersiAyarla({
+                    sinif: girdi.sinif,
+                    konu: girdi.konu,
+                    ...(girdi.ders ? { ders: girdi.ders } : {}),
+                  })
+                }
+              >
+                Planın dersine dön
+              </Button>
+              <Button variant="outline" disabled={mesgul !== null} onClick={() => setSilAcik(true)}>
+                Seçili ders için yeni plan hazırla
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <div className="yazdirma-gizle mt-5 max-w-[760px]">
         <p id={`${kimlik}-ilerleme`} aria-live="polite">
@@ -443,7 +479,7 @@ function HazirlaSayfasi() {
           <Printer strokeWidth={1.75} aria-hidden />
           Yazdır
         </Button>
-        <AlertDialog>
+        <AlertDialog open={silAcik} onOpenChange={setSilAcik}>
           <AlertDialogTrigger asChild>
             <Button variant="ghost" disabled={mesgul !== null}>
               Yeni plan
@@ -463,6 +499,7 @@ function HazirlaSayfasi() {
                   setKayit(null);
                   setHata(null);
                   setDuzenlenen(null);
+                  window.scrollTo({ top: 0 });
                 }}
               >
                 Planı sil
@@ -480,24 +517,26 @@ function HazirlaSayfasi() {
         </p>
       ) : null}
 
-      <ul className="yazdirma-gizle mt-6 flex flex-col gap-1">
-        <li>
-          <Link
-            to="/sor"
-            className="inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
-          >
-            Bu konuda öğrenci sohbetini aç
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/degerlendir"
-            className="inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
-          >
-            Bu konuda kompozisyon değerlendir
-          </Link>
-        </li>
-      </ul>
+      {!baskaDers ? (
+        <ul className="yazdirma-gizle mt-6 flex flex-col gap-1">
+          <li>
+            <Link
+              to="/sor"
+              className="inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
+            >
+              Bu konuda öğrenci sohbetini aç
+            </Link>
+          </li>
+          <li>
+            <Link
+              to="/degerlendir"
+              className="inline-flex min-h-11 items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
+            >
+              Bu konuda kompozisyon değerlendir
+            </Link>
+          </li>
+        </ul>
+      ) : null}
     </div>
   );
 }

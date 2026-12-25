@@ -313,7 +313,7 @@ function DegerlendirSayfasi() {
                   rows={10}
                   maxLength={6000}
                   value={metin}
-                  aria-invalid={formHata ? true : undefined}
+                  aria-invalid={formHata || kisiselUyari ? true : undefined}
                   aria-describedby={`${kimlik}-ipucu ${kimlik}-kisisel ${kimlik}-hata`}
                   onChange={(e) => {
                     setMetin(e.target.value);
@@ -324,11 +324,11 @@ function DegerlendirSayfasi() {
                 <p id={`${kimlik}-ipucu`} className="text-[15px] text-ikincil">
                   Öğrencinin adını yazmayın.
                 </p>
-                <p id={`${kimlik}-kisisel`} role="status" className="text-[15px] text-ikincil">
+                <AlanHatasi id={`${kimlik}-kisisel`}>
                   {kisiselUyari
                     ? "Metinde telefon, e-posta ya da kimlik numarası var gibi görünüyor. Göndermeden önce silin."
                     : null}
-                </p>
+                </AlanHatasi>
                 <AlanHatasi id={`${kimlik}-hata`}>{formHata}</AlanHatasi>
               </div>
               <div className="flex flex-col gap-1.5">
@@ -412,7 +412,7 @@ function DegerlendirSayfasi() {
           onayli={kayit.onay.olcutler}
           onOnayla={() => guncelle((k) => ({ ...k, onay: { ...k.onay, olcutler: true } }))}
         >
-          <ul className="grid gap-3 sm:grid-cols-2 min-[1100px]:grid-cols-4">
+          <ul className="grid gap-3 sm:grid-cols-2 min-[68.75rem]:grid-cols-4">
             {kayit.olcutler.map((o, i) => {
               const ad = OLCUT_ADLARI[i] ?? "";
               return (
@@ -611,6 +611,7 @@ function DegerlendirSayfasi() {
                     setFormHata(null);
                     setKisiselUyari(false);
                     hatayiTemizle();
+                    window.scrollTo({ top: 0 });
                   }}
                 >
                   Değerlendirmeyi sil

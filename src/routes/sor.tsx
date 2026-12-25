@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 import { z } from "zod";
 
+import { AlanHatasi } from "@/components/AlanHatasi";
 import { DersGerekli } from "@/components/DersGerekli";
 import { Firinda } from "@/components/Firinda";
 import { HataKutusu } from "@/components/HataKutusu";
@@ -321,7 +322,6 @@ function SorSayfasi() {
               mesgul={mesgul}
               onYeniden={() => void yanitIste(satirRef.current)}
             />
-            <div ref={sonRef} />
           </div>
 
           <form onSubmit={formGonder} className="mt-6 flex flex-col gap-2">
@@ -335,6 +335,7 @@ function SorSayfasi() {
                 maxLength={600}
                 value={taslak}
                 placeholder="Sorunu buraya yaz"
+                aria-invalid={kisiselUyari ? true : undefined}
                 aria-describedby={`${kimlik}-uyari ${kimlik}-kisisel`}
                 className="text-[17px]"
                 onChange={(e) => {
@@ -350,10 +351,11 @@ function SorSayfasi() {
             <p id={`${kimlik}-uyari`} className="text-[15px] text-ikincil">
               Adını, okulunu ya da telefonunu yazma.
             </p>
-            <p id={`${kimlik}-kisisel`} role="status" className="text-[15px] text-ikincil">
+            <AlanHatasi id={`${kimlik}-kisisel`}>
               {kisiselUyari ? KISISEL_UYARI : null}
-            </p>
+            </AlanHatasi>
           </form>
+          <div ref={sonRef} className="scroll-mb-24" />
 
           {satirlar.length > 0 ? (
             <AlertDialog>
