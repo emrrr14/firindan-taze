@@ -5,6 +5,18 @@ import type { ReactNode } from "react";
 import { DersFormu } from "@/components/DersFormu";
 import { Kurabiye } from "@/components/Kurabiye";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -33,19 +45,31 @@ export const ISTASYONLAR = [
 
 const SUTUN = "mx-auto w-full max-w-[1160px] px-4";
 
+function tarayiciVerileriniSil() {
+  for (const depo of [window.localStorage, window.sessionStorage]) {
+    const anahtarlar: string[] = [];
+    for (let i = 0; i < depo.length; i += 1) {
+      const anahtar = depo.key(i);
+      if (anahtar?.startsWith("firindan-taze:")) anahtarlar.push(anahtar);
+    }
+    for (const anahtar of anahtarlar) depo.removeItem(anahtar);
+  }
+  window.location.assign("/");
+}
+
 function Hakkinda() {
   return (
     <Dialog>
       <DialogTrigger className="inline-flex min-h-11 cursor-pointer items-center px-2 text-[15px] text-baglanti underline underline-offset-4 hover:text-cini-koyu">
         Hakkında
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[92dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Hakkında</DialogTitle>
           <DialogDescription>
             Bu üç araç aynı dersi paylaşır: önce hazırla, sonra öğrenciye sordur, sonra değerlendir.
-            Yazdıklarınız saklanmaz; yalnızca yanıt üretmek için yapay zekâya gönderilir. Öğrenci
-            adı gibi kişisel bilgi yazmayın.
+            Yazdıklarınız sunucuda saklanmaz; yalnızca yanıt üretmek için yapay zekâya gönderilir.
+            Öğrenci adı gibi kişisel bilgi yazmayın.
           </DialogDescription>
         </DialogHeader>
         <p>
@@ -54,6 +78,30 @@ function Hakkinda() {
           Maarif Modeli 1, 2, 3, 5, 6, 7, 9, 10 ve 11. sınıflarda uygulanıyor; 4, 8 ve 12.
           sınıflarda 2018 programının ünite adları kullanılır.
         </p>
+        <p>
+          Bu tarayıcıda kalanlar: seçili ders ve ders planı siz silene kadar, sohbet ve kompozisyon
+          değerlendirmesi sekme kapanana kadar.
+        </p>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline" className="min-h-11">
+              Bu tarayıcıdaki verileri sil
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Bu tarayıcıdaki veriler silinsin mi?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Seçili ders, ders planı, sohbet ve kompozisyon değerlendirmesi bu tarayıcıdan
+                silinir. Geri alınamaz.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+              <AlertDialogAction onClick={tarayiciVerileriniSil}>Verileri sil</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </DialogContent>
     </Dialog>
   );

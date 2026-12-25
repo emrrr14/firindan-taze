@@ -118,6 +118,7 @@ export function DersFormu({
   const icerik = temaDetayi?.icerik ?? "";
 
   function sinifSec(v: string) {
+    if (!v) return;
     setSinif(v);
     setDersKodu("");
     setTemaId("");
@@ -126,6 +127,7 @@ export function DersFormu({
     setHatalar({});
   }
   function dersSec(v: string) {
+    if (!v) return;
     setDersKodu(v);
     setTemaId("");
     setCiktiKodu(GENEL);
@@ -133,6 +135,7 @@ export function DersFormu({
     setHatalar({});
   }
   function temaSec(v: string) {
+    if (!v) return;
     setTemaId(v);
     setCiktiKodu(GENEL);
     setIcerikAcik(false);
@@ -242,7 +245,13 @@ export function DersFormu({
           <label htmlFor={`${kimlik}-cikti`} className="font-medium">
             Öğrenme çıktısı (isteğe bağlı)
           </label>
-          <Select value={ciktiKodu} onValueChange={setCiktiKodu} disabled={yukleniyor}>
+          <Select
+            value={ciktiKodu}
+            onValueChange={(v) => {
+              if (v) setCiktiKodu(v);
+            }}
+            disabled={yukleniyor}
+          >
             <SelectTrigger
               id={`${kimlik}-cikti`}
               className={UZUN_DEGER}
