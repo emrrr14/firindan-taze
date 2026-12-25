@@ -1,0 +1,98 @@
+import { z } from "zod";
+
+// Client-safe schemas shared by the browser and the server.
+
+const metin = z.string().trim().min(1).max(600);
+
+export const SlaytSema = z.object({
+  baslik: metin,
+  maddeler: z.array(metin).min(2).max(4),
+  gorsel: metin,
+});
+const KavramSema = z.object({ terim: metin, tanim: metin });
+const SoruSema = z.object({ soru: metin, dusundurur: metin });
+const YanilgiSema = z.object({ yanilgi: metin, cozum: metin });
+
+export const HedeflerSema = z.array(metin).length(3);
+export const KavramlarSema = z.array(KavramSema).min(4).max(6);
+export const SorularSema = z.array(SoruSema).min(2).max(3);
+
+export const PlanSema = z.object({
+  hedefler: HedeflerSema,
+  kavramlar: KavramlarSema,
+  slaytlar: z.array(SlaytSema).length(5),
+  sorular: SorularSema,
+  yanilgi: YanilgiSema,
+  kontrolNotu: metin,
+});
+export type Plan = z.infer<typeof PlanSema>;
+export type Slayt = z.infer<typeof SlaytSema>;
+
+// A plan the teacher may have edited: same shape, looser counts.
+const gevsek = z.string().max(2000);
+export const GevsekPlanSema = z.object({
+  hedefler: z.array(gevsek).max(10),
+  kavramlar: z.array(z.object({ terim: gevsek, tanim: gevsek })).max(10),
+  slaytlar: z
+    .array(z.object({ baslik: gevsek, maddeler: z.array(gevsek).max(10), gorsel: gevsek }))
+    .length(5),
+  sorular: z.array(z.object({ soru: gevsek, dusundurur: gevsek })).max(10),
+  yanilgi: z.object({ yanilgi: gevsek, cozum: gevsek }),
+  kontrolNotu: gevsek,
+});
+
+export const BLOK_IDLERI = [
+  "hedefler",
+  "kavramlar",
+  "slayt1",
+  "slayt2",
+  "slayt3",
+  "slayt4",
+  "slayt5",
+  "sorular",
+  "yanilgi",
+] as const;
+export const BlokIdSema = z.enum(BLOK_IDLERI);
+export type BlokId = z.infer<typeof BlokIdSema>;
+
+export const YamaSema = z.object({
+  hedefler: HedeflerSema.optional(),
+  kavramlar: KavramlarSema.optional(),
+  slayt: SlaytSema.optional(),
+  sorular: SorularSema.optional(),
+  yanilgi: YanilgiSema.optional(),
+});
+export type Yama = z.infer<typeof YamaSema>;
+
+export const SureSema = z.union([z.literal(40), z.literal(80)]);
+
+export const PlanGirdiSema = z.object({
+  sinif: z.number().int().min(1).max(12),
+  konu: z.string().trim().min(2).max(80),
+  ders: z.string().trim().max(40).optional(),
+  sure: SureSema,
+});
+export type PlanGirdi = z.infer<typeof PlanGirdiSema>;
+
+export const DersPlaniIstekSema = PlanGirdiSema.extend({
+  sadece: BlokIdSema.optional(),
+  plan: GevsekPlanSema.optional(),
+}).refine((d) => (d.sadece === undefined) === (d.plan === undefined), {
+  message: "sadece ve plan birlikte gönderilmelidir.",
+});
+export type DersPlaniIstek = z.infer<typeof DersPlaniIstekSema>;
+
+export type HataKodu = "network" | "timeout" | "limit" | "invalid" | "hata";
+
+export type DersPlaniSonuc =
+  | { ok: true; tur: "plan"; plan: Plan }
+  | { ok: true; tur: "yama"; yama: Yama }
+  | { ok: false; hata: HataKodu };
+
+export const HATA_MESAJLARI: Record<HataKodu, string> = {
+  network: "Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.",
+  timeout: "Yanıt gecikti. Yeniden deneyin.",
+  limit: "Çok sık istek geldi. Birkaç dakika sonra yeniden deneyin.",
+  invalid: "Yanıt beklenen biçimde gelmedi. Yeniden deneyin.",
+  hata: "Yanıt üretilemedi. Biraz sonra yeniden deneyin.",
+};

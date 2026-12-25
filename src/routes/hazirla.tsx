@@ -1,0 +1,495 @@
+import { useMutation } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { AlertCircle, ChevronDown, ClipboardCheck, Copy, Info, Printer } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { z } from "zod";
+
+import { Firinda } from "@/components/Firinda";
+import { Blok } from "@/components/plan/Blok";
+import { BlokIcerigi } from "@/components/plan/BlokIcerigi";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { dersPlani } from "@/lib/ders-plani.functions";
+import { useDers } from "@/lib/lesson-context";
+import {
+  alanlariUygula,
+  blokAlanlari,
+  blokBasligi,
+  bosOnay,
+  ilerlemeMetni,
+  onayliSayisi,
+  planMetni,
+  yamaUygula,
+  type OnayDurumu,
+} from "@/lib/plan-blocks";
+import {
+  BLOK_IDLERI,
+  BlokIdSema,
+  GevsekPlanSema,
+  HATA_MESAJLARI,
+  PlanGirdiSema,
+  type BlokId,
+  type HataKodu,
+  type Plan,
+  type PlanGirdi,
+} from "@/lib/plan-schema";
+
+const BASLIK = "Ders hazırlığı | Fırından Taze";
+const ACIKLAMA = "Konu ve sınıftan, derse hazır bir plan taslağı. Her bölümü öğretmen onaylar.";
+
+export const Route = createFileRoute("/hazirla")({
+  head: () => ({
+    meta: [
+      { title: BASLIK },
+      { name: "description", content: ACIKLAMA },
+      { property: "og:title", content: BASLIK },
+      { property: "og:description", content: ACIKLAMA },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: HazirlaSayfasi,
+});
+
+const ANAHTAR = "firindan-taze:plan";
+const BEKLEME_MS = 45_000;
+
+type Kayit = { plan: Plan; onay: OnayDurumu; girdi: PlanGirdi };
+type Hedef = "plan" | BlokId;
+
+const KayitSema = z.object({
+  plan: GevsekPlanSema,
+  onay: z.record(BlokIdSema, z.boolean()),
+  girdi: PlanGirdiSema,
+});
+
+function kayitOku(): Kayit | null {
+  try {
+    const ham = window.localStorage.getItem(ANAHTAR);
+    if (!ham) return null;
+    const r = KayitSema.safeParse(JSON.parse(ham));
+    if (!r.success) return null;
+    return { plan: r.data.plan, onay: { ...bosOnay(), ...r.data.onay }, girdi: r.data.girdi };
+  } catch {
+    return null;
+  }
+}
+
+function HazirlaSayfasi() {
+  const { ders, hazir, dersiAyarla } = useDers();
+  const cagir = useServerFn(dersPlani);
+  const istek = useMutation({ mutationFn: cagir });
+
+  const [kayit, setKayit] = useState<Kayit | null>(null);
+  const [okundu, setOkundu] = useState(false);
+  const [dersAdi, setDersAdi] = useState("");
+  const [sure, setSure] = useState<"40" | "80">("40");
+  const [mesgul, setMesgul] = useState<Hedef | null>(null);
+  const [hata, setHata] = useState<HataKodu | null>(null);
+  const [duzenlenen, setDuzenlenen] = useState<BlokId | null>(null);
+  const [kopyalandi, setKopyalandi] = useState(false);
+  const mesgulRef = useRef(false);
+  const sonHedef = useRef<Hedef>("plan");
+  const kayitRef = useRef<Kayit | null>(null);
+  kayitRef.current = kayit;
+  const kimlik = useId();
+
+  useEffect(() => {
+    setKayit(kayitOku());
+    setOkundu(true);
+  }, []);
+
+  useEffect(() => {
+    if (!okundu) return;
+    try {
+      if (kayit) window.localStorage.setItem(ANAHTAR, JSON.stringify(kayit));
+      else window.localStorage.removeItem(ANAHTAR);
+    } catch {
+      // Storage blocked: the plan stays for this visit only.
+    }
+  }, [kayit, okundu]);
+
+  const dersDers = ders?.ders;
+  useEffect(() => {
+    if (dersDers) setDersAdi(dersDers);
+  }, [dersDers]);
+
+  async function iste(hedef: Hedef) {
+    if (mesgulRef.current) return;
+    const mevcut = kayitRef.current;
+    let girdi: PlanGirdi;
+    if (hedef === "plan") {
+      if (!ders) return;
+      const d = dersAdi.trim();
+      girdi = {
+        sinif: ders.sinif,
+        konu: ders.konu,
+        sure: sure === "80" ? 80 : 40,
+        ...(d ? { ders: d } : {}),
+      };
+      dersiAyarla({ sinif: ders.sinif, konu: ders.konu, ...(d ? { ders: d } : {}) });
+    } else {
+      if (!mevcut) return;
+      girdi = mevcut.girdi;
+    }
+
+    mesgulRef.current = true;
+    sonHedef.current = hedef;
+    setMesgul(hedef);
+    setHata(null);
+    setDuzenlenen(null);
+    // After 45 s the wait ends for the teacher; a late answer is still shown.
+    const sayac = window.setTimeout(() => setHata("timeout"), BEKLEME_MS);
+    try {
+      const sonuc = await istek.mutateAsync({
+        data: hedef === "plan" || !mevcut ? girdi : { ...girdi, sadece: hedef, plan: mevcut.plan },
+      });
+      if (!sonuc.ok) {
+        setHata(sonuc.hata);
+      } else if (sonuc.tur === "plan") {
+        setHata(null);
+        setKayit({ plan: sonuc.plan, onay: bosOnay(), girdi });
+      } else if (hedef !== "plan") {
+        setHata(null);
+        const yama = sonuc.yama;
+        setKayit((k) =>
+          k
+            ? {
+                ...k,
+                plan: yamaUygula(k.plan, hedef, yama),
+                onay: { ...k.onay, [hedef]: false },
+              }
+            : k,
+        );
+      }
+    } catch {
+      setHata("network");
+    } finally {
+      window.clearTimeout(sayac);
+      mesgulRef.current = false;
+      setMesgul(null);
+    }
+  }
+
+  async function kopyala() {
+    if (!kayit) return;
+    try {
+      await navigator.clipboard.writeText(planMetni(kayit.plan, kayit.onay, kayit.girdi));
+      setKopyalandi(true);
+      window.setTimeout(() => setKopyalandi(false), 2500);
+    } catch {
+      setKopyalandi(false);
+    }
+  }
+
+  const hataKutusu = hata ? (
+    <div
+      role="alert"
+      className="yazdirma-gizle mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-card border border-tugla bg-beyaz p-4"
+    >
+      <AlertCircle className="mt-0.5 size-5 text-tugla" strokeWidth={1.75} aria-hidden />
+      <div className="min-w-0">
+        <p className="text-tugla">{HATA_MESAJLARI[hata]}</p>
+        {mesgul ? (
+          <p className="mt-1 text-[15px]">Önceki istek hâlâ sürüyor; yanıt gelirse burada görünür.</p>
+        ) : null}
+        <Button
+          variant="outline"
+          className="mt-3"
+          disabled={mesgul !== null}
+          onClick={() => void iste(sonHedef.current)}
+        >
+          Yeniden dene
+        </Button>
+      </div>
+    </div>
+  ) : null;
+
+  if (!hazir || !okundu) {
+    return (
+      <div className="max-w-[760px]">
+        <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
+      </div>
+    );
+  }
+
+  if (!kayit) {
+    return (
+      <div className="max-w-[760px]">
+        <p className="text-[15px] text-karamel">Öğretmen için</p>
+        <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
+        {!ders ? (
+          <div className="mt-6 rounded-card border border-cizgi bg-beyaz p-5">
+            <p>Plan hazırlamak için önce sınıfı ve konuyu seçin.</p>
+            <Link
+              to="/"
+              className="mt-2 inline-flex min-h-11 items-center text-cini underline underline-offset-4 hover:text-cini-koyu"
+            >
+              Ders seç
+            </Link>
+          </div>
+        ) : (
+          <>
+            <p className="mt-2 max-w-[70ch]">
+              {ders.sinif}. sınıf, {ders.konu} için bir plan taslağı hazırlanır. Her bölümü siz
+              düzenler ve onaylarsınız.
+            </p>
+            <form
+              className="mt-6 rounded-card border border-cizgi bg-beyaz p-4 sm:p-6"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void iste("plan");
+              }}
+            >
+              <Collapsible>
+                <CollapsibleTrigger className="group inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-kabuk">
+                  İsteğe bağlı
+                  <ChevronDown
+                    className="size-5 text-karamel transition-transform group-data-[state=open]:rotate-180"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <div className="grid gap-4 pb-4 pt-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor={`${kimlik}-ders`} className="font-semibold">
+                        Ders
+                      </label>
+                      <Input
+                        id={`${kimlik}-ders`}
+                        value={dersAdi}
+                        maxLength={40}
+                        placeholder="Örn. Fen bilimleri"
+                        autoComplete="off"
+                        onChange={(e) => setDersAdi(e.target.value)}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor={`${kimlik}-sure`} className="font-semibold">
+                        Süre
+                      </label>
+                      <Select value={sure} onValueChange={(v) => setSure(v === "80" ? "80" : "40")}>
+                        <SelectTrigger id={`${kimlik}-sure`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="40">40 dk</SelectItem>
+                          <SelectItem value="80">80 dk</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+              <div className="mt-2 flex flex-wrap items-center gap-4">
+                <Button type="submit" disabled={mesgul !== null} className="w-full sm:w-auto">
+                  Ders planını hazırla
+                </Button>
+                {mesgul && hata !== "timeout" ? <Firinda /> : null}
+              </div>
+            </form>
+            {hataKutusu}
+          </>
+        )}
+      </div>
+    );
+  }
+
+  const { plan, onay, girdi } = kayit;
+  const sayi = onayliSayisi(onay);
+
+  const blok = (id: BlokId) => (
+    <Blok
+      key={id}
+      baslik={blokBasligi(plan, id)}
+      onayli={onay[id]}
+      uretiliyor={mesgul === id && hata !== "timeout"}
+      kilitli={mesgul !== null}
+      duzenleniyor={duzenlenen === id}
+      alanlar={blokAlanlari(plan, id)}
+      onDuzenle={() => {
+        setDuzenlenen(id);
+        setKayit((k) => (k ? { ...k, onay: { ...k.onay, [id]: false } } : k));
+      }}
+      onKaydet={(degerler) => {
+        setKayit((k) => (k ? { ...k, plan: alanlariUygula(k.plan, id, degerler) } : k));
+        setDuzenlenen(null);
+      }}
+      onVazgec={() => setDuzenlenen(null)}
+      onOnayla={() => setKayit((k) => (k ? { ...k, onay: { ...k.onay, [id]: true } } : k))}
+      onYeniden={() => void iste(id)}
+    >
+      <BlokIcerigi plan={plan} id={id} />
+    </Blok>
+  );
+
+  return (
+    <div>
+      <p className="yazdirma-gizle text-[15px] text-karamel">Öğretmen için</p>
+      <h1 className="text-[28px] md:text-[32px]">Ders hazırlığı</h1>
+      <p className="mt-1">
+        {girdi.sinif}. sınıf, {girdi.konu}
+        {girdi.ders ? `, ${girdi.ders}` : ""} ({girdi.sure} dk)
+      </p>
+
+      <div className="yazdirma-gizle mt-5 max-w-[760px]">
+        <p id={`${kimlik}-ilerleme`} aria-live="polite">
+          {ilerlemeMetni(onay)}
+        </p>
+        <div
+          role="progressbar"
+          aria-labelledby={`${kimlik}-ilerleme`}
+          aria-valuemin={0}
+          aria-valuemax={BLOK_IDLERI.length}
+          aria-valuenow={sayi}
+          className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-cizgi"
+        >
+          <div
+            className="h-full rounded-full bg-bal transition-[width] duration-200"
+            style={{ width: `${(sayi / BLOK_IDLERI.length) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      {hataKutusu}
+
+      <article className="mt-6">
+        <svg
+          aria-hidden="true"
+          className="yazdirma-gizle block h-[13px] w-full"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <pattern id="tarak" width="26" height="13" patternUnits="userSpaceOnUse">
+              <path
+                d="M0 13A13 12 0 0 1 26 13Z"
+                fill="var(--beyaz)"
+                stroke="var(--cizgi)"
+                strokeWidth="1"
+              />
+            </pattern>
+          </defs>
+          <rect width="100%" height="13" fill="url(#tarak)" />
+        </svg>
+        <div className="flex flex-col gap-8 rounded-b-card border border-t-0 border-cizgi bg-beyaz p-4 sm:p-6 print:border-0 print:p-0">
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            {blok("hedefler")}
+            {blok("kavramlar")}
+          </div>
+
+          <section aria-labelledby={`${kimlik}-slaytlar`}>
+            <h2 id={`${kimlik}-slaytlar`} className="text-[22px]">
+              5 slayt
+            </h2>
+            <div className="mt-3 grid items-start gap-4 lg:grid-cols-2">
+              {(["slayt1", "slayt2", "slayt3", "slayt4", "slayt5"] as const).map(blok)}
+            </div>
+          </section>
+
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            {blok("sorular")}
+            {blok("yanilgi")}
+          </div>
+
+          <div className="grid max-w-[760px] grid-cols-[auto_minmax(0,1fr)] gap-3 border-t border-cizgi pt-4">
+            <Info className="mt-1 size-5 text-karamel" strokeWidth={1.75} aria-hidden />
+            <p>
+              <span className="font-semibold">Kontrol notu: </span>
+              {plan.kontrolNotu}
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <div className="yazdirma-gizle mt-5 flex flex-wrap items-center gap-2">
+        <Button variant="outline" onClick={() => void kopyala()}>
+          {kopyalandi ? (
+            <ClipboardCheck strokeWidth={1.75} aria-hidden />
+          ) : (
+            <Copy strokeWidth={1.75} aria-hidden />
+          )}
+          {kopyalandi ? "Kopyalandı" : "Kopyala"}
+        </Button>
+        <Button variant="outline" onClick={() => window.print()}>
+          <Printer strokeWidth={1.75} aria-hidden />
+          Yazdır
+        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="ghost" disabled={mesgul !== null}>
+              Yeni plan
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Bu plan silinsin mi?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Yeni plan için bu plan ve onaylarınız silinir. Saklamak isterseniz önce kopyalayın.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  setKayit(null);
+                  setHata(null);
+                  setDuzenlenen(null);
+                }}
+              >
+                Planı sil
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <span aria-live="polite" className="sr-only">
+          {kopyalandi ? "Plan panoya kopyalandı." : ""}
+        </span>
+      </div>
+      {sayi < BLOK_IDLERI.length ? (
+        <p className="yazdirma-gizle mt-2 text-[15px] text-karamel">
+          Onaylanmayan bölümler kopyada ve çıktıda “(taslak)” olarak işaretlenir.
+        </p>
+      ) : null}
+
+      <ul className="yazdirma-gizle mt-6 flex flex-col gap-1">
+        <li>
+          <Link
+            to="/sor"
+            className="inline-flex min-h-11 items-center text-cini underline underline-offset-4 hover:text-cini-koyu"
+          >
+            Bu konuda öğrenci sohbetini aç
+          </Link>
+        </li>
+        <li>
+          <Link
+            to="/degerlendir"
+            className="inline-flex min-h-11 items-center text-cini underline underline-offset-4 hover:text-cini-koyu"
+          >
+            Bu konuda kompozisyon değerlendir
+          </Link>
+        </li>
+      </ul>
+    </div>
+  );
+}

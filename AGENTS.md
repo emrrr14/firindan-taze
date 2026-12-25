@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Server logic lives in TanStack server functions (`src/lib/*.functions.ts` + `*.server.ts`), one per AI tool; this stack does not use Supabase edge functions.
+- AI calls go through `@lovable.dev/ai-gateway` on the server only; the model id lives in one constant in `src/lib/ai-model.server.ts`. Why: single place to swap models.
+- Model output is requested as strict JSON schema and re-validated with zod (schemas in `src/lib/plan-schema.ts`); one automatic retry, then a typed error code.
+- Never log or persist user-entered text on the server. Why: privacy promise shown in the app.
+- Shared lesson context (sinif, konu, ders) lives in `src/lib/lesson-context.tsx` and localStorage; tools read it from there.
+- Design tokens are the exact hex palette in `src/styles.css`; no uppercase text transforms (Turkish İ).

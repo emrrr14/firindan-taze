@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DegerlendirRouteImport } from './routes/degerlendir'
+import { Route as HazirlaRouteImport } from './routes/hazirla'
+import { Route as SorRouteImport } from './routes/sor'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DegerlendirRoute = DegerlendirRouteImport.update({
+  id: '/degerlendir',
+  path: '/degerlendir',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HazirlaRoute = HazirlaRouteImport.update({
+  id: '/hazirla',
+  path: '/hazirla',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SorRoute = SorRouteImport.update({
+  id: '/sor',
+  path: '/sor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/degerlendir': typeof DegerlendirRoute
+  '/hazirla': typeof HazirlaRoute
+  '/sor': typeof SorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/degerlendir': typeof DegerlendirRoute
+  '/hazirla': typeof HazirlaRoute
+  '/sor': typeof SorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/degerlendir': typeof DegerlendirRoute
+  '/hazirla': typeof HazirlaRoute
+  '/sor': typeof SorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/degerlendir' | '/hazirla' | '/sor'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/degerlendir' | '/hazirla' | '/sor'
+  id: '__root__' | '/' | '/degerlendir' | '/hazirla' | '/sor'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DegerlendirRoute: typeof DegerlendirRoute
+  HazirlaRoute: typeof HazirlaRoute
+  SorRoute: typeof SorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/degerlendir': {
+      id: '/degerlendir'
+      path: '/degerlendir'
+      fullPath: '/degerlendir'
+      preLoaderRoute: typeof DegerlendirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hazirla': {
+      id: '/hazirla'
+      path: '/hazirla'
+      fullPath: '/hazirla'
+      preLoaderRoute: typeof HazirlaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sor': {
+      id: '/sor'
+      path: '/sor'
+      fullPath: '/sor'
+      preLoaderRoute: typeof SorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DegerlendirRoute: DegerlendirRoute,
+  HazirlaRoute: HazirlaRoute,
+  SorRoute: SorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
