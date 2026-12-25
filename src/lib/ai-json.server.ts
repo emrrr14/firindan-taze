@@ -30,7 +30,8 @@ async function modelCagir(
     ? await streamResponse({
         ...ortak,
         model: PLAN_MODELI,
-        // Measured on the live site: "low" took 20 to 25 s for a plan, "none" about 5 s.
+        // Seen on the live site: with "low" a plan was not ready 5 s after the request (three
+        // runs); with "none" it was (two runs). The quality gain did not justify the wait.
         reasoning: { effort: "none" },
         text: { ...ortak.text, verbosity: "low" },
       })
