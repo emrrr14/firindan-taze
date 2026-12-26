@@ -1116,7 +1116,7 @@ function dolanma(
     ),
     ...ad(
       merkez === "gunes" ? "Dünya" : "Ay",
-      Math.min(x + w - 36, ux + ur + 30),
+      Math.min(x + w - 50, ux + ur + 30),
       uy - ur - 30,
       90,
     ),
