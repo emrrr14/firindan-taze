@@ -38,6 +38,16 @@ export function Sunum({
     }
   }, [acik]);
 
+  useEffect(() => {
+    if (!acik) return;
+    // Browsers can consume Escape when leaving native fullscreen, before Radix sees it.
+    const tamEkranDegisti = () => {
+      if (!document.fullscreenElement) onKapat();
+    };
+    document.addEventListener("fullscreenchange", tamEkranDegisti);
+    return () => document.removeEventListener("fullscreenchange", tamEkranDegisti);
+  }, [acik, onKapat]);
+
   const slayt = plan.slaytlar[sira];
   const blokId = BLOK_IDLERI[sira + 2];
   const onayli = blokId ? onay[blokId] : false;

@@ -233,7 +233,7 @@ function SorSayfasi() {
   const gosterilenHata = hata ?? (yanitsiz ? (kayitliHata ?? "hata") : null);
 
   return (
-    <div className="mx-auto max-w-[760px]">
+    <div className="mx-auto w-full max-w-[760px]">
       <p className="text-[15px] text-ikincil">Öğrenci için</p>
       <h1 className="text-[28px] md:text-[32px]">Soru sor</h1>
 

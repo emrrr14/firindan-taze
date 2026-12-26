@@ -14,7 +14,7 @@ const buttonVariants = cva(
         outline: "border border-cizgi bg-beyaz text-kabuk hover:bg-yumusak",
         secondary: "border border-cini bg-beyaz text-baglanti hover:bg-yumusak",
         ghost: "text-kabuk hover:bg-yumusak",
-        link: "text-baglanti underline underline-offset-4 hover:text-cini-koyu",
+        link: "text-baglanti underline underline-offset-4 hover:text-cini-koyu disabled:bg-transparent",
       },
       size: {
         default: "min-h-11 px-4 py-2",
