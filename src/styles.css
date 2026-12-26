@@ -543,7 +543,6 @@ a.tepsi-goz:hover .tepsi-ad > svg {
 
 /* The opening slide is dark; a drawing with dark lines gets the paper it was made for. */
 .slayt-cizim-paneli {
-  border-radius: calc(22 * var(--u));
   background: var(--krem);
 }
 
@@ -615,6 +614,11 @@ a.tepsi-goz:hover .tepsi-ad > svg {
 
 .slayt-giris .slayt-no {
   color: #c9d0da;
+}
+
+/* The picture has the light half of the opening slide: the number stands on that half. */
+.slayt-iki-renk .slayt-no {
+  color: var(--ikincil);
 }
 
 .slayt-cikis-paneli {
@@ -720,6 +724,15 @@ a.tepsi-goz:hover .tepsi-ad > svg {
     padding: 12px;
     border-radius: 12px;
     background: var(--krem);
+  }
+
+  .slayt-giris > .slayt-cizim-koyu {
+    padding: 0;
+    background: none;
+  }
+
+  .slayt-iki-renk .slayt-no {
+    color: #c9d0da;
   }
 
   .slayt-cizim > .cizim-genis {

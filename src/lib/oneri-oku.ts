@@ -531,6 +531,61 @@ function ingilizceKonum(m: string, adlar: Ad[], topla: Toplayici) {
   }
 }
 
+/** "under the table" or "masanın altında". */
+export const konumEtiketi = (s: Sahne, ingilizce: boolean): string =>
+  ingilizce
+    ? `${(INGILIZCE_ILISKI.find(([i]) => i === s.iliski)?.[1] ?? "").split("|")[0]} the ${INGILIZCE_AD[s.referans][s.iliski === "arasinda" ? 1 : 0]}`
+    : `${TAMLAYAN[s.referans]} ${(TURKCE_ILISKI.find(([i]) => i === s.iliski)?.[1] ?? "").split("|")[0]}`;
+/** Two English words for places make it a lesson about them, whatever language it is told in. */
+export const ingilizceYerler = (metin: string): boolean =>
+  INGILIZCE_ILISKI.filter(([, soz]) =>
+    new RegExp(`(?<!\\p{L})(?:${soz})(?!\\p{L})`, "u").test(kucult(metin)),
+  ).length >= 2;
+
+const ESLENEN: [Nesne, RegExp][] = [
+  ["anahtar", /^(?:anahtar|keys?)$/u],
+  ["defter", /^(?:defter|notebooks?)$/u],
+  ["raf", /^(?:raf|kitaplık|shel(?:f|ves))$/u],
+  ["oyuncak", /^(?:oyuncak|toys?)$/u],
+];
+/** Where a thing usually is; the pairs of a lesson then show as many places as they can. */
+const YERI: Partial<Record<Nesne, Iliski[]>> = {
+  masa: ["ustunde", "altinda", "yaninda"],
+  sandalye: ["altinda", "yaninda", "ustunde"],
+  canta: ["icinde", "yaninda"],
+  raf: ["ustunde", "yaninda"],
+  kutu: ["yaninda", "arkasinda", "icinde", "ustunde", "onunde", "arasinda"],
+};
+
+/**
+ * "kalem masa, defter çanta": pairs for a class that learns the words for places, without the
+ * places themselves. They are drawn as examples, and the teacher is told so.
+ */
+function yersizCiftler(b: Baglam): Sahne[] {
+  if (!/(?<!\p{L})(?:yer edat|edat|preposition|yer bildir)/u.test(`${b.o}\n${b.metin}`)) return [];
+  const oku = (w: string) => ESLENEN.find(([, x]) => x.test(w))?.[0] ?? nesneOku(w);
+  const ciftler = b.maddeler
+    .flatMap((m) =>
+      kucult(m)
+        .replace(/^[^:]*:/u, "")
+        .split(/[,;.]/u),
+    )
+    .flatMap((x) => {
+      const [n, r, fazla] = x.trim().split(/\s+/u);
+      const nesne = n && !fazla ? oku(n) : null;
+      const referans = r && !fazla ? oku(r) : null;
+      return nesne && referans && nesne !== referans ? [{ nesne, referans }] : [];
+    });
+  if (ciftler.length < 2) return [];
+  const kullanilan = new Set<Iliski>();
+  return ciftler.slice(0, 6).map((k) => {
+    const secenek = YERI[k.referans] ?? ["yaninda", "ustunde", "arkasinda"];
+    const iliski = secenek.find((x) => !kullanilan.has(x)) ?? secenek[0] ?? "yaninda";
+    kullanilan.add(iliski);
+    return { ...k, iliski };
+  });
+}
+
 function konum(b: Baglam): Okunan | null {
   const okunan = konumlar(b.ham);
   const { bilinmeyen: yok } = okunan;
@@ -551,7 +606,12 @@ function konum(b: Baglam): Okunan | null {
       nesne: (b.sira === 4 ? adaylar[0] : adaylar[i % adaylar.length]) ?? "top",
     }));
   }
-  const taninmayan = yok.filter(Boolean);
+  const ciftler =
+    oneride.length === 0 && konumlar(b.maddeler.join("\n")).sahneler.length === 0
+      ? yersizCiftler(b)
+      : [];
+  if (ciftler.length > 0) oneride = ciftler;
+  const taninmayan = ciftler.length > 0 ? [] : yok.filter(Boolean);
   const cizilemeyen =
     taninmayan.length > 0
       ? `${taninmayan.map((x) => `“${x}”`).join(", ")} için hazır çizim yok; yerine başka bir nesne konmadı.`
@@ -580,7 +640,7 @@ function konum(b: Baglam): Okunan | null {
       .flatMap(([iliski, soz]) => {
         const yer = hepsi.search(
           new RegExp(
-            `(?:^|["“'‘,(:])\\s*(?:${soz})\\s*(?=["”'’,;).]|\\s+(?:and|ve)\\s|$)|(?:and|ve)\\s+["“'‘]?(?:${soz})(?=["”'’,;).]|$)`,
+            `(?:^|["“'‘,(:])\\s*(?:${soz})\\s*(?=["”'’,;).]|\\s+(?:and|ve|yer)\\s|$)|(?:and|ve)\\s+["“'‘]?(?:${soz})(?=["”'’,;).]|\\s+yer\\s|$)`,
             "mu",
           ),
         );
@@ -601,30 +661,27 @@ function konum(b: Baglam): Okunan | null {
       : null;
   }
   // Turkish lines about English prepositions: the pictures are labelled in English.
-  const ingilizceSoz = INGILIZCE_ILISKI.filter(([, soz]) =>
-    new RegExp(`(?<!\\p{L})(?:${soz})(?!\\p{L})`, "u").test(b.tum),
-  ).length;
-  const ingilizce = b.ingilizce || ingilizceSoz >= 2;
+  const ingilizce = b.ingilizce || ingilizceYerler(b.tum);
   return {
     tur: "konum",
     cizim: {
       tur: "konum",
       baslik: "Konumlar",
-      sahneler: l.slice(0, 4).map((s) => ({
+      sahneler: l.slice(0, 6).map((s) => ({
         ...s,
-        etiket: ingilizce
-          ? `${(INGILIZCE_ILISKI.find(([i]) => i === s.iliski)?.[1] ?? "").split("|")[0]} the ${INGILIZCE_AD[s.referans][s.iliski === "arasinda" ? 1 : 0]}`
-          : `${TAMLAYAN[s.referans]} ${(TURKCE_ILISKI.find(([i]) => i === s.iliski)?.[1] ?? "").split("|")[0]}`,
+        etiket: konumEtiketi(s, ingilizce),
       })),
     },
     eksik:
-      l.length > 4
-        ? "En çok dört konum çizilir; ötekiler çizimde yok."
-        : varsayilan
-          ? "Nesneler yazmadığı için konumlar bir top ve bir kutuyla gösterildi."
-          : ornekNesne
-            ? "Önerideki nesnelerin adı yazmadığı için örnek nesneler kullanıldı."
-            : cizilemeyen,
+      l.length > 6
+        ? "En çok altı konum çizilir; ötekiler çizimde yok."
+        : ciftler.length > 0
+          ? "Planda nesnelerin nerede olduğu yazmıyor; yerler alıştırma için örnek seçildi. “Kalem masanın altında” gibi yazarsanız çizim ona göre değişir."
+          : varsayilan
+            ? "Nesneler yazmadığı için konumlar bir top ve bir kutuyla gösterildi."
+            : ornekNesne
+              ? "Önerideki nesnelerin adı yazmadığı için örnek nesneler kullanıldı."
+              : cizilemeyen,
   };
 }
 
@@ -737,6 +794,25 @@ function cumle(b: Baglam): Okunan | null {
 const VAR_AY = /(?<!\p{L})ay(?:['’]?[ıi]n|['’]?[ıi]|['’]?a)?(?!\p{L})/u;
 
 function gok(b: Baglam): Okunan | null {
+  const goksel = /dünya|güneş|(?<!\p{L})ay(?!\p{L})|gezegen/u.test(`${b.o}\n${b.metin}`);
+  if (goksel && /(?<!\p{L})dönme/u.test(b.o) && /dolanma/u.test(b.o)) {
+    return {
+      tur: "gok",
+      cizim: { tur: "gok", baslik: "Dönme ve dolanma", durum: "donme_dolanma" },
+      sema: true,
+    };
+  }
+  if (
+    /karşılaştır|yan yana|iki (?:daire|şema|çizim|ayrı)/u.test(b.o) &&
+    /dünya['’]?n[ıi]n güneş/u.test(b.o) &&
+    /ay['’]?[ıi]n dünya/u.test(b.o)
+  ) {
+    return {
+      tur: "gok",
+      cizim: { tur: "gok", baslik: "İki dolanma", durum: "iki_dolanma" },
+      sema: true,
+    };
+  }
   if (/(?<!\p{L})ay['’]?[ıi]n\s+(?:\p{L}+\s+)?evre/u.test(b.o)) {
     return {
       tur: "gok",
@@ -1337,6 +1413,35 @@ function desteksiz(b: Baglam): Okunan | null {
   };
 }
 
+/** "İki kitap ve altında farklı süre yazan iki saat": as many clocks as books. */
+function kitapVeSaat(b: Baglam): Okunan | null {
+  const sayi = (soz: string) => {
+    const m = new RegExp(`(?<!\\p{L})(iki|üç|2|3)\\s+(?:\\p{L}+\\s+)?${soz}`, "u").exec(b.o)?.[1];
+    return m ? (/iki|2/u.test(m) ? 2 : 3) : null;
+  };
+  const adet = sayi("kita[pb]");
+  if (!adet || adet !== sayi("saat")) return null;
+  const sureler = [...`${b.o}\n${b.tum}`.matchAll(/(\d{1,2})\s*(?:dakika|dk)/gu)]
+    .map((m) => Number(m[1]))
+    .filter((x) => x > 0 && x <= 60);
+  const yazili = sureler.length === adet;
+  return {
+    tur: "nesneler",
+    cizim: {
+      tur: "nesneler",
+      baslik: "Nesneler",
+      birim: yazili ? "dakika" : "",
+      gruplar: [
+        { nesne: "kitap", adet },
+        { nesne: "saat", adet, ...(yazili ? { boylar: sureler } : {}) },
+      ],
+    },
+    eksik: yazili
+      ? undefined
+      : "Süreler yazmadığı için saatler yalnızca farklı süreleri temsil ediyor; sayı eklenmedi. “12 dakika ve 18 dakika” gibi yazarsanız ibreler ona göre çizilir.",
+  };
+}
+
 const OKUYUCULAR = [
   desteksiz,
   kesir,
@@ -1375,6 +1480,8 @@ export function oneriyiOku(s: Slayt, sira: number): Okunan[] {
     tum: kucult(s.maddeler.join("\n")),
     ingilizce: ingilizceMi([s.baslik, ...s.maddeler, s.gorsel].join("\n")),
   };
+  const okuma = kitapVeSaat(b);
+  if (okuma) return [okuma];
   const okunan = OKUYUCULAR.flatMap((oku) => oku(b) ?? []);
   // Two name cards were asked for: no sentence is missing.
   if (okunan.some((x) => x.tur === "kartlar" && x.cizim) && sira === 0) {

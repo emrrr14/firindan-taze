@@ -241,9 +241,8 @@ function bolgeEkle(slayt: SlaytNesnesi, b: Bolge, tur: SlaytTuru, renk: string) 
       return;
     }
     case "panel":
-      slayt.addShape("roundRect", {
+      slayt.addShape("rect", {
         ...yerlestir(b.kutu),
-        rectRadius: 0.22,
         fill: { color: ZEMIN },
       });
       return;
@@ -402,7 +401,7 @@ export async function planSunumu(
       w: 1,
       h: 0.25,
       fontSize: 11,
-      color: giris ? "C9D0DA" : IKINCIL,
+      color: giris && !d.bolgeler.some((b) => b.t === "panel") ? "C9D0DA" : IKINCIL,
       align: "right",
     });
     const sonSlayt = i === plan.slaytlar.length - 1;

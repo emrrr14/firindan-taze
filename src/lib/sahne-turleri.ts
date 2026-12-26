@@ -140,6 +140,10 @@ export const NESNE_ADI: Record<Nesne, string> = {
   cocuk: "çocuk",
   yildiz: "yıldız",
   dogru: "doğru parçası",
+  anahtar: "anahtar",
+  defter: "defter",
+  raf: "raf",
+  oyuncak: "oyuncak",
 };
 const nesneMotifi = (n: Nesne): MotifAdi | null => (n === "dogru" ? null : n);
 
@@ -450,7 +454,71 @@ const grupAdi = (g: Grup) =>
 const grupIpucu = (g: Grup) =>
   g.etiket ? g.etiket.replace(/^\s*(?:\d+|\p{L}+)\s+/u, "") : g.renk ? RENK_ADI[g.renk] : "";
 
+/** Every book with its own clock under it: the times stand where they belong. */
+export const kitapSaat = (c: Tur<"nesneler">) => {
+  const [k, z] = c.gruplar;
+  return c.gruplar.length === 2 &&
+    k?.nesne === "kitap" &&
+    z?.nesne === "saat" &&
+    k.adet === z.adet &&
+    k.adet <= 3
+    ? { adet: k.adet, sureler: z.boylar ?? null }
+    : null;
+};
+const KITAP_RENGI = ["#4F81B0", RENK.cini, "#5C9150"];
+
+function kitapSaatCiz(
+  { adet, sureler }: { adet: number; sureler: number[] | null },
+  a: Alan,
+): Sekil[] {
+  const w = a.w / adet;
+  const yaziH = 40;
+  const kh = Math.min(w * 0.78, (a.h - yaziH) * 0.44);
+  const r = Math.min(w * 0.36, (a.h - yaziH - kh - 16) / 2);
+  const top = kh + 16 + 2 * r + yaziH;
+  const y0 = a.y + (a.h - top) / 2;
+  // Without a time in the lesson the hands only differ; no number is written.
+  const ornek = [20, 40, 30];
+  return Array.from({ length: adet }, (_, i) => i).flatMap((i): Sekil[] => {
+    const mx = a.x + (i + 0.5) * w;
+    const cy = y0 + kh + 16 + r;
+    const dk = sureler?.[i] ?? ornek[i] ?? 30;
+    const aci = (Math.min(dk, 60) / 60) * 360 - 90;
+    const uc = (q: number, o: number): Nokta => [
+      mx + r * o * Math.cos((q * Math.PI) / 180),
+      cy + r * o * Math.sin((q * Math.PI) / 180),
+    ];
+    const el = (q: number, o: number, k: number, renk: string) => {
+      const [x2, y2] = uc(q, o);
+      return cizgi(mx, cy, x2, y2, renk, k);
+    };
+    return [
+      ...motifKoy("kitap", mx - kh / 2, y0, kh, KITAP_RENGI[i] ?? null),
+      daire(mx, cy, r, RENK.beyaz, RENK.kabuk, Math.max(3, r * 0.07)),
+      alan([[mx, cy], ...yay(mx, cy, r * 0.8, -90, aci, 40)], "#F8DFA6"),
+      ...Array.from({ length: 12 }, (_, n) => {
+        const [x1, y1] = uc(n * 30, 0.8);
+        const [x2, y2] = uc(n * 30, 0.91);
+        return cizgi(x1, y1, x2, y2, RENK.kabuk, n % 3 === 0 ? 3.5 : 2);
+      }),
+      el(-90, 0.5, r * 0.07, RENK.ikincil),
+      el(aci, 0.74, r * 0.07, RENK.cini),
+      daire(mx, cy, r * 0.07, RENK.kabuk),
+      yazi(
+        sureler ? `${sureler[i] ?? ""} dakika` : `${i + 1}. okuma: ? dk`,
+        mx - w / 2,
+        cy + r + 6,
+        w,
+        yaziH - 6,
+        { buyuk: 28, kucuk: 15, kalin: true, grup: "sure" },
+      ),
+    ];
+  });
+}
+
 function nesneler(c: Tur<"nesneler">, a: Alan, d: CizimDurumu): Sekil[] {
+  const cift = kitapSaat(c);
+  if (cift) return kitapSaatCiz(cift, a);
   const boylu = boyluNesneler(c, d);
   if (boylu.length > 0) return boyluCiz(boylu, a);
   const s: Sekil[] = [];
@@ -563,7 +631,13 @@ function grupOku(satir: string, eski: Grup | undefined): (Grup & { birim: string
 // ---- Where a thing stands ----
 
 /** How far down its square a thing's upper surface is. */
-const UST: Partial<Record<Nesne, number>> = { masa: 0.42, sandalye: 0.5, kutu: 0.32, canta: 0.24 };
+const UST: Partial<Record<Nesne, number>> = {
+  masa: 0.42,
+  sandalye: 0.5,
+  kutu: 0.32,
+  canta: 0.24,
+  raf: 0.36,
+};
 /** How many of its shapes are behind something put inside. */
 const ARKA: Partial<Record<Nesne, number>> = { kutu: 1, canta: 1 };
 const ACIK_ALTLI: readonly Nesne[] = ["masa", "sandalye"];
@@ -670,32 +744,43 @@ export function konumCiz(
 
 function konum(c: Tur<"konum">, a: Alan, d: CizimDurumu): Sekil[] {
   const n = c.sahneler.length;
-  const sutun = a.dar && n > 1 ? 2 : n;
+  const ara = 14;
+  const adH = a.dar ? 40 : 36;
+  // As many side by side as gives the largest pictures: six stand 3 x 2 beside a text.
+  const boyut = (sutun: number) => {
+    const satir = Math.ceil(n / sutun);
+    return Math.min(
+      (a.w - ara * (sutun - 1)) / sutun - 6,
+      (a.h - ara * (satir - 1)) / satir - adH - 4,
+    );
+  };
+  const sutun = Array.from({ length: a.dar ? Math.min(2, n) : n }, (_, i) => i + 1).reduce(
+    (p, q) => (boyut(q) > boyut(p) + 0.5 ? q : p),
+    1,
+  );
   const satir = Math.ceil(n / sutun);
-  const ara = 16;
-  const w = (a.w - ara * (sutun - 1)) / sutun;
-  const adH = a.dar ? 46 : 40;
-  const enCokH = (a.h - ara * (satir - 1)) / satir;
-  const b = Math.min(w - 20, enCokH - adH - 14);
-  const h = Math.min(enCokH, b + adH + 20);
-  const ust = a.y + (a.h - satir * h - ara * (satir - 1)) / 2;
-  const pw = Math.min(w, b + 90);
+  const b = Math.min(230, boyut(sutun));
+  const h = b + adH + 4;
+  const bosluk = satir > 1 ? Math.min(26, (a.h - satir * h) / (satir - 1)) : 0;
+  const ust = a.y + (a.h - satir * h - bosluk * (satir - 1)) / 2;
+  const pw = Math.min((a.w - ara * (sutun - 1)) / sutun, b + 96);
   return c.sahneler.flatMap((k, i) => {
     const sira = Math.floor(i / sutun);
     const buSatir = sira === satir - 1 ? n - sira * sutun : sutun;
     const bas = a.x + (a.w - buSatir * pw - (buSatir - 1) * ara) / 2;
     const x = bas + (i % sutun) * (pw + ara);
-    const y = ust + sira * (h + ara);
+    const y = ust + sira * (h + bosluk);
+    const yer = y + b * 0.95;
     return [
-      kutu(x, y, pw, h, RENK.beyaz, RENK.cizgi, 16),
-      cizgi(x + 14, y + 8 + b * 0.95, x + pw - 14, y + 8 + b * 0.95, RENK.cizgi, 2.5),
-      ...konumCiz(k.nesne, k.iliski, k.referans, x + (pw - b) / 2, y + 8, b),
+      // The ground is all the frame a picture needs.
+      cizgi(x + 6, yer, x + pw - 6, yer, RENK.cizgi, 3),
+      ...konumCiz(k.nesne, k.iliski, k.referans, x + (pw - b) / 2, y, b),
       ...(kapali(d)
-        ? soruKutusu(x + pw / 2 - 60, y + h - adH, 120, adH - 8)
+        ? soruKutusu(x + pw / 2 - 46, y + b + 4, 92, adH - 6)
         : [
-            yazi(k.etiket, x + 6, y + h - adH, pw - 12, adH - 6, {
-              buyuk: 24,
-              kucuk: 15,
+            yazi(k.etiket, x, y + b + 2, pw, adH - 2, {
+              buyuk: 25,
+              kucuk: 14,
               kalin: true,
               grup: "konum",
             }),
@@ -714,70 +799,88 @@ const OGE_RENGI: [RegExp, string, string][] = [
 ];
 
 function cumle(c: Tur<"cumle">, a: Alan, d: CizimDurumu): Sekil[] {
-  const pad = 32;
-  const ara = 12;
-  const eni = (p: { metin: string; oge?: string | null | undefined }, punto: number) =>
-    Math.max(
-      metinEni(p.metin) * punto + pad,
-      p.oge && !kapali(d) ? metinEni(p.oge) * 22 + 18 : p.oge ? 76 : 0,
-    );
-  const satirlar = (punto: number) => {
-    const l: { p: (typeof c.parcalar)[number]; w: number }[][] = [[]];
-    let en = 0;
-    for (const p of c.parcalar) {
-      const w = eni(p, punto);
-      if (en + w > a.w && (l[l.length - 1]?.length ?? 0) > 0) {
-        l.push([]);
-        en = 0;
+  const acik = !kapali(d);
+  const etiketP = Math.min(26, a.w < 450 ? 18 : 26);
+  type Parca = (typeof c.parcalar)[number];
+  // A name may be wider than its word: the word then gets the room its name needs.
+  const eni = (p: Parca, punto: number) =>
+    Math.max(metinEni(p.metin) * punto, p.oge ? (acik ? metinEni(p.oge) * etiketP + 10 : 58) : 0);
+  const bosluk = (punto: number) => punto * 0.32;
+  const boyu = (l: Parca[], punto: number) =>
+    l.reduce((x, p) => x + eni(p, punto) + bosluk(punto), -bosluk(punto));
+  /** The sentence in this many lines, broken where the longest line is shortest. */
+  const bol = (satir: number, punto: number): Parca[][] => {
+    const n = c.parcalar.length;
+    const eniyi = (bas: number, k: number): { en: number; l: Parca[][] } => {
+      if (k === 1) {
+        const l = c.parcalar.slice(bas);
+        return { en: boyu(l, punto), l: [l] };
       }
-      l[l.length - 1]?.push({ p, w });
-      en += w + ara;
-    }
-    return l;
+      let secim: { en: number; l: Parca[][] } | null = null;
+      for (let son = bas + 1; son <= n - k + 1; son++) {
+        const ilk = c.parcalar.slice(bas, son);
+        const kalan = eniyi(son, k - 1);
+        const en = Math.max(boyu(ilk, punto), kalan.en);
+        if (!secim || en < secim.en) secim = { en, l: [ilk, ...kalan.l] };
+      }
+      return secim ?? { en: Infinity, l: [c.parcalar.slice(bas)] };
+    };
+    return eniyi(0, Math.min(satir, n)).l;
   };
-  const sigar = (l: ReturnType<typeof satirlar>, punto: number) =>
-    l.length * (punto * 1.9 + 62) <= a.h + 1 &&
-    l.every((r) => r.reduce((t, x) => t + x.w + ara, -ara) <= a.w);
-  let punto = 76;
-  while (punto > 18 && !sigar(satirlar(punto), punto)) punto -= 2;
-  const l = satirlar(punto);
-  const kh = punto * 1.7;
-  const satirH = kh + 58;
+  const satirBoyu = (punto: number) => punto * 1.25 + 58;
+  const dene = (satir: number, enAz: number) => {
+    for (let punto = 92; punto >= enAz; punto -= 2) {
+      const l = bol(satir, punto);
+      if (l.length * satirBoyu(punto) <= a.h + 1 && l.every((x) => boyu(x, punto) <= a.w))
+        return { l, punto };
+    }
+    return null;
+  };
+  // One line reads as a sentence; it is broken only when it would become too small.
+  const { l, punto } = dene(1, 32) ??
+    dene(2, 24) ??
+    dene(3, 18) ??
+    dene(4, 14) ?? { l: bol(4, 14), punto: 14 };
+  const satirH = satirBoyu(punto);
   const y0 = a.y + (a.h - l.length * satirH) / 2;
-  return l.flatMap((r, i) => {
-    let x = a.x + (a.w - r.reduce((t, k) => t + k.w + ara, -ara)) / 2;
+  return l.flatMap((satir, i) => {
+    let x = a.x + (a.w - boyu(satir, punto)) / 2;
     const y = y0 + i * satirH;
-    return r.flatMap(({ p, w }): Sekil[] => {
+    return satir.flatMap((p): Sekil[] => {
+      const w = eni(p, punto);
       const bx = x;
-      x += w + ara;
+      x += w + bosluk(punto);
+      const soz = Math.min(w, metinEni(p.metin) * punto);
       const oge = p.oge ?? "";
-      const [, dolgu, renk] = OGE_RENGI.find(([re]) => re.test(kucult(oge))) ?? [
-        null,
-        RENK.beyaz,
-        RENK.ikincil,
-      ];
-      const acik = oge !== "" && !kapali(d);
+      const renk = acik
+        ? (OGE_RENGI.find(([re]) => re.test(kucult(oge)))?.[2] ?? RENK.ikincil)
+        : RENK.ikincil;
+      const altY = y + punto * 1.25;
+      const orta = bx + w / 2;
       return [
-        kutu(bx, y, w, kh, acik ? dolgu : RENK.beyaz, acik ? renk : RENK.cizgi),
-        yazi(p.metin, bx + 6, y, w - 12, kh, {
+        yazi(p.metin, bx - 4, y, w + 8, punto * 1.2, {
           buyuk: punto,
-          kucuk: 16,
+          kucuk: 14,
           kalin: true,
           grup: "soz",
+          renk: oge && acik ? renk : RENK.kabuk,
         }),
         ...(oge
-          ? acik
-            ? [
-                cizgi(bx + w / 2, y + kh, bx + w / 2, y + kh + 14, renk, 2.5),
-                yazi(oge, bx, y + kh + 14, w, 32, {
-                  buyuk: 24,
-                  kucuk: 16,
-                  kalin: true,
-                  renk,
-                  grup: "oge",
-                }),
-              ]
-            : soruKutusu(bx + w / 2 - 32, y + kh + 10, 64, 36)
+          ? [
+              cizgi(orta - soz / 2, altY, orta + soz / 2, altY, acik ? renk : RENK.cizgi, 6),
+              cizgi(orta, altY + 3, orta, altY + 17, acik ? renk : RENK.cizgi, 3),
+              ...(acik
+                ? [
+                    yazi(oge, orta - w / 2 - 10, altY + 18, w + 20, 34, {
+                      buyuk: etiketP,
+                      kucuk: 14,
+                      kalin: true,
+                      renk,
+                      grup: "oge",
+                    }),
+                  ]
+                : soruKutusu(orta - 29, altY + 18, 58, 32)),
+            ]
           : []),
       ];
     });
@@ -788,6 +891,8 @@ function cumle(c: Tur<"cumle">, a: Alan, d: CizimDurumu): Sekil[] {
 
 const DUNYA = "#4F7FB0";
 const AY = "#B8BEC8";
+/** An orbit is a path, not ink: blue on paper, light on the dark slide. */
+const YORUNGE = "#5E8DB8";
 const dunyaCiz = (x: number, y: number, r: number): Sekil[] => [
   daire(x, y, r, DUNYA),
   ...(r > 12
@@ -806,6 +911,8 @@ const dunyaCiz = (x: number, y: number, r: number): Sekil[] => [
 
 const GOK_ADI = {
   yorunge: "yörünge",
+  iki_dolanma: "iki dolanma",
+  donme_dolanma: "dönme ve dolanma",
   gunes_tutulmasi: "güneş tutulması",
   ay_tutulmasi: "ay tutulması",
   ay_evreleri: "ay evreleri",
@@ -937,7 +1044,158 @@ function geceGunduz(a: Alan, d: CizimDurumu): Sekil[] {
   ];
 }
 
+/** On the opening slide the sky is the slide's own dark, with nothing between them. */
+const GECE: Record<string, string> = {
+  [RENK.kabuk]: "#F4EFE4",
+  [RENK.ikincil]: "#C3CCD8",
+  [YORUNGE]: "#8FB4D6",
+  [RENK.krem]: RENK.kabuk,
+  [RENK.cini]: "#F0986F",
+};
+function geceye(l: Sekil[], a: Alan): Sekil[] {
+  const cevir = (r?: string) => (r === undefined ? undefined : (GECE[r] ?? r));
+  const yildiz = [0.05, 0.93, 0.2, 0.42, 0.97, 0.02, 0.61, 0.8, 0.3].map((u, i): Sekil => {
+    const v = [0.1, 0.55, 0.86, 0.03, 0.06, 0.6, 0.9, 0.86, 0.12][i] ?? 0;
+    return daire(a.x + u * a.w, a.y + v * a.h, i % 3 === 0 ? 3 : 2, "#E8DFC8");
+  });
+  return [
+    ...yildiz,
+    ...l.map((s): Sekil => {
+      if (s.t === "yazi" || s.t === "cizgi") return { ...s, renk: cevir(s.renk) ?? s.renk };
+      const dolgu = cevir(s.dolgu);
+      const kenar = cevir(s.cizgi);
+      return { ...s, ...(dolgu ? { dolgu } : {}), ...(kenar ? { cizgi: kenar } : {}) };
+    }),
+  ];
+}
+
+/** Turning on its own axis: a bent arrow round the pole, never an orbit. */
+const donmeOku = (x: number, y: number, r: number): Sekil[] => [
+  cizgi(x, y - r * 1.34, x, y + r * 1.34, RENK.kabuk, 3),
+  egri(
+    Array.from({ length: 21 }, (_, i): Nokta => {
+      const q = Math.PI * (0.96 - (i / 20) * 0.92);
+      return [x + r * 0.55 * Math.cos(q), y - r * 1.16 + r * 0.17 * Math.sin(q)];
+    }),
+    RENK.cini,
+    4.5,
+  ),
+  cizgi(x + r * 0.5, y - r * 1.1, x + r * 0.58, y - r * 1.24, RENK.cini, 4.5, { ok: true }),
+];
+
+/** One body going round another, large, with its arrows on the path itself. */
+function dolanma(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  merkez: "gunes" | "dunya",
+  ad: (m: string, x: number, y: number, w?: number) => Sekil[],
+): Sekil[] {
+  const mx = x + w / 2;
+  const my = y + h / 2;
+  const rx = Math.min(w * 0.4, h * 0.9);
+  const ry = Math.min(h * 0.4, rx * 0.8);
+  const mr = Math.min(ry * 0.4, rx * 0.34);
+  const t = -0.7;
+  const ux = mx + rx * Math.cos(t);
+  const uy = my + ry * Math.sin(t);
+  const ur = mr * (merkez === "gunes" ? 0.52 : 0.4);
+  return [
+    egri(elipsYolu(mx, my, rx, ry), YORUNGE, 4),
+    cizgi(mx - 18, my + ry, mx + 24, my + ry, RENK.cini, 5, { ok: true }),
+    cizgi(mx + 18, my - ry, mx - 24, my - ry, RENK.cini, 5, { ok: true }),
+    ...(merkez === "gunes"
+      ? [daire(mx, my, mr * 1.24, "#FBE3A8"), daire(mx, my, mr, RENK.bal)]
+      : dunyaCiz(mx, my, mr)),
+    ...(merkez === "gunes" ? dunyaCiz(ux, uy, ur) : [daire(ux, uy, ur, AY, RENK.ikincil, 1.5)]),
+    ...ad(
+      merkez === "gunes" ? "Güneş" : "Dünya",
+      mx,
+      my + mr * (merkez === "gunes" ? 1.24 : 1) + 1,
+    ),
+    ...ad(
+      merkez === "gunes" ? "Dünya" : "Ay",
+      Math.min(x + w - 36, ux + ur + 30),
+      uy - ur - 30,
+      90,
+    ),
+  ];
+}
+
+/** Two pictures of the same size beside each other; on a phone one under the other. */
+function ikiGok(c: Tur<"gok">, a: Alan, h: number, d: CizimDurumu, ad: GokAdi): Sekil[] {
+  const altH = c.durum === "donme_dolanma" ? 78 : 38;
+  const w = a.dar ? a.w : (a.w - 28) / 2;
+  const bh = a.dar ? (h - 12) / 2 : h;
+  const yer = (i: number): [number, number] =>
+    a.dar ? [a.x, a.y + i * (bh + 12)] : [a.x + i * (w + 28), a.y];
+  const altyazi = (m: string, i: number, y: number): Sekil[] => {
+    // The caption names the bodies: it waits with them.
+    if (adsiz(d) && c.durum === "iki_dolanma") return [];
+    const [x] = yer(i);
+    return [
+      yazi(m, x, y, w, 34, {
+        buyuk: 26,
+        kucuk: 14,
+        kalin: true,
+        renk: i ? RENK.ciniKoyu : "#3E6A97",
+        grup: "gok-alt",
+      }),
+    ];
+  };
+  const [x1, y1] = yer(0);
+  const [x2, y2] = yer(1);
+  const ch = bh - altH;
+  if (c.durum === "iki_dolanma")
+    return [
+      ...dolanma(x1, y1, w, ch, "gunes", ad),
+      ...dolanma(x2, y2, w, ch, "dunya", ad),
+      ...altyazi("Dünya, Güneş'in çevresinde", 0, y1 + ch + 2),
+      ...altyazi("Ay, Dünya'nın çevresinde", 1, y2 + ch + 2),
+    ];
+  const r = Math.min(ch * 0.34, w * 0.26);
+  const gun = (x: number, y: number): Sekil[] => [
+    alan(yay(x - 58, y, 15, 90, 270, 18), RENK.bal),
+    alan(yay(x - 58, y, 15, -90, 90, 18), "#24344D"),
+  ];
+  const yil = (x: number, y: number): Sekil[] => [
+    kutu(x - 74, y - 15, 32, 30, RENK.beyaz, RENK.ikincil, 4),
+    kutu(x - 74, y - 15, 32, 9, RENK.cini, undefined, 3),
+    ...[0, 1, 2, 3, 4, 5].map((i) =>
+      kutu(x - 69 + (i % 3) * 8.5, y - 2 + Math.floor(i / 3) * 8, 5, 5, RENK.ikincil),
+    ),
+  ];
+  const sure = (i: number, m: string, simge: (x: number, y: number) => Sekil[]) => {
+    const [x, y] = yer(i);
+    const ox = x + w / 2;
+    const oy = y + ch + 38;
+    return kapali(d)
+      ? soruKutusu(ox - 40, oy + 2, 80, 34)
+      : [
+          ...simge(ox, oy + 19),
+          yazi(m, ox - 34, oy, 120, 38, { buyuk: 27, kucuk: 15, kalin: true, hiza: "sol" }),
+        ];
+  };
+  return [
+    ...donmeOku(x1 + w / 2, y1 + ch * 0.54, r),
+    ...dunyaCiz(x1 + w / 2, y1 + ch * 0.54, r),
+    ...dolanma(x2, y2, w, ch, "gunes", ad),
+    ...altyazi("Dönme: kendi ekseninde", 0, y1 + ch + 2),
+    ...altyazi("Dolanma: Güneş'in çevresinde", 1, y2 + ch + 2),
+    ...sure(0, "1 gün", gun),
+    ...sure(1, "1 yıl", yil),
+  ];
+}
+
+type GokAdi = (m: string, x: number, y: number, w?: number) => Sekil[];
+
 function gok(c: Tur<"gok">, a: Alan, d: CizimDurumu): Sekil[] {
+  const l = gokCiz(c, a, d);
+  return d.giris ? geceye(l, a) : l;
+}
+
+function gokCiz(c: Tur<"gok">, a: Alan, d: CizimDurumu): Sekil[] {
   if (c.durum === "ay_evreleri") return ayEvreleri(a, d);
   if (c.durum === "gece_gunduz") return geceGunduz(a, d);
   const olcekNotu = "Boyutlar ve uzaklıklar ölçekli değildir.";
@@ -945,13 +1203,12 @@ function gok(c: Tur<"gok">, a: Alan, d: CizimDurumu): Sekil[] {
   const notH = 26;
   const h = a.h - notH;
   const ad = (m: string, x: number, y: number, w = 130) =>
-    adsiz(d)
-      ? soruKutusu(Math.min(a.x + a.w - 54, x - 26), y, 52, 32)
-      : [
-          // On the paper's own colour, so that an orbit does not run through the name.
-          kutu(x - metinEni(m) * 13 - 4, y + 2, metinEni(m) * 26 + 8, 28, RENK.krem, undefined, 6),
-          yazi(m, x - w / 2, y, w, 32, { buyuk: 25, kucuk: 16, kalin: true }),
-        ];
+    adsiz(d) ? soruKutusu(Math.min(a.x + a.w - 54, x - 26), y, 52, 32) : adli(m, x, y, w);
+  const adli = (m: string, x: number, y: number, w = 130): Sekil[] => [
+    // On the paper's own colour, so that an orbit does not run through the name.
+    kutu(x - metinEni(m) * 13 - 4, y + 2, metinEni(m) * 26 + 8, 28, RENK.krem, undefined, 6),
+    yazi(m, x - w / 2, y, w, 32, { buyuk: 25, kucuk: 16, kalin: true }),
+  ];
   s.push(
     yazi(olcekNotu, a.x, a.y + a.h - notH + 2, a.w, notH - 2, {
       buyuk: 18,
@@ -959,30 +1216,32 @@ function gok(c: Tur<"gok">, a: Alan, d: CizimDurumu): Sekil[] {
       renk: RENK.ikincil,
     }),
   );
+  if (c.durum === "iki_dolanma" || c.durum === "donme_dolanma")
+    return [...s, ...ikiGok(c, a, h, d, c.durum === "iki_dolanma" ? ad : adli)];
   if (c.durum === "yorunge") {
     const mx = a.x + a.w / 2;
     const my = a.y + h / 2;
     const kare = a.w < h * 1.7;
-    const rx = Math.min(a.w * (kare ? 0.38 : 0.36), h * 1.15);
-    const ry = Math.min(h * 0.4, rx * (kare ? 0.82 : 0.5));
-    const gr = Math.min(h * 0.13, rx * 0.26);
+    const rx = Math.min(a.w * (kare ? 0.4 : 0.4), h * 1.15);
+    const ry = Math.min(h * 0.42, rx * (kare ? 0.86 : 0.62));
+    const gr = Math.min(h * 0.16, rx * 0.28);
     const t = kare ? -0.62 : -0.42;
     const ex = mx + rx * Math.cos(t);
     const ey = my + ry * Math.sin(t);
-    const er = Math.min(h * 0.075, 24);
-    const ar = er * 2.1;
+    const er = Math.min(h * 0.095, 32);
+    const ar = er * 1.95;
     s.push(
-      egri(elipsYolu(mx, my, rx, ry), RENK.ikincil, 2.2),
+      egri(elipsYolu(mx, my, rx, ry), YORUNGE, 4),
       // Seen from above the north, Earth goes round towards the right in front of the Sun.
-      cizgi(mx - 16, my + ry, mx + 20, my + ry, RENK.cini, 4, { ok: true }),
-      cizgi(mx + 16, my - ry, mx - 20, my - ry, RENK.cini, 4, { ok: true }),
+      cizgi(mx - 18, my + ry, mx + 24, my + ry, RENK.cini, 5, { ok: true }),
+      cizgi(mx + 18, my - ry, mx - 24, my - ry, RENK.cini, 5, { ok: true }),
       daire(mx, my, gr * 1.28, "#FBE3A8"),
       daire(mx, my, gr, RENK.bal),
       ...ad("Güneş", mx, my + gr * 1.28 - 2 > my + ry - 30 ? my - 16 : my + gr * 1.28 + 2),
-      egri(elipsYolu(ex, ey, ar, ar), RENK.ikincil, 1.8),
+      egri(elipsYolu(ex, ey, ar, ar), RENK.ikincil, 2.8),
       ...dunyaCiz(ex, ey, er),
       cizgi(ex - 9, ey + ar, ex + 11, ey + ar, RENK.cini, 3, { ok: true }),
-      daire(ex + ar * Math.cos(-0.8), ey + ar * Math.sin(-0.8), er * 0.36, AY, RENK.ikincil, 1.5),
+      daire(ex + ar * Math.cos(-0.8), ey + ar * Math.sin(-0.8), er * 0.4, AY, RENK.ikincil, 1.5),
       ...(ex + ar + 90 > a.x + a.w
         ? ad("Dünya", Math.min(a.x + a.w - 42, ex + 12), ey + ar + 6, 84)
         : ad("Dünya", ex + ar + 48, ey + 2, 100)),
@@ -1048,7 +1307,7 @@ export const hucreYapilari = (c: Tur<"hucre">, tur: "bitki" | "hayvan"): Yapi[] 
 };
 
 /** The cell and the point on each of its parts that a label can lead to. */
-function hucreCiz(tur: "bitki" | "hayvan", x: number, y: number, w: number, h: number) {
+export function hucreCiz(tur: "bitki" | "hayvan", x: number, y: number, w: number, h: number) {
   const p = (px: number, py: number): Nokta => [x + (px / 100) * w, y + (py / 100) * h];
   const elips = (mx: number, my: number, rx: number, ry: number, dolgu: string, kenar?: string) => {
     const [ax, ay] = p(mx - rx, my - ry);
@@ -1178,7 +1437,7 @@ function hucre(c: Tur<"hucre">, a: Alan, d: CizimDurumu): Sekil[] {
     const bx = a.dar ? a.x : a.x + i * (bw + 24);
     const by = a.dar ? a.y + i * (a.h / n) : a.y;
     const yapilar = hucreYapilari(c, tur);
-    const adW = Math.min(176, bw * 0.42);
+    const adW = Math.min(190, bw * 0.42);
     const hh = Math.min(bh - basH, (bw - adW - 26) * (tur === "bitki" ? 0.95 : 0.9), 300);
     const hw = Math.min(bw - adW - 26, hh * 1.3);
     // The plant's labels stand on its left, the animal's on its right: the cells face each other.
@@ -1205,7 +1464,11 @@ function hucre(c: Tur<"hucre">, a: Alan, d: CizimDurumu): Sekil[] {
       ...cizilen.sekiller,
     );
     const sirali = [...yapilar].sort((p, q) => cizilen.yer[p][1] - cizilen.yer[q][1]);
-    const satir = Math.min(38, (bh - basH) / Math.max(1, sirali.length));
+    // Spread over the height of the cell: the lines run level and do not meet.
+    const satir = Math.min(
+      a.dar ? 38 : Math.max(38, Math.min(72, (hh * 0.92) / Math.max(1, sirali.length))),
+      (bh - basH) / Math.max(1, sirali.length),
+    );
     const y0 = hy + (hh - satir * sirali.length) / 2;
     sirali.forEach((y, k) => {
       const ly = y0 + k * satir;
@@ -1214,11 +1477,11 @@ function hucre(c: Tur<"hucre">, a: Alan, d: CizimDurumu): Sekil[] {
       const kenar = solda ? lx + adW + 3 : lx - 3;
       const ozel = YALNIZ_BITKI.includes(y) && c.hucreler === "ikisi";
       s.push(
-        cizgi(kenar, ly + satir / 2, ux, uy, RENK.kabuk, 1.6),
+        cizgi(kenar, ly + satir / 2, ux, uy, RENK.kabuk, 2),
         daire(ux, uy, 3.4, RENK.kabuk),
         yazi(adsiz(d) ? String(k + 1) : YAPI_ADI[y], lx, ly, adW, satir, {
-          buyuk: 23,
-          kucuk: 14,
+          buyuk: 26,
+          kucuk: 15,
           kalin: ozel || adsiz(d),
           hiza: solda ? "sag" : "sol",
           grup: "yapi",
@@ -2238,29 +2501,39 @@ export const SAHNE = {
           ? adsiz(d)
             ? "Ay'ın sekiz evresi sırayla; adları soruluyor."
             : `Ay'ın evreleri sırayla: ${EVRELER.join(", ")}.`
-          : adsiz(d)
+          : adsiz(d) && c.durum !== "donme_dolanma"
             ? "Üç gök cismi; adları soruluyor."
-            : c.durum === "yorunge"
-              ? "Ortada Güneş; Dünya Güneş'in, Ay Dünya'nın çevresinde dolanıyor."
-              : c.durum === "gunes_tutulmasi"
-                ? "Sırayla Güneş, Ay, Dünya: Ay'ın gölgesi Dünya'ya düşüyor."
-                : "Sırayla Güneş, Dünya, Ay: Dünya'nın gölgesi Ay'a düşüyor.",
+            : c.durum === "iki_dolanma"
+              ? "Yan yana iki şema: solda Dünya Güneş'in, sağda Ay Dünya'nın çevresinde dolanıyor."
+              : c.durum === "donme_dolanma"
+                ? `Yan yana iki şema: Dünya kendi ekseninde dönüyor; Dünya Güneş'in çevresinde dolanıyor. ${kapali(d) ? "Süreleri soruluyor." : "Dönme 1 gün, dolanma 1 yıl sürer."}`
+                : c.durum === "yorunge"
+                  ? "Ortada Güneş; Dünya Güneş'in, Ay Dünya'nın çevresinde dolanıyor."
+                  : c.durum === "gunes_tutulmasi"
+                    ? "Sırayla Güneş, Ay, Dünya: Ay'ın gölgesi Dünya'ya düşüyor."
+                    : "Sırayla Güneş, Dünya, Ay: Dünya'nın gölgesi Ay'a düşüyor.",
     ipucu: (c) =>
       c.durum === "gece_gunduz"
         ? "Işık hangi yarıya ulaşıyor, hangisine ulaşmıyor?"
-        : c.durum === "ay_evreleri"
-          ? "Aydınlık bölüm büyüyor mu, küçülüyor mu? Önce Dolunay'ı bul."
-          : "Işık veren cisim hangisi? Ondan başla, sonra kim kimin çevresinde dolanıyor bak.",
+        : c.durum === "donme_dolanma"
+          ? "Hangi hareket gece ile gündüzü oluşturur?"
+          : c.durum === "ay_evreleri"
+            ? "Aydınlık bölüm büyüyor mu, küçülüyor mu? Önce Dolunay'ı bul."
+            : "Işık veren cisim hangisi? Ondan başla, sonra kim kimin çevresinde dolanıyor bak.",
     cevap: (c) =>
       c.durum === "gece_gunduz"
         ? "Güneş'e bakan yarı gündüz, öteki yarı gece"
         : c.durum === "ay_evreleri"
           ? EVRELER.join(", ")
-          : c.durum === "yorunge"
-            ? "Güneş ortada, Dünya onun yörüngesinde, Ay Dünya'nın yörüngesinde"
-            : c.durum === "gunes_tutulmasi"
-              ? "Güneş, Ay, Dünya"
-              : "Güneş, Dünya, Ay",
+          : c.durum === "iki_dolanma"
+            ? "Dünya Güneş'in, Ay Dünya'nın çevresinde dolanır"
+            : c.durum === "donme_dolanma"
+              ? "Dönme: 1 gün, gece ve gündüz. Dolanma: 1 yıl"
+              : c.durum === "yorunge"
+                ? "Güneş ortada, Dünya onun yörüngesinde, Ay Dünya'nın yörüngesinde"
+                : c.durum === "gunes_tutulmasi"
+                  ? "Güneş, Ay, Dünya"
+                  : "Güneş, Dünya, Ay",
     sonucAdi: () => "Adları göster",
     etiket:
       "Çizimdeki durum (yörünge, güneş tutulması, ay tutulması, ay evreleri ya da gece ve gündüz)",
@@ -2268,7 +2541,7 @@ export const SAHNE = {
     oku: (l) => ({
       durum: anahtari(GOK_ADI, l[0] ?? ""),
     }),
-    enAz: () => 214,
+    enAz: (c) => (c.durum === "iki_dolanma" || c.durum === "donme_dolanma" ? 262 : 214),
     dar: () => 320,
   },
   hucre: {

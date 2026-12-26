@@ -888,6 +888,108 @@ const MOTIFLER = {
       daire(50, 34, 11, C.altin),
     ],
   },
+  // Named by the lesson's own pairs ("anahtar kutu"), never found by a word in a suggestion:
+  // the "anahtar" of a circuit is a switch.
+  anahtar: {
+    ad: "anahtar",
+    sozcuk: /(?!)/u,
+    sekiller: () => [
+      kutu(44, 60, 48, 9, C.altin, 3),
+      kutu(74, 66, 7, 17, C.altin, 2),
+      kutu(85, 66, 7, 22, C.altin, 2),
+      daire(27, 64, 22, C.altin, RENK.karamel, 2),
+      daire(27, 64, 9, C.krem, RENK.karamel, 2),
+    ],
+  },
+  defter: {
+    ad: "defter",
+    sozcuk: /(?!)/u,
+    sekiller: () => [
+      kutu(20, 14, 62, 78, C.yesil, 5),
+      kutu(34, 28, 38, 22, C.krem, 3),
+      cizgi(40, 36, 66, 36, C.gri, 3),
+      cizgi(40, 43, 60, 43, C.gri, 3),
+      ...[24, 38, 52, 66, 80].map((y) => kutu(14, y, 13, 4, C.lacivert, 2)),
+    ],
+  },
+  raf: {
+    ad: "raf",
+    sozcuk: /(?!)/u,
+    sekiller: () => [
+      kutu(6, 40, 88, 52, "#8F6238", 2),
+      kutu(12, 47, 76, 17, "#5F3F22"),
+      kutu(12, 70, 76, 17, "#5F3F22"),
+      kutu(2, 34, 96, 8, C.toprak, 2),
+    ],
+  },
+  oyuncak: {
+    ad: "oyuncak",
+    sozcuk: /(?!)/u,
+    sekiller: () => [
+      daire(27, 22, 12, C.toprak),
+      daire(73, 22, 12, C.toprak),
+      daire(30, 84, 13, C.toprak),
+      daire(70, 84, 13, C.toprak),
+      daire(50, 68, 25, C.toprak),
+      daire(50, 36, 26, "#C99A66"),
+      daire(50, 45, 11, C.krem),
+      daire(41, 32, 3.4, C.lacivert),
+      daire(59, 32, 3.4, C.lacivert),
+      daire(50, 42, 4, C.lacivert),
+    ],
+  },
+  buharlasma: {
+    ad: "bardaktaki sudan yükselen buhar okları ve bulut",
+    sozcuk: /(?!)/u,
+    gok: true,
+    sekiller: () => [
+      daire(27, 15, 10, C.altin),
+      alan(bulutYolu(27, 3, 0.68), "#E3ECF4"),
+      ...[36, 50, 64].flatMap((x, i) => {
+        const ust = 36 + (i % 2) * 3;
+        return [
+          egri(
+            Array.from({ length: 15 }, (_, n): [number, number] => [
+              x + Math.sin(n * 0.85) * 1.8,
+              60 - (n / 14) * (60 - ust - 6),
+            ]),
+            C.mavi,
+            2.2,
+          ),
+          {
+            t: "cizgi",
+            x1: x,
+            y1: ust + 7,
+            x2: x,
+            y2: ust,
+            renk: C.mavi,
+            kalinlik: 2.2,
+            ok: true,
+          } satisfies Sekil,
+        ];
+      }),
+      alan(
+        [
+          [31, 62],
+          [69, 62],
+          [64, 98],
+          [36, 98],
+        ],
+        C.acikMavi,
+        C.gri,
+        1.6,
+      ),
+      alan(
+        [
+          [32.2, 71],
+          [67.8, 71],
+          [64, 97],
+          [36, 97],
+        ],
+        C.mavi,
+      ),
+    ],
+  },
   bardak: {
     ad: "bardak",
     sozcuk: /bardak|bardağ|(?<!\p{L})(?:glass|cup)(?!\p{L})/u,
@@ -1012,6 +1114,13 @@ export const motifSozu = (ad: MotifAdi): RegExp => SOZ_BASI[ad];
 /** The things named in a text, in the order they are named; at most `enCok`. */
 export function motifBul(metin: string, enCok = 2): MotifAdi[] {
   const m = metin.toLocaleLowerCase("tr");
+  // Rising from the glass to the cloud is one picture, not a glass and a cloud.
+  if (
+    /barda[kğ]|kap(?:tan|ta)/u.test(m) &&
+    /bulut|gökyüz/u.test(m) &&
+    /yüksel|buhar|ok(?:lar|larla)?(?!\p{L})/u.test(m)
+  )
+    return ["buharlasma"];
   return HEPSI.map(([ad, x]) => ({ ad, yer: m.search(SOZ_BASI[ad]) }))
     .filter((x) => x.yer !== -1)
     .sort((a, b) => a.yer - b.yer)
@@ -1130,7 +1239,8 @@ export function motifSahnesi(adlar: MotifAdi[], en: number, boy: number, zemin: 
   const alanDairesi: Sekil = { t: "elips", x: x0, y: y0, w: cap, h: cap, dolgu: zemin };
   const [a, b, c] = [...adlar].sort((x, y) => Number(gok(x)) - Number(gok(y)));
   if (!a) return [];
-  if (!b) return [alanDairesi, ...koy(a, 0.19, 0.19, 0.62)];
+  if (a === "buharlasma") return [alanDairesi, ...koy(a, 0.1, 0.09, 0.82)];
+  if (!b) return [alanDairesi, ...koy(a, 0.16, 0.16, 0.68)];
   // Someone and what they hold stand on the same ground.
   if (!c && (a === "cocuk" || b === "cocuk")) {
     return [

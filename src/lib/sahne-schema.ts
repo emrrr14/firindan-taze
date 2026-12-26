@@ -34,6 +34,10 @@ export const NESNELER = [
   "saat",
   "cocuk",
   "yildiz",
+  "anahtar",
+  "defter",
+  "raf",
+  "oyuncak",
   "dogru",
 ] as const;
 export type Nesne = (typeof NESNELER)[number];
@@ -71,6 +75,17 @@ export const YAPILAR = [
   "mitokondri",
 ] as const;
 export type Yapi = (typeof YAPILAR)[number];
+
+/** `iki_dolanma`: the two orbits apart; `donme_dolanma`: turning beside going round. */
+const GOK_DURUMLARI = [
+  "yorunge",
+  "iki_dolanma",
+  "donme_dolanma",
+  "gunes_tutulmasi",
+  "ay_tutulmasi",
+  "ay_evreleri",
+  "gece_gunduz",
+] as const;
 
 export const MOLEKULLER = ["H2", "O2", "N2", "H2O", "CO2", "CH4", "NH3", "HCl"] as const;
 export type Molekul = (typeof MOLEKULLER)[number];
@@ -123,7 +138,7 @@ export const SAHNE_SEMALARI = [
         }),
       )
       .min(1)
-      .max(4),
+      .max(6),
   }),
   z.object({
     tur: z.literal("cumle"),
@@ -137,7 +152,7 @@ export const SAHNE_SEMALARI = [
   z.object({
     tur: z.literal("gok"),
     ...ortak,
-    durum: z.enum(["yorunge", "gunes_tutulmasi", "ay_tutulmasi", "ay_evreleri", "gece_gunduz"]),
+    durum: z.enum(GOK_DURUMLARI),
   }),
   z.object({
     tur: z.literal("hucre"),
@@ -290,7 +305,7 @@ export const SAHNE_JSON: Json[] = [
         referans: j.sec(NESNELER),
         etiket: j.yazi("Durumu anlatan cümle ya da söz (dersin dilinde)."),
       }),
-      "1 ile 4 arasında konum: nesne, referansın neresinde.",
+      "1 ile 6 arasında konum: nesne, referansın neresinde.",
     ),
   }),
   j.nesne({
@@ -302,7 +317,7 @@ export const SAHNE_JSON: Json[] = [
   }),
   j.nesne({
     ...jOrtak("gok"),
-    durum: j.sec(["yorunge", "gunes_tutulmasi", "ay_tutulmasi", "ay_evreleri", "gece_gunduz"]),
+    durum: j.sec(GOK_DURUMLARI),
   }),
   j.nesne({
     ...jOrtak("hucre"),

@@ -242,6 +242,10 @@ export const INGILIZCE_AD: Record<Nesne, [string, string]> = {
   saat: ["clock", "clocks"],
   cocuk: ["child", "children"],
   yildiz: ["star", "stars"],
+  anahtar: ["key", "keys"],
+  defter: ["notebook", "notebooks"],
+  raf: ["shelf", "shelves"],
+  oyuncak: ["toy", "toys"],
 };
 export const TAMLAYAN: Record<Nesne, string> = {
   dogru: "doğru parçasının",
@@ -265,6 +269,10 @@ export const TAMLAYAN: Record<Nesne, string> = {
   saat: "saatin",
   cocuk: "çocuğun",
   yildiz: "yıldızın",
+  anahtar: "anahtarın",
+  defter: "defterin",
+  raf: "rafın",
+  oyuncak: "oyuncağın",
 };
 
 export const TURKCE_ILISKI: [Iliski, string][] = [

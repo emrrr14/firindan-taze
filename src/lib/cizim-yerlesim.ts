@@ -14,7 +14,8 @@ import { COZULMUS, SORULAN, type CizimDurumu } from "./cizim-durum";
 import { cerceve, kesirYazisi, simgeSec } from "./cizim-ortak";
 import type { Cizim } from "./cizim-schema";
 import { metinEni, sigdir } from "./metin-olcu";
-import { sahneCiz, sahneMi, sahneTanimi } from "./sahne-turleri";
+import { hucreCiz, sahneCiz, sahneMi, sahneTanimi } from "./sahne-turleri";
+import { suAsamalari, suSahnesi } from "./su-dongusu";
 import { esitle, RENK, simgeCiz, yay, yazi, type Cizimler, type Sekil } from "./sekiller";
 
 export { RENK, type Cizimler, type Sekil } from "./sekiller";
@@ -610,7 +611,7 @@ function kesir(
               Math.ceil(aci / 6),
             ),
           ],
-          dolgu: boyali && p < k.pay ? RENK.bal : pizza ? "#FBE6BF" : RENK.beyaz,
+          dolgu: boyali && p < k.pay ? RENK.bal : pizza ? "#FBE6BF" : "#FBEBCB",
           cizgi: RENK.kabuk,
           kalinlik: 2.5,
         });
@@ -663,7 +664,7 @@ function kesir(
         y,
         w,
         h,
-        dolgu: boyali && p < k.pay ? RENK.bal : RENK.beyaz,
+        dolgu: boyali && p < k.pay ? RENK.bal : "#FBEBCB",
         cizgi: RENK.kabuk,
         kalinlik: 2,
       });
@@ -816,6 +817,8 @@ function akis(
 ): Sekil[] {
   const { ust, alt, sekiller } = cerceve(c, en, boy);
   const n = c.adimlar.length;
+  const su = en >= 300 && alt - ust >= 190 ? suAsamalari(c) : null;
+  if (su) return [...sekiller, ...suSahnesi(c, su, { x: 0, y: ust, w: en, h: alt - ust }, d)];
   if (d.uygulama && d.siralat && !d.sonuc) {
     const sutunlar = en < 450 ? 1 : n === 4 && en < 900 ? 2 : Math.min(n, 3);
     const adlar = alfabetik(c.adimlar.map((a) => a.ad));
@@ -1147,17 +1150,24 @@ function karsilastirma(
   const n = c.satirlar.length;
   const satirH = Math.min(130, (alt - ust - basH - 6) / n);
   const ozH = Math.min(30, satirH * 0.34);
+  const hucreler = [c.sol, c.sag].map((ad) =>
+    /bitki hücre/iu.test(ad) ? "bitki" : /hayvan hücre/iu.test(ad) ? "hayvan" : null,
+  );
+  // The two cells beside their names: the table is about something one has seen.
+  const resimli = w >= 220 && hucreler.every((x) => x !== null);
   [c.sol, c.sag].forEach((ad, i) => {
     const x = i * (w + ara);
+    const hucre = resimli ? hucreler[i] : null;
     sekiller.push(
       { t: "kutu", x, y: ust, w, h: basH, r: 14, dolgu: i ? RENK.hamur : RENK.kabuk },
-      yazi(ad, x + 8, ust, w - 16, basH, {
+      yazi(ad, x + (hucre ? 66 : 8), ust, w - (hucre ? 74 : 16), basH, {
         buyuk: 32,
         kucuk: 13,
         kalin: true,
         renk: i ? RENK.kabuk : RENK.krem,
         grup: "alan-ad",
       }),
+      ...(hucre ? hucreCiz(hucre, x + 10, ust + 6, 54, basH - 12).sekiller : []),
     );
   });
   c.satirlar.forEach((s, i) => {
@@ -1169,20 +1179,21 @@ function karsilastirma(
       const x = k * (w + ara);
       const h = satirH - ozH - 6;
       sekiller.push(
-        {
-          t: "kutu",
-          x,
-          y: y + ozH,
-          w,
-          h,
-          r: 10,
-          dolgu: RENK.beyaz,
-          cizgi: RENK.cizgi,
-          kalinlik: 1.5,
-        },
-        yazi(m, x + 8, y + ozH, w - 16, h, { buyuk: 29, kucuk: 10, grup: "hucre" }),
+        yazi(m, x + 8, y + ozH, w - 16, h, { buyuk: 29, kucuk: 10, kalin: true, grup: "hucre" }),
       );
     });
+    // A hairline between the rows does what a box round every cell did.
+    if (i < n - 1 && i + 1 < d.gorunen) {
+      sekiller.push({
+        t: "cizgi",
+        x1: 0,
+        y1: y + satirH - 2,
+        x2: en,
+        y2: y + satirH - 2,
+        renk: RENK.cizgi,
+        kalinlik: 2,
+      });
+    }
   });
   return sekiller;
 }

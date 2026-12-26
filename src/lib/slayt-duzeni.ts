@@ -13,6 +13,7 @@ import {
   type MaddeKosulu,
 } from "./gorsel-cozum";
 import { motifBul, type MotifAdi } from "./gorsel-motif";
+import { suAsamalari } from "./su-dongusu";
 import { baslikEni, listeOlcusu, listeSigar, satirlaraBol, sigdir } from "./metin-olcu";
 import type { Slayt } from "./plan-schema";
 import { sahneMi, sahneTanimi } from "./sahne-turleri";
@@ -46,7 +47,8 @@ export type Bolge =
       /** On a white panel: the slide has nothing else to look at. */
       panelli: boolean;
     }
-  | { t: "cizim"; kutu: Kutu; cizim: Cizim; secenek: CizimSecenegi }
+  /** `koyu`: drawn straight on the opening slide's dark. */
+  | { t: "cizim"; kutu: Kutu; cizim: Cizim; secenek: CizimSecenegi; koyu?: boolean }
   | { t: "motif"; kutu: Kutu; adlar: MotifAdi[] }
   /** A light field under a drawing on the dark opening slide. */
   | { t: "panel"; kutu: Kutu }
@@ -95,19 +97,17 @@ const TAM_EN = SLAYT_EN - 2 * KENAR;
 /** Boxes of the fixed parts, shared with the PowerPoint export. */
 export const KUTULAR = {
   kenar: KENAR,
-  baslik: { x: KENAR, y: 28, w: TAM_EN, h: 98 },
-  govde: { x: KENAR, y: 138, w: TAM_EN, h: 376 },
+  baslik: { x: KENAR, y: 34, w: TAM_EN, h: 66 },
+  govde: { x: KENAR, y: 116, w: TAM_EN, h: 402 },
   /** The hint and the answers of a practice slide open here. */
   serit: { x: KENAR, y: 462, w: 800, h: 62 },
   /** The last slide: the exit question on a panel. */
   panel: { x: KENAR, y: 346, w: TAM_EN, h: 164 },
 } as const;
 
-const METIN_ADIMLARI = [
-  44, 42, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22, 20, 18, 16, 14, 12,
-] as const;
+const METIN_ADIMLARI = [36, 34, 32, 30, 28, 26, 24, 22, 20, 18, 16, 14, 12] as const;
 /** Below this (about 17 pt) the back row strains; the teacher is told. */
-const RAHAT_PUNTO = 24;
+const RAHAT_PUNTO = 20;
 const EN_AZ_CIZIMLI = 16;
 
 /** Titles made here for the drawing's data; the slide's own title says it better. */
@@ -156,7 +156,12 @@ const ayni = (a: string, b: string) =>
 
 const adsiz = (c: Cizim, s: Slayt): Cizim => {
   const baslik =
-    GENEL_ADLAR.has(c.baslik) || BASLIKSIZ.has(c.tur) || ayni(c.baslik, s.baslik) ? "" : c.baslik;
+    GENEL_ADLAR.has(c.baslik) ||
+    BASLIKSIZ.has(c.tur) ||
+    (c.tur === "akis" && suAsamalari(c) !== null) ||
+    ayni(c.baslik, s.baslik)
+      ? ""
+      : c.baslik;
   const not = c.not && BOS_NOT.test(c.not.trim()) ? null : c.not;
   return { ...c, baslik, ...(c.not === undefined ? {} : { not }) };
 };
@@ -170,6 +175,16 @@ function metinBoyu(maddeler: string[], punto: number, en: number, isaretli: bool
   return satir * punto * 1.3 + Math.max(0, maddeler.length - 1) * punto * 0.5;
 }
 
+/** Pictures that are the lesson of their slide: they take the larger side, the text the smaller. */
+const buyukGorsel = (c: Cizim) =>
+  c.tur === "gok" ||
+  // Two cells side by side need the width for the names of their parts.
+  (c.tur === "hucre" && c.hucreler !== "ikisi") ||
+  c.tur === "golge" ||
+  (c.tur === "konum" && c.sahneler.length >= 4) ||
+  (c.tur === "kesir" && c.kesirler.length >= 3) ||
+  (c.tur === "akis" && suAsamalari(c) !== null);
+
 /** The least height at which this drawing still reads from the back, at full width. */
 function enAzBoy(c: Cizim): number {
   if (sahneMi(c)) return sahneTanimi(c).enAz(c);
@@ -179,7 +194,7 @@ function enAzBoy(c: Cizim): number {
     case "karsilastirma":
       return c.satirlar.length === 1 ? 240 : 62 + c.satirlar.length * 78;
     case "akis":
-      return c.dongu ? 288 : 226;
+      return suAsamalari(c) ? 300 : c.dongu ? 288 : 226;
     case "zaman":
       return 236;
     case "kesir":
@@ -204,7 +219,7 @@ function yerlestir(
   const ustte = (punto: number) => {
     const h = metinBoyu(maddeler, punto, alan.w, isaretli);
     const kalan = alan.h - h - 14;
-    return kalan >= (yatay ? 204 : enAzBoy(c))
+    return kalan >= (yatay ? 224 : enAzBoy(c))
       ? {
           metin: { kutu: { ...alan, h: h + 4 }, punto },
           cizim: { ...alan, y: alan.y + h + 14, h: kalan },
@@ -212,7 +227,7 @@ function yerlestir(
       : null;
   };
   const yanda = (punto: number) => {
-    const w = 330;
+    const w = buyukGorsel(c) ? 316 : 340;
     const h = metinBoyu(maddeler, punto, w, true);
     return h <= alan.h
       ? {
@@ -228,11 +243,15 @@ function yerlestir(
     }
     return null;
   };
+  const iki = c.tur === "gok" && (c.durum === "iki_dolanma" || c.durum === "donme_dolanma");
+  // What the picture is decides the place of the text, not which lesson or slide it is.
+  const yandaOnce = buyukGorsel(c) && !iki;
   return (
-    dene(ustte, 38, yatay ? 20 : 28) ??
-    dene(yanda, 34, RAHAT_PUNTO) ??
-    dene(ustte, 26, 22) ??
-    dene(yanda, 22, EN_AZ_CIZIMLI)
+    (yandaOnce ? dene(yanda, 27, RAHAT_PUNTO) : null) ??
+    dene(ustte, yatay || iki ? 23 : 30, yatay || iki ? 18 : 24) ??
+    dene(yanda, 27, RAHAT_PUNTO) ??
+    dene(ustte, 22, 20) ??
+    dene(yanda, 19, EN_AZ_CIZIMLI)
   );
 }
 
@@ -386,6 +405,14 @@ function veriAkisi(
 
 const SOLDAN_SAGA = /soldan sağa|yan ?yana|yatay|eski olay(?:lar)? solda/iu;
 
+const duz = (m: string) =>
+  m
+    .toLocaleLowerCase("tr")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+const cumleKendisi = (m: string, c: Extract<Cizim, { tur: "cumle" }>) =>
+  duz(m) === duz(c.parcalar.map((p) => p.metin).join(" "));
+
 /** The middle slides: text with one drawing, two question-and-data rows, a scene or text. */
 function govde(
   s: Slayt,
@@ -503,7 +530,8 @@ function govde(
 /** The opening slide: one large question, and the scene it is about. */
 function giris(s: Slayt, motifler: MotifAdi[], cizim: Cizim | null, secenek: CizimSecenegi) {
   const sahneli = motifler.length > 0 || cizim !== null;
-  const w = cizim ? 420 : sahneli ? 500 : TAM_EN;
+  const koyu = cizim?.tur === "gok";
+  const w = cizim ? (koyu ? 390 : 400) : sahneli ? 450 : TAM_EN;
   const x = KENAR;
   const maddeEn = sahneli ? w : 760;
   // The question is as large as it can be while the lines under it still read from the back.
@@ -514,11 +542,15 @@ function giris(s: Slayt, motifler: MotifAdi[], cizim: Cizim | null, secenek: Ciz
     return {
       punto: b.punto,
       baslikH: h,
-      maddePunto: listeOlcusu(s.maddeler, olcu, METIN_ADIMLARI.slice(6)),
+      maddePunto: listeOlcusu(
+        s.maddeler,
+        olcu,
+        METIN_ADIMLARI.filter((p) => p <= 26),
+      ),
     };
   };
-  let secim = dene(72);
-  for (let p = 68; p >= 48 && secim.maddePunto < 28; p -= 4) {
+  let secim = dene(52);
+  for (let p = 50; p >= 40 && secim.maddePunto < 24; p -= 2) {
     const aday = dene(p);
     if (aday.maddePunto > secim.maddePunto) secim = aday;
   }
@@ -538,19 +570,24 @@ function giris(s: Slayt, motifler: MotifAdi[], cizim: Cizim | null, secenek: Ciz
     );
   }
   if (cizim) {
-    const kutu = { x: 500, y: 72, w: 464, h: 420 };
-    const pay = 22;
-    bolgeler.push(
-      { t: "panel", kutu },
-      {
-        t: "cizim",
-        kutu: { x: kutu.x + pay, y: kutu.y + pay, w: kutu.w - 2 * pay, h: kutu.h - 2 * pay },
-        cizim,
-        secenek,
+    // The picture has the whole right side of the slide, not a box on it; the sky needs none.
+    const kutu = koyu ? { x: 462, y: 20, w: 520, h: 522 } : { x: 488, y: 0, w: 512, h: SLAYT_BOY };
+    const pay = koyu ? { x: 0, y: 12 } : { x: 32, y: 48 };
+    if (!koyu) bolgeler.push({ t: "panel", kutu });
+    bolgeler.push({
+      t: "cizim",
+      kutu: {
+        x: kutu.x + pay.x,
+        y: kutu.y + pay.y,
+        w: kutu.w - 2 * pay.x,
+        h: kutu.h - 2 * pay.y,
       },
-    );
+      cizim,
+      secenek,
+      ...(koyu ? { koyu } : {}),
+    });
   } else if (sahneli) {
-    bolgeler.push({ t: "motif", kutu: { x: 592, y: 96, w: 372, h: 372 }, adlar: motifler });
+    bolgeler.push({ t: "motif", kutu: { x: 524, y: 56, w: 450, h: 450 }, adlar: motifler });
   }
   return {
     baslikKutusu: { x, y, w, h: baslikH },
@@ -616,12 +653,12 @@ function ozetCizimli(
   secenek: CizimSecenegi,
   cikisVar: boolean,
 ): (Govde & { cizilen: Cizim[]; panel: Kutu }) | null {
-  const panel = { ...KUTULAR.panel, y: 392, h: 124 };
+  const panel = { ...KUTULAR.panel, y: 404, h: 112 };
   const alan: Kutu = {
     x: KENAR,
-    y: 126,
+    y: 112,
     w: TAM_EN,
-    h: (cikisVar ? panel.y - 18 : KUTULAR.govde.y + KUTULAR.govde.h) - 126,
+    h: (cikisVar ? panel.y - 18 : KUTULAR.govde.y + KUTULAR.govde.h) - 112,
   };
   const satirlar = maddeler.map(yalinMadde);
   if (cizimler.length > 1) {
@@ -630,10 +667,21 @@ function ozetCizimli(
   }
   const ilk = cizimler[0];
   if (!ilk && motifler.length === 0) return null;
+  // Two cards that say the takeaways word for word: the lines beside them would repeat them.
+  if (ilk?.tur === "karsilastirma" && ilk.satirlar.length === 1) {
+    const kapsanan = new Set(kapsananMaddeler(maddeler, ilk));
+    const kalan = maddeler.filter((_, i) => !kapsanan.has(i));
+    if (kalan.length > 0 && kalan.length < maddeler.length)
+      return ozetCizimli(kalan, cizimler, motifler, secenek, cikisVar);
+  }
   if (ilk && alan.h < enAzBoy(ilk) * 0.8) return null;
-  for (const w of [330, 390, 440]) {
-    const punto = listeOlcusu(maddeler, { en: w - 40, boy: alan.h }, METIN_ADIMLARI.slice(7));
-    if (punto < 22) continue;
+  for (const w of [316, 380, 440]) {
+    const punto = listeOlcusu(
+      maddeler,
+      { en: w - 40, boy: alan.h },
+      METIN_ADIMLARI.filter((p) => p <= 26),
+    );
+    if (punto < 20) continue;
     const kutu = { x: alan.x + w + 28, y: alan.y, w: alan.w - w - 28, h: alan.h };
     return {
       bolgeler: [
@@ -706,7 +754,7 @@ function duzenle(s: Slayt, sira: number, ders: readonly Slayt[]): SlaytDuzeni {
     baslikPunto: sigdir(
       s.baslik,
       { en: TAM_EN - 4, boy: KUTULAR.baslik.h },
-      54,
+      37,
       20,
       1.12,
       baslikEni,
@@ -779,7 +827,13 @@ function duzenle(s: Slayt, sira: number, ders: readonly Slayt[]): SlaytDuzeni {
   if (cizimler.length === 1 && ilk) {
     // What the drawing says word for word is not written a second time; a line that gives a
     // later step away waits for that step.
-    const kapsanan = new Set(uygulama ? [] : kapsananMaddeler(s.maddeler, ilk));
+    const kapsanan = new Set(
+      uygulama
+        ? ilk.tur === "cumle"
+          ? s.maddeler.flatMap((m, i) => (cumleKendisi(m, ilk) ? [i] : []))
+          : []
+        : kapsananMaddeler(s.maddeler, ilk),
+    );
     const kosullu = s.maddeler.map((metin, i) => ({
       metin,
       kosul: uygulama ? null : (maddeKosulu(metin, ilk) ?? (sonucMu(metin) ? "sonuc" : null)),

@@ -4,7 +4,7 @@ import type { CizimDurumu } from "./cizim-durum";
 import { CIZIM_ADLARI, type Cizim, type CizimTuru, type Simge } from "./cizim-schema";
 import { motifBul, motifMetni, motifSozu, type MotifAdi } from "./gorsel-motif";
 import { sayiGruplari, sayiOku, type SayiGrubu } from "./ifade-denetimi";
-import { oneriyiOku, type Okunan } from "./oneri-oku";
+import { ingilizceYerler, konumEtiketi, oneriyiOku, type Okunan } from "./oneri-oku";
 import { kesirOku, soylenenSayilar } from "./oneri-sozluk";
 import type { Slayt } from "./plan-schema";
 
@@ -714,6 +714,14 @@ function planCizimi(s: Slayt, ders: readonly Slayt[] = DERSSIZ): Cizim | null {
     });
     return { ...c, olaylar };
   }
+  // "Nesne sayısı 3 | 3", "Amaç doğru yer edatı | doğru yer edatı": rows that compare nothing.
+  if (c?.tur === "karsilastirma") {
+    const satirlar = c.satirlar.filter(
+      (r) => yalin(r.sol) !== yalin(r.sag) || !/sayı|adet|amaç|görev/u.test(kucult(r.ozellik)),
+    );
+    if (satirlar.length === 0) return null;
+    if (satirlar.length < c.satirlar.length) return { ...c, satirlar };
+  }
   // The step numbers alone on a number line show nothing of the lesson.
   if (c?.tur === "sayi_dogrusu" && c.degerler.every((d, i) => d === i + 1)) {
     const metinde = new Set(
@@ -933,6 +941,16 @@ function istenenler(s: Slayt, sira: number, ders: readonly Slayt[]) {
   const okunan: Okunan[] = oneriyiOku(s, sira).filter(
     (x) => !veriVar || x.cizim?.tur !== "nesneler" || x.cizim.gruplar.some((g) => g.boylar?.length),
   );
+  // A practice slide told in Turkish still asks for the English words of its lesson.
+  if (ingilizceYerler(ders.flatMap((d) => d.maddeler).join("\n"))) {
+    for (const x of okunan) {
+      if (x.cizim?.tur !== "konum") continue;
+      x.cizim = {
+        ...x.cizim,
+        sahneler: x.cizim.sahneler.map((k) => ({ ...k, etiket: konumEtiketi(k, true) })),
+      };
+    }
+  }
   const oneri = kucult(s.gorsel);
   const adlar = adiGecen(oneri);
   const l: {
@@ -1360,7 +1378,11 @@ export function kapsananMaddeler(maddeler: string[], c: Cizim): number[] {
       case "akis":
         return c.adimlar.flatMap((a) => [a.ad, a.aciklama ?? ""]);
       case "cumle":
-        return c.parcalar.flatMap((p) => (p.oge ? [`${p.oge} ${p.metin}`] : []));
+        return [
+          // The sentence itself stands large in the drawing.
+          c.parcalar.map((p) => p.metin).join(" "),
+          ...c.parcalar.flatMap((p) => (p.oge ? [`${p.oge} ${p.metin}`] : [])),
+        ];
       case "kartlar":
         return c.kartlar.flatMap((k) => [k.ust, k.alt ?? ""]);
       case "kavram_haritasi":
@@ -1501,7 +1523,11 @@ export function cevapMaddesi(madde: string, cizimler: Cizim[], sorular: string[]
   const devam = /^[^?]{2,60}\?\s+([^?]{2,50})$/u.exec(madde.trim())?.[1];
   if (devam !== undefined && !YONERGE.test(devam)) return true;
   return cizimler.some((c) => {
-    if (c.tur === "cumle") return kapsananMaddeler([madde], c).length > 0;
+    if (c.tur === "cumle") {
+      // The sentence to work on is the task, not its answer.
+      const cumle = yalin(c.parcalar.map((p) => p.metin).join(" "));
+      return yalin(madde) !== cumle && kapsananMaddeler([madde], c).length > 0;
+    }
     const k = maddeKosulu(madde, c);
     return k === "ortanca" || k === "ortalama";
   });

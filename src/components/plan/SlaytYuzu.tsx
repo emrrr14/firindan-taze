@@ -28,7 +28,10 @@ const yer = (k: Kutu, ek: Record<string, number> = {}) =>
 function CizimBolgesi({ b, durum }: { b: Extract<Bolge, { t: "cizim" }>; durum: CizimDurumu }) {
   const d = useMemo(() => durumla(durum, b.secenek), [durum, b.secenek]);
   return (
-    <div className="slayt-bolge slayt-cizim" style={yer(b.kutu)}>
+    <div
+      className={cn("slayt-bolge slayt-cizim", b.koyu && "slayt-cizim-koyu")}
+      style={yer(b.kutu)}
+    >
       <CizimSvg cizim={b.cizim} durum={d} tuval={{ en: b.kutu.w, boy: b.kutu.h }} />
     </div>
   );
@@ -128,7 +131,13 @@ export function SlaytYuzu({
         : null;
   return (
     <div className={cn("slayt", className)}>
-      <div className={cn("slayt-yuz", `slayt-${d.tur}`)}>
+      <div
+        className={cn(
+          "slayt-yuz",
+          `slayt-${d.tur}`,
+          d.bolgeler.some((b) => b.t === "panel") && "slayt-iki-renk",
+        )}
+      >
         {d.tur === "giris" ? <Kurabiye ince durum="pisti" className="slayt-marka" /> : null}
         <Baslik
           className={cn("slayt-bolge slayt-baslik", d.baslikOrtali && "slayt-ortali")}
