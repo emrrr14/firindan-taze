@@ -21,6 +21,8 @@ export type UyariKodu =
   | "birim"
   | "tanim"
   | "enerji"
+  | "alfabe"
+  | "veri-adedi"
   | "konu";
 
 export type Uyari = {
@@ -55,6 +57,27 @@ const BIRIM_AILELERI: { ad: string; konu: RegExp; birim: RegExp }[] = [
   { ad: "sıcaklık", konu: /sıcaklık/u, birim: /°c|derece/u },
 ];
 const SAYILAN = /(\d+)\s+(sayfa|kitap|dakika|dk|saat|metre|km|cm|kg|gram|derece|puan)/gu;
+
+const SAYI_SOZCUKLERI = ["iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on"];
+const ADET = new RegExp(
+  `(?<![\\d\\p{L}])(\\d{1,2}|${SAYI_SOZCUKLERI.join("|")})\\s+(?:farklı\\s+)?(?:gün|öğrenci|kişi|hafta|kitap|çocuk|arkadaş|ölçüm|sınıf)`,
+  "gu",
+);
+
+/** "Üç günde 10, 14, 16, 20 ve 30 dakika": the count said and the numbers given. */
+export function veriAdediUyusmazligi(madde: string): { soylenen: number; verilen: number } | null {
+  const listeler = sayiListeleri(madde);
+  const liste = listeler[0];
+  if (listeler.length !== 1 || !liste) return null;
+  const adetler = [...kucult(madde).matchAll(ADET)].map((m) => {
+    const i = SAYI_SOZCUKLERI.indexOf(m[1] ?? "");
+    return i === -1 ? Number(m[1]) : i + 2;
+  });
+  const soylenen = adetler[0];
+  // "7. sınıftan 3 öğrencinin 5 günlük süreleri" has two counts; one of them fitting is enough.
+  if (soylenen === undefined || soylenen < 2 || adetler.includes(liste.length)) return null;
+  return { soylenen, verilen: liste.length };
+}
 
 const slaytMetni = (s: Slayt) => [s.baslik, ...s.maddeler].join("\n");
 const slaytKimligi = (i: number) => `slayt${i + 1}` as BlokId;
@@ -122,6 +145,17 @@ function slaytDenetle(s: Slayt, i: number, konu: string): Uyari[] {
     }
   }
 
+  const adet = s.maddeler.map(veriAdediUyusmazligi).find((a) => a !== null);
+  if (adet) {
+    uyarilar.push({
+      blok,
+      kod: "veri-adedi",
+      kesin: false,
+      mesaj: `Metin ${adet.soylenen} değer olacağını söylüyor, listede ${adet.verilen} sayı var. İkisini karşılaştırın.`,
+      istek: `Metinde söylenen adet (${adet.soylenen}) ile verilen sayıların adedi (${adet.verilen}) aynı olsun.`,
+    });
+  }
+
   if (s.maddeler.some(ogretmenDiliVar)) {
     uyarilar.push({
       blok,
@@ -185,6 +219,16 @@ function slaytDenetle(s: Slayt, i: number, konu: string): Uyari[] {
   return uyarilar;
 }
 
+// The model sometimes slips letters of another alphabet into a Turkish word ("մեծükten").
+// Greek is left out: α, β, π and Δ are ordinary symbols in maths and science.
+const YABANCI_HARF =
+  /[\p{L}]*[\p{Script=Armenian}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Georgian}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Devanagari}\p{Script=Thai}][\p{L}\p{M}]*/u;
+
+/** The first word holding a letter that Turkish text would not have, or null. */
+export function yabanciHarfliSozcuk(metin: string): string | null {
+  return YABANCI_HARF.exec(metin)?.[0] ?? null;
+}
+
 const KAZANIM_KODU = /\b[A-ZÇĞİÖŞÜ]{1,6}\.\d{1,2}\.\d{1,2}(?:\.\d{1,2})*\.?/u;
 
 const KOK_DISI = new Set(["konusu", "nedir", "üzerine", "içinde", "arasındaki", "günlük"]);
@@ -213,6 +257,25 @@ export function planDenetle(plan: Plan, konu: string, serbest = false): Uyari[] 
     });
   }
 
+  // "Hangisi daha uygun olabilir?": a short question pointing at something it does not name.
+  const cikis = son ? (son.maddeler[son.maddeler.length - 1] ?? "") : "";
+  const isaretEden = /(?:^|\s)(?:hangi(?:si|leri)\p{L}*|bu|bun(?:u|un|lar)\p{L}*)(?=[\s?]|$)/u.test(
+    kucult(cikis),
+  );
+  if (soruMu(cikis) && isaretEden && cikis.trim().split(/\s+/).length <= 5) {
+    const adlar = kokler([konu, ...plan.kavramlar.map((k) => k.terim)].join(" "));
+    if (adlar.length > 0 && !adlar.some((a) => kucult(cikis).includes(a))) {
+      uyarilar.push({
+        blok: "slayt5",
+        kod: "cikis",
+        kesin: false,
+        mesaj:
+          "Çıkış sorusu tek başına anlaşılmıyor olabilir. Neyin sorulduğunu adıyla yazmayı düşünün.",
+        istek: "Çıkış sorusu tek başına anlaşılsın; sorulan kavramı adıyla yaz.",
+      });
+    }
+  }
+
   const parcalar: [BlokId, string][] = [
     ["hedefler", plan.hedefler.join("\n")],
     ["kavramlar", plan.kavramlar.map((k) => `${k.terim}: ${k.tanim}`).join("\n")],
@@ -229,6 +292,28 @@ export function planDenetle(plan: Plan, konu: string, serbest = false): Uyari[] 
         istek: "Kazanım ya da öğrenme çıktısı kodu yazma.",
       });
     }
+  }
+
+  // The same sections, with the notes and answers that only the teacher sees.
+  const butunMetinler: [BlokId, string][] = [
+    ...parcalar.slice(0, 2),
+    ...plan.slaytlar.map((s, i): [BlokId, string] => [
+      slaytKimligi(i),
+      [slaytMetni(s), s.ogretmenNotu ?? "", s.gorsel].join("\n"),
+    ]),
+    ["sorular", plan.sorular.map((s) => Object.values(s).join("\n")).join("\n")],
+    ["yanilgi", Object.values(plan.yanilgi).join("\n")],
+  ];
+  for (const [blok, metin] of butunMetinler) {
+    const sozcuk = yabanciHarfliSozcuk(metin);
+    if (!sozcuk) continue;
+    uyarilar.push({
+      blok,
+      kod: "alfabe",
+      kesin: true,
+      mesaj: `“${sozcuk}” sözcüğünde Türkçede olmayan harfler var. Düzeltin ya da bölümü yeniden üretin.`,
+      istek: `"${sozcuk}" bozuk yazılmış; yalnızca Türk alfabesinin harflerini kullan.`,
+    });
   }
 
   // Mean and median: the explanation has to be enough for the exercise that follows it.
@@ -323,7 +408,16 @@ export function slaytOnar(s: Slayt, sira: number, konu: string): Slayt {
     const soru = maddeler[i];
     if (soru !== undefined) maddeler = [...maddeler.filter((_, k) => k !== i), soru];
   }
-  const cizim = cizimYeri(sira) ? (s.cizim ?? cizimTuret({ ...s, maddeler }, sira, konu)) : null;
+  let cizim = cizimYeri(sira) ? (s.cizim ?? cizimTuret({ ...s, maddeler }, sira, konu)) : null;
+  // What the slide asks for is calculated: the answer key would miss it otherwise.
+  if (cizim?.tur === "sayi_dagilimi") {
+    const m = kucult(maddeler.join("\n"));
+    cizim = {
+      ...cizim,
+      ortalama: cizim.ortalama || m.includes("ortalama"),
+      ortanca: cizim.ortanca || m.includes("ortanca"),
+    };
+  }
   return {
     ...s,
     maddeler,
@@ -341,9 +435,11 @@ const YENILENECEK: readonly UyariKodu[] = [
   "cikis",
   "hesap",
   "istatistik",
+  "alfabe",
   "cizim-veri",
   "enerji",
   "cift-veri",
+  "veri-adedi",
   "birim",
   "tanim",
 ];

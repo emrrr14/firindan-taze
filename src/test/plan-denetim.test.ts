@@ -9,6 +9,8 @@ import {
   ogretmenDiliVar,
   planDenetle,
   planOnar,
+  veriAdediUyusmazligi,
+  yabanciHarfliSozcuk,
   yenilenecekBolum,
 } from "@/lib/plan-denetim";
 import { PlanSema, GevsekPlanSema, type Plan } from "@/lib/plan-schema";
@@ -172,5 +174,47 @@ describe("sohbet metni", () => {
     expect(s("Enerji dönüşümü")).toContain("Enerji neden kaybolmaz?");
     expect(s(MATEMATIK_KONUSU)).toContain("Ortanca");
     expect(s("Hikâye unsurları")).not.toMatch(/Enerji|Ortanca/);
+  });
+});
+
+// Found by reading plans the live model wrote on 26 December 2026.
+describe("canlı modelin yanlışları", () => {
+  it("başka alfabeden harfi bulur, Yunan harfli simgeyi bırakır", () => {
+    expect(yabanciHarfliSozcuk("büyüğe ya da մեծükten küçüğe")).toBe("մեծükten");
+    expect(yabanciHarfliSozcuk("πr², ΔT = 5 °C, α açısı, kâğıt, ığüşöç")).toBeNull();
+    const p = matematikPlani();
+    p.kavramlar[2] = { terim: "Veri", tanim: "Сayılardır." };
+    expect(kodlar(p)).toContain("kavramlar:alfabe");
+    expect(kodlar(matematikPlani()).some((k) => k.endsWith("alfabe"))).toBe(false);
+  });
+  it("söylenen adet ile verilen sayıları karşılaştırır", () => {
+    const cumle = "Bir öğrencinin üç günde okuma süreleri 10, 14, 16, 20 ve 30 dakikadır.";
+    expect(veriAdediUyusmazligi(cumle)).toEqual({ soylenen: 3, verilen: 5 });
+    for (const m of [
+      "Beş öğrencinin süreleri 10, 14, 16, 20 ve 30 dakikadır.",
+      "3 öğrencinin 5 günlük toplamı: 10, 14, 16, 20 ve 30.",
+      "Bir grubun süreleri 10, 14, 16, 20 ve 30 dakikadır.",
+      "7. sınıfta süreler 10, 14, 16, 20 ve 30 dakikadır.",
+      "Üç günde 45 dakika okudu.",
+    ])
+      expect(veriAdediUyusmazligi(m)).toBeNull();
+  });
+  it("bağlamı olmayan çıkış sorusunu işaretler", () => {
+    const son = (soru: string) =>
+      kodlar(degis(matematikPlani(), 4, { maddeler: ["Ortalama topla ve böl.", soru] }));
+    expect(son("Hangisi daha uygun olabilir?")).toContain("slayt5:cikis");
+    expect(son("Bugün ne öğrendin?")).not.toContain("slayt5:cikis");
+    expect(son("Ortanca nasıl bulunur?")).not.toContain("slayt5:cikis");
+    expect(son("Uç değer varsa hangi ölçüyü seçersin, neden?")).not.toContain("slayt5:cikis");
+  });
+  it("istenen ortalama ve ortanca cevap anahtarına girer", () => {
+    const p = degis(matematikPlani(), 3, {
+      maddeler: ["Süreler 10, 15, 20, 25 ve 80 dakika.", "Ortalamayı bul.", "Ortancayı bul."],
+      cizim: { ...OKUMA_CIZIMI, ortalama: false, ortanca: false },
+    });
+    expect(planOnar(p, MATEMATIK_KONUSU).slaytlar[3]?.cizim).toMatchObject({
+      ortalama: true,
+      ortanca: true,
+    });
   });
 });
