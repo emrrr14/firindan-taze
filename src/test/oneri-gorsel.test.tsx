@@ -9,6 +9,7 @@ import { CIZIM_JSON_SEMASI, CizimSema, type Cizim } from "@/lib/cizim-schema";
 import { cizimiYerlestir } from "@/lib/cizim-yerlesim";
 import { gorselAciklamasi, gorselDurumu, slaytGorseli } from "@/lib/gorsel-cozum";
 import { motifBul } from "@/lib/gorsel-motif";
+import { konusmaciNotu } from "@/lib/pptx";
 import type { Slayt } from "@/lib/plan-schema";
 import { ayIsigi } from "@/lib/sahne-turleri";
 import { durumla, slaytDuzeni, varsayilanDurum } from "@/lib/slayt-duzeni";
@@ -491,6 +492,18 @@ describe("cevap erken görünmez", () => {
     expect(cizimAciklamasi(g.cizimler[0]?.cizim as Cizim)).not.toMatch(/Bir gün|Bir yıl/);
     expect(g.eksikler.join(" ")).toMatch(/Bir gün/);
   });
+  it("sıralama görevinin ve gizlenen satırın cevabı konuşmacı notunda, uyarısıyla", () => {
+    for (const [ad, beklenen] of [
+      ["su", "Isınma → Buharlaşma → Yoğunlaşma → Yağış → Birikme"],
+      ["kurtulus", "1919 Amasya Genelgesi → 1919 Sivas Kongresi → 1920 TBMM açılışı"],
+      ["gok", "Dolanma: Bir yıl"],
+    ] as const) {
+      const ders = (gercek[ad] as Slayt[]).map((s) => ({ ...s, ogretmenNotu: "" }));
+      const not = konusmaciNotu(ders[3] as Slayt, true, 3, ders);
+      expect(not).toContain(beklenen);
+      expect(not).toMatch(/Dikkat: Cevaplar bu notlarda/);
+    }
+  });
   it("1. slaytta sonuç kapalıdır", () => {
     const s = slayt("1/3 ve 1/4 boyalı iki pizza.");
     const d = slaytDuzeni(s, 0);
@@ -567,6 +580,14 @@ describe("gerçek modelin yazdığı sekiz ders", () => {
       "TBMM açılışı",
       "Büyük Taarruz",
     ]);
+  });
+  it("“soldan sağa” istenen çizelge yatay durur, istenmeyen metnin yanında kalabilir", () => {
+    const ders = dersler.find(([ad]) => ad === "kurtulus")?.[1] ?? [];
+    const enler = (s: Slayt, i: number) =>
+      slaytDuzeni(s, i, ders).bolgeler.flatMap((b) => (b.t === "cizim" ? [b.kutu.w] : []));
+    for (const i of [1, 2]) expect(enler(ders[i] as Slayt, i)[0]).toBeGreaterThanOrEqual(700);
+    const s = { ...(ders[2] as Slayt), gorsel: "Olayların tarih çizelgesi." };
+    expect(enler(s, 2)[0]).toBeLessThan(700);
   });
   it("modelin “Yok” notu sınıfa yazılmaz", () => {
     const ders = dersler.find(([ad]) => ad === "su")?.[1] ?? [];

@@ -1196,7 +1196,7 @@ function hucre(c: Tur<"hucre">, a: Alan, d: CizimDurumu): Sekil[] {
         hw + 40,
         basH - 4,
         {
-          buyuk: 26,
+          buyuk: a.dar ? 22 : 26,
           kucuk: 16,
           kalin: true,
           grup: "hucre",
@@ -1992,7 +1992,7 @@ function geometri(c: Tur<"geometri">, a: Alan): Sekil[] {
   }));
   // One scale for all of them when they are measured.
   const olcekli = l.every(({ k }) => k.olcu.length > 0);
-  const olcekler = boyut.map((b) => Math.min((w - 110) / b.w, (a.h - adH - 60) / b.h));
+  const olcekler = boyut.map((b) => Math.min((w - 160) / b.w, (a.h - adH - 60) / b.h));
   const ortakOlcek = Math.min(...olcekler);
   const birim = c.birim ? ` ${c.birim}` : "";
   return l.flatMap(({ s, k }, i) => {

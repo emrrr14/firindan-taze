@@ -197,13 +197,14 @@ function yerlestir(
   maddeler: string[],
   c: Cizim,
   alan: Kutu,
+  yatay = false,
 ): { metin: { kutu: Kutu; punto: number } | null; cizim: Kutu } | null {
   if (maddeler.length === 0) return { metin: null, cizim: alan };
   const isaretli = maddeler.length > 2;
   const ustte = (punto: number) => {
     const h = metinBoyu(maddeler, punto, alan.w, isaretli);
     const kalan = alan.h - h - 14;
-    return kalan >= enAzBoy(c)
+    return kalan >= (yatay ? 204 : enAzBoy(c))
       ? {
           metin: { kutu: { ...alan, h: h + 4 }, punto },
           cizim: { ...alan, y: alan.y + h + 14, h: kalan },
@@ -228,7 +229,7 @@ function yerlestir(
     return null;
   };
   return (
-    dene(ustte, 38, 28) ??
+    dene(ustte, 38, yatay ? 20 : 28) ??
     dene(yanda, 34, RAHAT_PUNTO) ??
     dene(ustte, 26, 22) ??
     dene(yanda, 22, EN_AZ_CIZIMLI)
@@ -383,6 +384,8 @@ function veriAkisi(
   return akis;
 }
 
+const SOLDAN_SAGA = /soldan sağa|yan ?yana|yatay|eski olay(?:lar)? solda/iu;
+
 /** The middle slides: text with one drawing, two question-and-data rows, a scene or text. */
 function govde(
   s: Slayt,
@@ -435,7 +438,9 @@ function govde(
 
   const tek = cizimler.length === 1 ? cizimler[0] : undefined;
   if (tek) {
-    const y = yerlestir(metinler, tek, alan);
+    // A line that is said to run from left to right needs the width of the slide.
+    const yatay = tek.tur === "zaman" && SOLDAN_SAGA.test([s.gorsel, ...metinler].join(" "));
+    const y = yerlestir(metinler, tek, alan, yatay);
     if (y) {
       const yanda = y.metin !== null && y.metin.kutu.w < alan.w;
       return {

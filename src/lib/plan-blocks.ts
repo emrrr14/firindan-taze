@@ -370,8 +370,20 @@ export function cizimNotlari(slayt: Slayt, sira: number, ders?: readonly Slayt[]
   return [
     ...d.cizimler.map((c) => `Çizim: ${cizimAciklamasi(c, varsayilanDurum(d))}`),
     ...(cevap ? [`Cevap anahtarı (hesaplandı): ${cevap}`] : []),
+    // A row left out of the table because it answers the question.
+    ...slaytGorseli(slayt, sira, ders)
+      .eksikler.filter((e) => e.includes("sorunun cevabını verdiği"))
+      .map((e) => `Cevap: ${e}`),
     ...(d.cevaplar.length > 0 ? [`Cevap (slaytta gizli): ${d.cevaplar.join(" ")}`] : []),
   ];
+}
+
+/** The order the class is asked to find. */
+function dogruSira(c: Cizim): string | null {
+  if (c.tur === "akis") return `doğru sıra: ${c.adimlar.map((a) => a.ad).join(" → ")}`;
+  if (c.tur === "zaman")
+    return `doğru sıra: ${c.olaylar.map((o) => `${o.zaman} ${o.olay}`).join(" → ")}`;
+  return null;
 }
 
 /** The calculated answers of a practice slide; with two sets, each under its own name. */
@@ -380,7 +392,7 @@ export function cevapNotu(slayt: Slayt, sira: number, ders?: readonly Slayt[]): 
   if (!d.cevapsiz) return null;
   const { siralat, adSor } = slaytGorseli(slayt, sira, ders).secenek;
   const cevaplar = d.cizimler.flatMap((c) => {
-    const a = cevapAnahtari(c, siralat, adSor);
+    const a = cevapAnahtari(c, siralat, adSor) ?? (siralat ? dogruSira(c) : null);
     return a ? [d.cizimler.length > 1 && c.baslik ? `${c.baslik}: ${a}` : a] : [];
   });
   return cevaplar.length > 0 ? cevaplar.join("\n") : null;
