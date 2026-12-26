@@ -235,49 +235,84 @@ function metinBolgesi(
 
 type Govde = { bolgeler: Bolge[]; punto: number; sigmadi: boolean };
 
+type Akis = ({ t: "metin"; maddeler: string[] } | { t: "cizim"; sira: number })[];
+
+/**
+ * The lines in their own order with each set of cards after the questions about it: "Aynı
+ * sayıların ortancası?" stands between the first question and the first cards.
+ */
+function veriAkisi(
+  maddeler: string[],
+  yerler: (number | null)[],
+  baglar: (number[] | null)[],
+  gizli: string[],
+): Akis {
+  // A set's cards wait for the lines right after its own that are still about it.
+  const sonu = yerler.map((yer) => {
+    if (yer === null) return maddeler.length;
+    let son = yer;
+    while (son + 1 < maddeler.length && !yerler.includes(son + 1)) {
+      const bag = baglar[son + 1];
+      if (!bag?.some((k) => yerler[k] === yer)) break;
+      son++;
+    }
+    return son;
+  });
+  const akis: Akis = [];
+  let metin: string[] = [];
+  const kapat = () => {
+    if (metin.length > 0) akis.push({ t: "metin", maddeler: metin });
+    metin = [];
+  };
+  for (let i = 0; i <= maddeler.length; i++) {
+    const m = maddeler[i];
+    if (m !== undefined && !gizli.includes(m)) metin.push(m);
+    sonu.forEach((son, sira) => {
+      if (son !== i) return;
+      kapat();
+      akis.push({ t: "cizim", sira });
+    });
+  }
+  kapat();
+  return akis;
+}
+
 /** The middle slides: text with one drawing, two question-and-data rows, a scene or text. */
 function govde(
   s: Slayt,
   maddeler: SlaytMaddesi[],
-  cizimler: { cizim: Cizim; metin: string | null }[],
+  cizimler: Cizim[],
+  akis: Akis,
   secenek: CizimSecenegi,
   motifler: MotifAdi[],
   alan: Kutu,
 ): Govde {
   const metinler = maddeler.map((m) => m.metin);
 
-  // Two sets of data: every question stands over its own cards.
+  // Two sets of data: the lines keep their order, and each set stands right under the
+  // questions about it.
   if (cizimler.length > 1) {
-    const oteki = maddeler.filter((m) => !cizimler.some((c) => c.metin === m.metin));
+    const ARA = { metinSonrasi: 8, cizimSonrasi: 18 };
     for (let punto = 32; punto >= 18; punto -= 2) {
-      const ustH = oteki.length
-        ? metinBoyu(
-            oteki.map((m) => m.metin),
-            punto,
-            alan.w,
-            false,
-          ) + 12
-        : 0;
-      const satirH = (alan.h - ustH - 18 * (cizimler.length - 1)) / cizimler.length;
-      const soruH = cizimler.map((c) =>
-        c.metin ? metinBoyu([c.metin], punto, alan.w, false) + 8 : 0,
+      const olculu = akis.map((p) =>
+        p.t === "metin" ? { ...p, h: metinBoyu(p.maddeler, punto, alan.w, false) } : { ...p, h: 0 },
       );
-      if (soruH.some((h) => satirH - h < 78)) continue;
-      const bolgeler: Bolge[] = oteki.length
-        ? [metinBolgesi(oteki, { ...alan, h: ustH }, punto)]
-        : [];
-      cizimler.forEach((c, i) => {
-        const y = alan.y + ustH + i * (satirH + 18);
-        const h = soruH[i] ?? 0;
-        if (c.metin) {
-          bolgeler.push(metinBolgesi([yalinMadde(c.metin)], { ...alan, y, h }, punto));
-        }
-        bolgeler.push({
-          t: "cizim",
-          kutu: { ...alan, y: y + h, h: satirH - h },
-          cizim: c.cizim,
-          secenek,
-        });
+      const sabit = olculu.reduce(
+        (t, p, i) =>
+          t +
+          p.h +
+          (i === olculu.length - 1 ? 0 : p.t === "metin" ? ARA.metinSonrasi : ARA.cizimSonrasi),
+        0,
+      );
+      const kartH = (alan.h - sabit) / cizimler.length;
+      if (kartH < 78) continue;
+      let y = alan.y;
+      const bolgeler = olculu.flatMap((p): Bolge[] => {
+        const kutu = { ...alan, y, h: p.t === "metin" ? p.h + 4 : kartH };
+        y += p.t === "metin" ? p.h + ARA.metinSonrasi : kartH + ARA.cizimSonrasi;
+        if (p.t === "metin") return [metinBolgesi(p.maddeler.map(yalinMadde), kutu, punto)];
+        const c = cizimler[p.sira];
+        return c ? [{ t: "cizim", kutu, cizim: c, secenek }] : [];
       });
       return { bolgeler, punto, sigmadi: false };
     }
@@ -285,7 +320,7 @@ function govde(
 
   const tek = cizimler.length === 1 ? cizimler[0] : undefined;
   if (tek) {
-    const y = yerlestir(metinler, tek.cizim, alan);
+    const y = yerlestir(metinler, tek, alan);
     if (y) {
       const yanda = y.metin !== null && y.metin.kutu.w < alan.w;
       return {
@@ -297,7 +332,7 @@ function govde(
                 }),
               ]
             : []),
-          { t: "cizim", kutu: y.cizim, cizim: tek.cizim, secenek },
+          { t: "cizim", kutu: y.cizim, cizim: tek, secenek },
         ],
         punto: y.metin?.punto ?? 40,
         sigmadi: false,
@@ -518,33 +553,35 @@ function duzenle(s: Slayt, sira: number): SlaytDuzeni {
   const uygulama = tur === "uygulama";
   const hamCizimler = g.cizimler.map((c) => c.cizim);
   const cevaplar = uygulama ? s.maddeler.filter((m) => cevapMaddesi(m, hamCizimler)) : [];
-  let cizimler = g.cizimler.map((c) => ({
-    cizim: adsiz(c.cizim, s),
-    metin: c.madde === null ? null : (s.maddeler[c.madde] ?? null),
-  }));
+  let cizimler = g.cizimler.map((c) => adsiz(c.cizim, s));
+  const akis =
+    cizimler.length > 1
+      ? veriAkisi(
+          s.maddeler,
+          g.cizimler.map((c) => c.madde),
+          g.baglar,
+          cevaplar,
+        )
+      : [];
 
   const ilk = cizimler[0];
   let maddeler: SlaytMaddesi[];
   if (cizimler.length === 1 && ilk) {
     // What the drawing says word for word is not written a second time; a line that gives a
     // later step away waits for that step.
-    const kapsanan = new Set(uygulama ? [] : kapsananMaddeler(s.maddeler, ilk.cizim));
+    const kapsanan = new Set(uygulama ? [] : kapsananMaddeler(s.maddeler, ilk));
     const kosullu = s.maddeler.map((metin, i) => ({
       metin,
-      kosul: uygulama ? null : maddeKosulu(metin, ilk.cizim),
+      kosul: uygulama ? null : maddeKosulu(metin, ilk),
       kapsanan: kapsanan.has(i),
     }));
-    if (ilk.cizim.tur === "sayi_dagilimi") {
-      const c = ilk.cizim;
+    if (ilk.tur === "sayi_dagilimi") {
       const var_ = (k: MaddeKosulu) => kosullu.some((m) => m.kosul === k);
       cizimler = [
         {
           ...ilk,
-          cizim: {
-            ...c,
-            ortalama: c.ortalama || var_("ortalama"),
-            ortanca: c.ortanca || var_("ortanca"),
-          },
+          ortalama: ilk.ortalama || var_("ortalama"),
+          ortanca: ilk.ortanca || var_("ortanca"),
         },
       ];
     }
@@ -558,7 +595,7 @@ function duzenle(s: Slayt, sira: number): SlaytDuzeni {
     maddeler = s.maddeler.filter((m) => !cevaplar.includes(m)).map(yalinMadde);
   }
 
-  const ipuclari = uygulama ? [...new Set(cizimler.map((c) => ipucuMetni(c.cizim)))] : [];
+  const ipuclari = uygulama ? [...new Set(cizimler.map(ipucuMetni))] : [];
   // Two sets that differ only in being odd or even get both rules in one sentence.
   const ipucu =
     ipuclari.length === 0
@@ -570,14 +607,22 @@ function duzenle(s: Slayt, sira: number): SlaytDuzeni {
     ...KUTULAR.govde,
     ...(ipucu || cevaplar.length > 0 ? { h: KUTULAR.serit.y - 12 - KUTULAR.govde.y } : {}),
   };
-  const r = govde(s, maddeler, cizimler, g.secenek, g.motifler, alan);
+  const r = govde(s, maddeler, cizimler, akis, g.secenek, g.motifler, alan);
   // When the text leaves no room for the drawing nothing is left out of it either.
-  const gosterilen = r.sigmadi ? [] : cizimler.map((c) => c.cizim);
+  const gosterilen = r.sigmadi ? [] : cizimler;
   const tam = r.sigmadi
-    ? govde(s, s.maddeler.filter((m) => !cevaplar.includes(m)).map(yalinMadde), [], g.secenek, [], {
-        ...KUTULAR.govde,
-        ...(cevaplar.length > 0 ? { h: KUTULAR.serit.y - 12 - KUTULAR.govde.y } : {}),
-      })
+    ? govde(
+        s,
+        s.maddeler.filter((m) => !cevaplar.includes(m)).map(yalinMadde),
+        [],
+        [],
+        g.secenek,
+        [],
+        {
+          ...KUTULAR.govde,
+          ...(cevaplar.length > 0 ? { h: KUTULAR.serit.y - 12 - KUTULAR.govde.y } : {}),
+        },
+      )
     : r;
   const cizimCevabi = gosterilen.some(
     (c) =>

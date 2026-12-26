@@ -220,6 +220,104 @@ describe("eski kayıtta öneri kendiliğinden çizilir", () => {
   });
 });
 
+describe("önceki veri grubuna dönen sorular", () => {
+  const RAPOR = [
+    "7, 9, 9, 10, 15 sayılarının ortalaması kaçtır?",
+    "Aynı sayıların ortancası hangisidir?",
+    "8, 8, 8, 20 sayılarında ortalama ile ortanca nasıl değişir?",
+  ];
+  const veri = (degerler: number[], ortalama = true, ortanca = false): Cizim => ({
+    tur: "sayi_dagilimi",
+    baslik: "Sayılar",
+    birim: "",
+    degerler,
+    ortalama,
+    ortanca,
+  });
+  const sirasi = (s: Slayt) =>
+    slaytDuzeni(s, 3).bolgeler.flatMap((b) =>
+      b.t === "metin"
+        ? b.maddeler.map((m) => m.metin)
+        : b.t === "cizim" && b.cizim.tur === "sayi_dagilimi"
+          ? [b.cizim.degerler.join(" ")]
+          : [],
+    );
+  const istenen = (s: Slayt) =>
+    slaytGorseli(s, 3).cizimler.map((c) =>
+      c.cizim.tur === "sayi_dagilimi" ? [c.cizim.ortalama, c.cizim.ortanca] : [],
+    );
+
+  it.each<[string, Partial<Slayt>]>([
+    ["çizimsiz eski kayıt", {}],
+    ["planla gelen tek çizim", { cizim: veri([7, 9, 9, 10, 15]) }],
+    [
+      "elle düzenlenmiş iki çizim",
+      {
+        gorselTercihi: "elle",
+        cizim: veri([7, 9, 9, 10, 15]),
+        ikinciCizim: veri([8, 8, 8, 20], true, true),
+      },
+    ],
+  ])("%s: soru sırası korunur, iki grubun iki cevabı da vardır", (_, ek) => {
+    const s = slayt(RAPOR, "İki sayı grubu.", ek);
+    const once = JSON.stringify(s);
+    expect(sirasi(s)).toEqual([RAPOR[0], RAPOR[1], "7 9 9 10 15", RAPOR[2], "8 8 8 20"]);
+    const y = slaytDuzeni(s, 3).bolgeler.map((b) => b.kutu.y);
+    expect(y).toEqual([...y].sort((a, b) => a - b));
+    const [ilk, ikinci] = (cevapNotu(s, 3) ?? "").split("\n");
+    expect(ilk).toMatch(/ortalama: .* = 10 · ortanca: .* 9$/);
+    expect(ikinci).toMatch(/ortalama: .* = 11 · ortanca: .* = 8$/);
+    // The class sees the questions in order and no answer.
+    const { container } = render(<SlaytYuzu slayt={s} sira={3} toplam={5} />);
+    expect([...container.querySelectorAll("li")].map((l) => l.textContent)).toEqual(RAPOR);
+    expect(container.innerHTML).not.toMatch(/÷|Ortanca 9|sıralı/iu);
+    expect(JSON.stringify(s)).toBe(once);
+  });
+  it.each([
+    "Bu verilerin ortancası kaçtır?",
+    "Bu grubun ortancasını bul.",
+    "Bu sayıların ortancası nedir?",
+    "Ortancası kaçtır?",
+    "Peki ortancası kaç olur?",
+  ])("“%s” önceki gruba bağlanır", (soru) => {
+    const s = slayt([
+      "4, 6, 8, 10 sayılarının ortalaması kaçtır?",
+      soru,
+      "3, 5, 7 sayılarını topla.",
+    ]);
+    expect(sirasi(s)[1]).toBe(soru);
+    expect(istenen(s)[0]).toEqual([true, true]);
+  });
+  it("yalnızca bir gruba sorulan, öteki gruba eklenmez", () => {
+    const s = slayt([
+      "4, 6, 8, 10 sayılarının ortalaması kaçtır?",
+      "3, 5, 7 sayılarının ortalaması kaçtır?",
+      "Bu sayıların ortancası kaçtır?",
+    ]);
+    expect(istenen(s)).toEqual([
+      [true, false],
+      [true, true],
+    ]);
+  });
+  it("adıyla anılan gruba dönülür; bütün grupları soran madde yerinde kalır", () => {
+    const maddeler = [
+      "1. grup: 4, 6, 8, 10. Ortalamayı bul.",
+      "2. grup: 3, 5, 7. Ortalamayı bul.",
+      "1. grubun ortancası kaçtır?",
+    ];
+    expect(istenen(slayt(maddeler))).toEqual([
+      [true, true],
+      [true, false],
+    ]);
+    const hepsi = [...maddeler.slice(0, 2), "Hangi grupta ortanca daha büyüktür?"];
+    expect(istenen(slayt(hepsi))).toEqual([
+      [true, true],
+      [true, true],
+    ]);
+    expect(sirasi(slayt(hepsi)).filter((m) => hepsi.includes(m))).toEqual(hepsi);
+  });
+});
+
 describe("öğretmenin kararı", () => {
   const plan = (): Plan => {
     const p = matematikPlani();

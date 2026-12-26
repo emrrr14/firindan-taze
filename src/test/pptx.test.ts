@@ -190,4 +190,28 @@ describe("planSunumu", () => {
     expect(await oku("ppt/slides/slide2.xml")).toContain("custGeom");
     expect(Object.keys(zip.files).some((f) => /media\/.+/.test(f))).toBe(false);
   });
+
+  it("“aynı sayılar” sorusu: PPTX'te sıra korunur, notta iki grubun iki cevabı vardır", async () => {
+    const { matematikPlani } = await import("./ornek-plan");
+    const p = matematikPlani();
+    const { cizim: _c, ...eski } = p.slaytlar[3]!;
+    const sorular = [
+      "7, 9, 9, 10, 15 sayılarının ortalaması kaçtır?",
+      "Aynı sayıların ortancası hangisidir?",
+      "8, 8, 8, 20 sayılarında ortalama ile ortanca nasıl değişir?",
+    ];
+    p.slaytlar[3] = { ...eski, maddeler: sorular };
+    const sunum = await planSunumu(p, bosOnay(), { sinif: 7, konu: "Veri", sure: 40 });
+    const zip = await JSZip.loadAsync(
+      (await sunum.write({ outputType: "arraybuffer" })) as ArrayBuffer,
+    );
+    const oku = async (yol: string) => (await zip.file(yol)?.async("string")) ?? "";
+    const yuz = await oku("ppt/slides/slide5.xml");
+    const metinler = [...yuz.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1] ?? "");
+    expect(metinler.filter((m) => sorular.includes(m))).toEqual(sorular);
+    expect(yuz).not.toMatch(/÷|Ortanca \d|Ortalama \d/);
+    const not = await oku("ppt/notesSlides/notesSlide5.xml");
+    expect(not).toMatch(/1\. grup: [^<]*= 10 · ortanca: ortadaki değer 9/);
+    expect(not).toMatch(/2\. grup: [^<]*= 11 · ortanca: [^<]*= 8/);
+  });
 });

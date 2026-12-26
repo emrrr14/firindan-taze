@@ -42,6 +42,8 @@ export type CizimSecenegi = Pick<CizimDurumu, "daire" | "siralat" | "boyat">;
 export type SlaytGorseli = {
   cizimler: CozulenCizim[];
   secenek: CizimSecenegi;
+  /** With two sets: the drawings each line is about, null for all of them. */
+  baglar: (number[] | null)[];
   /** Things to draw when there is no data to draw: a book and a clock for reading time. */
   motifler: MotifAdi[];
   kaynak: GorselKaynagi;
@@ -100,19 +102,59 @@ function grupAdi(madde: string, bas: number): string | null {
 
 const metinleri = (s: Slayt) => [s.baslik, ...s.maddeler].join("\n");
 
-function dagilim(s: Slayt, g: VeriGrubu, cok: boolean, sira: number): Cizim {
-  const madde = kucult(s.maddeler[g.madde] ?? "");
-  const hepsi = kucult([metinleri(s), s.gorsel].join("\n"));
-  // With two sets each question belongs to its own line; otherwise the whole slide is one task.
-  const kapsam = cok && /ortalama|ortanca/u.test(madde) ? madde : hepsi;
-  return {
+/** "hangi grupta", "iki grubu da", "gruplar": a question about all the sets together. */
+const HEPSINE =
+  /(?<!\p{L})(?:(?:her\s+)?iki|hangi|bütün|tüm)\s+(?:veri\s+|sayı\s+)?gru[pb]|(?<!\p{L})gruplar/u;
+/** "2. grubun", "ilk grupta": a set called by its place. */
+const SIRASIYLA =
+  /(?<!\p{L})(?:(\d)\.|(ilk|birinci)|(ikinci))\s+(?:veri\s+|sayı\s+)?(?:gru[pb]|liste|dizi)/u;
+/** "aynı sayıların", "bu verilerin", "bu grubun", "bunların", or a bare "Ortancası kaç?". */
+const ONCEKINE =
+  /(?<!\p{L})(?:aynı|bu|şu|yukarıdaki|önceki)\s+(?:\p{L}+\s+)?(?:sayı|veri|gru[pb]|değer|süre|liste|dizi|küme|puan|ölçüm)|(?<!\p{L})(?:bunlar|bunun|onlar)|^\s*(?:peki,?\s+)?(?:aritmetik\s+)?(?:ortancası|ortalaması)/u;
+
+/**
+ * Which sets of numbers each line is about, as places in `veriMaddeleri` (the line that holds
+ * each set). Null: no particular set, so the line is about all of them.
+ */
+export function soruBaglari(
+  maddeler: string[],
+  veriMaddeleri: (number | null)[],
+): (number[] | null)[] {
+  let son: number[] | null = null;
+  return maddeler.map((m, i) => {
+    const kendi = veriMaddeleri.flatMap((v, k) => (v === i ? [k] : []));
+    if (kendi.length > 0) return (son = kendi);
+    const metin = kucult(m);
+    if (HEPSINE.test(metin)) return null;
+    const ad = SIRASIYLA.exec(metin);
+    if (ad) {
+      const k = ad[1] ? Number(ad[1]) - 1 : ad[2] ? 0 : 1;
+      return veriMaddeleri[k] === undefined ? null : (son = [k]);
+    }
+    return ONCEKINE.test(metin) ? son : null;
+  });
+}
+
+/** What is asked about the set at place `k`; the whole slide when its lines do not say. */
+function sorulan(s: Slayt, veriMaddeleri: (number | null)[], k: number) {
+  const baglar = soruBaglari(s.maddeler, veriMaddeleri);
+  const kendi = kucult(s.maddeler.filter((_, i) => baglar[i]?.includes(k) ?? true).join("\n"));
+  const kapsam = /ortalama|ortanca/u.test(kendi)
+    ? kendi
+    : kucult([metinleri(s), s.gorsel].join("\n"));
+  return { ortalama: /ortalama/u.test(kapsam), ortanca: /ortanca/u.test(kapsam) };
+}
+
+function dagilim(s: Slayt, gruplar: VeriGrubu[]): Cizim[] {
+  const cok = gruplar.length > 1;
+  const yerler = gruplar.map((g) => (g.madde < 0 ? null : g.madde));
+  return gruplar.map((g, k) => ({
     tur: "sayi_dagilimi",
-    baslik: grupAdi(s.maddeler[g.madde] ?? "", g.bas) ?? (cok ? `${sira + 1}. grup` : "Veri grubu"),
+    baslik: grupAdi(s.maddeler[g.madde] ?? "", g.bas) ?? (cok ? `${k + 1}. grup` : "Veri grubu"),
     birim: g.birim || ortakBirim(s),
     degerler: g.degerler,
-    ortalama: /ortalama/u.test(kapsam),
-    ortanca: /ortanca/u.test(kapsam),
-  };
+    ...sorulan(s, yerler, k),
+  }));
 }
 
 const BIRIM_ADI =
@@ -393,10 +435,10 @@ function metindenCiz(s: Slayt): CozulenCizim[] {
     (VERIYE_DAIR.test(oneri) || /ortalama|ortanca|sırala|veri|açıklık|tepe değer/u.test(metin))
   ) {
     const iki = gruplar.slice(0, 2);
-    return iki.map((g, i) => ({
-      cizim: dagilim(s, g, iki.length > 1, i),
-      madde: g.madde < 0 ? null : g.madde,
-    }));
+    return dagilim(s, iki).map((cizim, i) => {
+      const madde = iki[i]?.madde ?? -1;
+      return { cizim, madde: madde < 0 ? null : madde };
+    });
   }
 
   const k = kesirleri([...s.maddeler, s.baslik].join("\n"));
@@ -491,6 +533,17 @@ function sorulaniEkle(c: Cizim, s: Slayt, sira: number): Cizim {
   return ortalama === c.ortalama && ortanca === c.ortanca ? c : { ...c, ortalama, ortanca };
 }
 
+/** With two sets, what is asked about this one is added; saved data never loses a question. */
+function grubaSorulan(c: Cizim, s: Slayt, yerler: (number | null)[], k: number): Cizim {
+  if (c.tur !== "sayi_dagilimi") return c;
+  const soru = sorulan(s, yerler, k);
+  return {
+    ...c,
+    ortalama: c.ortalama || soru.ortalama,
+    ortanca: c.ortanca || soru.ortanca,
+  };
+}
+
 /**
  * On a practice slide a number line of the given data would show the order the students are
  * asked to find; the same data becomes cards.
@@ -537,10 +590,18 @@ const notuAyikla = (c: Cizim): Cizim => (c.not && FORM_DILI.test(c.not) ? { ...c
 
 function coz(s: Slayt, sira: number): SlaytGorseli {
   const ham = cizimleriCoz(s, sira);
-  const g = { ...ham, cizimler: ham.cizimler.map((c) => ({ ...c, cizim: notuAyikla(c.cizim) })) };
+  const yerler = ham.cizimler.map((c) => c.madde);
+  const g = {
+    ...ham,
+    cizimler: ham.cizimler.map((c, k) => ({
+      ...c,
+      cizim: notuAyikla(yerler.length > 1 ? grubaSorulan(c.cizim, s, yerler, k) : c.cizim),
+    })),
+  };
   const motifli = g.cizimler.length === 0 && (g.kaynak === "yok" || g.kaynak === "metin");
   return {
     ...g,
+    baglar: yerler.length > 1 ? soruBaglari(s.maddeler, yerler) : [],
     secenek: secenekleri(s, sira),
     motifler: motifli && sira !== 4 ? motifleri(s, sira) : [],
   };
@@ -568,7 +629,8 @@ function cizimleriCoz(
 
   const turetilen = metindenCiz(s);
   if (s.cizim) {
-    const c = sorulaniEkle(kartaCevir(s.cizim, s), s, sira);
+    const verilen = kartaCevir(s.cizim, s);
+    const c = turetilen.length === 2 ? verilen : sorulaniEkle(verilen, s, sira);
     const celiski = celiskiBul(c, s);
     if (!celiski) {
       // The plan holds one drawing; a second set in the lines gets its own.
@@ -581,7 +643,7 @@ function cizimleriCoz(
             )
           : null;
       return {
-        cizimler: ikinci ?? [{ cizim: c, madde: maddesi(c, s) }],
+        cizimler: ikinci ?? [{ cizim: sorulaniEkle(c, s, sira), madde: maddesi(c, s) }],
         kaynak: "plan",
         celiski: null,
       };
