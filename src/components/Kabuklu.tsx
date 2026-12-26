@@ -50,7 +50,7 @@ export const ISTASYONLAR = [
 const SUTUN = "mx-auto w-full max-w-[1160px] px-4";
 
 /** Shown in "Hakkında", so anyone can tell which build is on the published site. */
-export const SURUM = "2026.12.26-9";
+export const SURUM = "2026.12.26-10";
 
 function tarayiciVerileriniSil() {
   for (const depo of [window.localStorage, window.sessionStorage]) {

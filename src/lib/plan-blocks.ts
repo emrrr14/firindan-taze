@@ -213,7 +213,9 @@ export const SURE_ETIKETI = "Süre (dk)";
 export function blokAlanlari(plan: Plan, id: BlokId): Alan[] {
   const slayt = slaytAl(plan, id);
   if (slayt) {
-    const cizimler = slaytGorseli(slayt, slaytSirasi(id) ?? 0).cizimler.map((c) => c.cizim);
+    const cizimler = slaytGorseli(slayt, slaytSirasi(id) ?? 0, plan.slaytlar).cizimler.map(
+      (c) => c.cizim,
+    );
     return [
       { etiket: "Başlık", deger: slayt.baslik },
       ...slayt.maddeler.map((m, i) => ({ etiket: `${i + 1}. madde`, deger: m })),
@@ -274,7 +276,7 @@ export function alanlariUygula(plan: Plan, id: BlokId, degerler: string[]): Plan
       ...(sureDk !== undefined ? { sureDk } : {}),
     };
     // Unreadable drawing data keeps the drawing the slide had (the form checks it as well).
-    const cizimler = slaytGorseli(eski, i).cizimler.map((c) => c.cizim);
+    const cizimler = slaytGorseli(eski, i, plan.slaytlar).cizimler.map((c) => c.cizim);
     const cizimYeri = n + 2 + (notVar ? 1 : 0) + (sureDk !== undefined ? 1 : 0);
     const yazilan = cizimler.map((c, k) => cizimOku(degerler[cizimYeri + k] ?? "", c) ?? c);
     const elle = yazilan.some((c, k) => cizimMetni(c) !== cizimMetni(cizimler[k] ?? c));
@@ -348,12 +350,13 @@ export function gorseliAyarla(
 export function gorselSecenekleri(
   s: Slayt,
   sira: number,
+  ders?: readonly Slayt[],
 ): { kaldirilabilir: boolean; otomatigeDonebilir: boolean } {
-  const g = slaytGorseli(s, sira);
-  const duzen = slaytDuzeni(s, sira);
+  const g = slaytGorseli(s, sira, ders);
+  const duzen = slaytDuzeni(s, sira, ders);
   const gorunen = g.cizimler.length > 0 || duzen.bolgeler.some((b) => b.t === "motif");
   const elle = g.kaynak === "elle" || g.kaynak === "kapali" || g.kaynak === "belirsiz";
-  const oto = otomatikGorsel(s, sira);
+  const oto = otomatikGorsel(s, sira, ders);
   return {
     kaldirilabilir: gorunen,
     otomatigeDonebilir: elle && (oto.cizimler.length > 0 || oto.motifler.length > 0),
@@ -361,8 +364,8 @@ export function gorselSecenekleri(
 }
 
 /** A slide's drawings in words for the teacher, with the answers of a practice slide. */
-export function cizimNotlari(slayt: Slayt, sira: number): string[] {
-  const d = slaytDuzeni(slayt, sira);
+export function cizimNotlari(slayt: Slayt, sira: number, ders?: readonly Slayt[]): string[] {
+  const d = slaytDuzeni(slayt, sira, ders);
   const cevap = cevapNotu(slayt, sira);
   return [
     ...d.cizimler.map((c) => `Çizim: ${cizimAciklamasi(c, varsayilanDurum(d))}`),
@@ -375,8 +378,9 @@ export function cizimNotlari(slayt: Slayt, sira: number): string[] {
 export function cevapNotu(slayt: Slayt, sira: number): string | null {
   const d = slaytDuzeni(slayt, sira);
   if (!d.cevapsiz) return null;
+  const { siralat, adSor } = slaytGorseli(slayt, sira).secenek;
   const cevaplar = d.cizimler.flatMap((c) => {
-    const a = cevapAnahtari(c);
+    const a = cevapAnahtari(c, siralat, adSor);
     return a ? [d.cizimler.length > 1 && c.baslik ? `${c.baslik}: ${a}` : a] : [];
   });
   return cevaplar.length > 0 ? cevaplar.join("\n") : null;
@@ -414,7 +418,7 @@ export function planMetni(
       "",
       `${i + 1}. slayt: ${s.baslik}${id ? isaret(id) : ""}`,
       ...s.maddeler.map((m) => `- ${m}`),
-      ...cizimNotlari(s, i),
+      ...cizimNotlari(s, i, plan.slaytlar),
       `Görsel önerisi: ${s.gorsel}`,
       ...(s.sureDk ? [`Süre: ${s.sureDk} dk`] : []),
       ...(s.ogretmenNotu ? [`Öğretmen notu: ${s.ogretmenNotu}`] : []),

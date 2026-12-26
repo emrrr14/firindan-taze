@@ -74,7 +74,7 @@ export function Sunum({
     setEkran(null);
   };
 
-  const duzen = slayt ? slaytDuzeni(slayt, sira) : null;
+  const duzen = slayt ? slaytDuzeni(slayt, sira, plan.slaytlar) : null;
   const ilk: Ekran = {
     durum: duzen ? sunumBaslangici(duzen) : COZULMUS,
     gecmis: [],
@@ -209,6 +209,7 @@ export function Sunum({
                 slayt={slayt}
                 sira={sira}
                 toplam={toplam}
+                ders={plan.slaytlar}
                 sunumda
                 durum={simdi.durum}
                 ipucuAcik={simdi.ipucu}
@@ -225,7 +226,7 @@ export function Sunum({
                   {slayt.sureDk} dk
                 </p>
               ) : null}
-              {cizimNotlari(slayt, sira)
+              {cizimNotlari(slayt, sira, plan.slaytlar)
                 .filter((n) => !n.startsWith("Çizim:"))
                 .map((n) => (
                   <p key={n} className="mt-1">

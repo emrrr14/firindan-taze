@@ -70,14 +70,20 @@ export function pptxDosyaAdi(sinif: number, konu: string): string {
  * The speaker notes of one slide: everything meant for the teacher only (minutes, what to do,
  * which visual to show). An unapproved slide starts with "(taslak)".
  */
-export function konusmaciNotu(slayt: Plan["slaytlar"][number], onayli: boolean, sira = 0): string {
+export function konusmaciNotu(
+  slayt: Plan["slaytlar"][number],
+  onayli: boolean,
+  sira = 0,
+  ders?: Plan["slaytlar"],
+): string {
+  const cizimler = cizimNotlari(slayt, sira, ders);
   const satirlar = [
     ...(slayt.sureDk ? [`Süre: ${slayt.sureDk} dk`] : []),
     ...(slayt.ogretmenNotu ? [`Öğretmen notu: ${slayt.ogretmenNotu}`] : []),
-    ...cizimNotlari(slayt, sira),
+    ...cizimler,
     `Görsel önerisi: ${slayt.gorsel}`,
     // The file travels: whoever opens it can read the notes.
-    ...(cizimNotlari(slayt, sira).some((n) => n.startsWith("Cevap"))
+    ...(cizimler.some((n) => n.startsWith("Cevap"))
       ? ["Dikkat: Cevaplar bu notlarda. Dosyayı öğrencilerle paylaşacaksanız notları silin."]
       : []),
   ];
@@ -234,6 +240,13 @@ function bolgeEkle(slayt: SlaytNesnesi, b: Bolge, tur: SlaytTuru, renk: string) 
       for (const s of c.sekiller) sekilEkle(slayt, s, inc(b.kutu.x), inc(b.kutu.y), o);
       return;
     }
+    case "panel":
+      slayt.addShape("roundRect", {
+        ...yerlestir(b.kutu),
+        rectRadius: 0.22,
+        fill: { color: ZEMIN },
+      });
+      return;
     case "motif":
       for (const s of motifSahnesi(b.adlar, b.kutu.w, b.kutu.h, sahneZemini(tur))) {
         sekilEkle(slayt, s, inc(b.kutu.x), inc(b.kutu.y), o);
@@ -335,7 +348,7 @@ export async function planSunumu(
 
   plan.slaytlar.forEach((s, i) => {
     const id = BLOK_IDLERI[i + 2];
-    const d = slaytDuzeni(s, i);
+    const d = slaytDuzeni(s, i, plan.slaytlar);
     const giris = d.tur === "giris";
     const on = giris ? ZEMIN : METIN;
     const slayt = sunum.addSlide();
@@ -353,7 +366,8 @@ export async function planSunumu(
     });
     for (const b of d.bolgeler) bolgeEkle(slayt, b, d.tur, on);
     if (d.cikisSorusu) {
-      const p = KUTULAR.panel;
+      const p = d.cikisKutusu;
+      const dar = p.h < KUTULAR.panel.h;
       slayt.addShape("roundRect", {
         ...yerlestir(p),
         rectRadius: 0.18,
@@ -361,18 +375,23 @@ export async function planSunumu(
       });
       slayt.addText("Çıkış sorusu", {
         ...yazi,
-        ...yerlestir({ x: p.x + 30, y: p.y + 14, w: p.w - 60, h: 28 }),
+        ...yerlestir({ x: p.x + 30, y: p.y + (dar ? 8 : 14), w: p.w - 60, h: 28 }),
         fontSize: 15,
         bold: true,
         color: hex(RENK.karamel),
       });
       slayt.addText(matematikYaz(d.cikisSorusu), {
         ...yazi,
-        ...yerlestir({ x: p.x + 30, y: p.y + 44, w: p.w - 60, h: p.h - 56 }),
+        ...yerlestir({
+          x: p.x + 30,
+          y: p.y + (dar ? 36 : 44),
+          w: p.w - 60,
+          h: p.h - (dar ? 42 : 56),
+        }),
         fontSize: nokta(d.cikisPunto),
         bold: true,
         color: METIN,
-        valign: "top",
+        valign: "middle",
         fit: "shrink",
       });
     }
@@ -389,7 +408,7 @@ export async function planSunumu(
     const sonSlayt = i === plan.slaytlar.length - 1;
     slayt.addNotes(
       [
-        konusmaciNotu(s, id ? onay[id] : false, i),
+        konusmaciNotu(s, id ? onay[id] : false, i, plan.slaytlar),
         ...(sonSlayt && ekler.length ? [ekNotlari(ekler)] : []),
       ].join("\n"),
     );

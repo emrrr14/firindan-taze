@@ -2,7 +2,7 @@ import { Clock, EyeOff, Image, KeyRound, NotebookPen, Ruler } from "lucide-react
 import type { ReactNode } from "react";
 
 import { SlaytYuzu } from "@/components/plan/SlaytYuzu";
-import { gorselAciklamasi } from "@/lib/gorsel-cozum";
+import { gorselAciklamasi, gorselDurumu } from "@/lib/gorsel-cozum";
 import { cevapNotu, slaytAl, slaytSirasi } from "@/lib/plan-blocks";
 import type { BlokId, Plan, Slayt } from "@/lib/plan-schema";
 import { slaytDuzeni } from "@/lib/slayt-duzeni";
@@ -20,18 +20,30 @@ function Not({ simge, ad, children }: { simge: ReactNode; ad: string; children: 
 }
 
 /** A slide as the class will see it, with what only the teacher sees beside it. */
-function SlaytIcerigi({ slayt, sira, toplam }: { slayt: Slayt; sira: number; toplam: number }) {
-  const d = slaytDuzeni(slayt, sira);
+function SlaytIcerigi({
+  slayt,
+  sira,
+  ders,
+}: {
+  slayt: Slayt;
+  sira: number;
+  ders: readonly Slayt[];
+}) {
+  const d = slaytDuzeni(slayt, sira, ders);
+  const durum = gorselDurumu(slayt, sira, ders);
   const cevap = cevapNotu(slayt, sira);
   const aciklama = d.cizimSigmadi
-    ? "Metin uzun olduğu için çizime yer kalmadı. Maddeleri kısaltınca çizim geri gelir."
-    : gorselAciklamasi(slayt, sira);
+    ? d.cizimler.length > 0
+      ? "Metin uzun olduğu için ikinci çizime yer kalmadı. Maddeleri kısaltınca geri gelir."
+      : "Metin uzun olduğu için çizime yer kalmadı. Maddeleri kısaltınca çizim geri gelir."
+    : gorselAciklamasi(slayt, sira, ders);
   return (
     <div className="slayt-ve-notlar grid gap-x-6 gap-y-4 min-[720px]:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
       <SlaytYuzu
         slayt={slayt}
         sira={sira}
-        toplam={toplam}
+        toplam={ders.length}
+        ders={ders}
         className="self-start overflow-hidden rounded-control border border-cizgi"
       />
       <dl aria-label="Yalnızca öğretmen için" className="flex flex-col gap-3">
@@ -61,6 +73,11 @@ function SlaytIcerigi({ slayt, sira, toplam }: { slayt: Slayt; sira: number; top
           </Not>
         ) : null}
         <Not simge={<Image strokeWidth={1.75} aria-hidden />} ad="Görsel">
+          {durum ? (
+            <span className="yazdirma-gizle block font-medium" data-gorsel-durumu={durum}>
+              {d.cizimSigmadi ? "Kısmen uygulandı" : durum}
+            </span>
+          ) : null}
           {aciklama ? <span className="yazdirma-gizle block">{aciklama}</span> : null}
           <span className="block text-[15px] text-ikincil">Görsel önerisi: {slayt.gorsel}</span>
         </Not>
@@ -73,7 +90,7 @@ function SlaytIcerigi({ slayt, sira, toplam }: { slayt: Slayt; sira: number; top
 export function BlokIcerigi({ plan, id }: { plan: Plan; id: BlokId }) {
   const slayt = slaytAl(plan, id);
   if (slayt) {
-    return <SlaytIcerigi slayt={slayt} sira={slaytSirasi(id) ?? 0} toplam={plan.slaytlar.length} />;
+    return <SlaytIcerigi slayt={slayt} sira={slaytSirasi(id) ?? 0} ders={plan.slaytlar} />;
   }
   if (id === "hedefler") {
     return (

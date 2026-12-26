@@ -822,7 +822,7 @@ function HazirlaSayfasi() {
     if (!slayt || sira === null) return {};
     const ayarla = (tercih: "kapali" | "otomatik") => () =>
       degistir((k) => ({ ...k, ...gorseliAyarla(k.plan, k.onay, id, tercih) }));
-    const { kaldirilabilir, otomatigeDonebilir } = gorselSecenekleri(slayt, sira);
+    const { kaldirilabilir, otomatigeDonebilir } = gorselSecenekleri(slayt, sira, plan.slaytlar);
     return {
       ...(kaldirilabilir ? { onCizimKaldir: ayarla("kapali") } : {}),
       ...(otomatigeDonebilir ? { onOtomatikGorsel: ayarla("otomatik") } : {}),

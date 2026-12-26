@@ -1,10 +1,11 @@
 import { z } from "zod";
 
+import { SAHNE_JSON, SAHNE_SEMALARI, j, jBirim, jOrtak, kesirSema, kisa } from "./sahne-schema";
+
 // The structured drawing of a slide. The model only fills in data; every shape is drawn by the
 // app (`cizim-yerlesim.ts`), and every total, mean or median is calculated by the app
 // (`cizim-hesap.ts`). Nothing here can carry markup or code.
 
-const kisa = (enCok: number) => z.string().trim().min(1).max(enCok);
 const sayi = z.number().finite().min(-1_000_000).max(1_000_000);
 const baslik = kisa(80);
 const not = z.string().trim().max(160).nullish();
@@ -22,6 +23,9 @@ export const SIMGELER = [
   "su",
   "bulut",
   "bitki",
+  "buhar",
+  "yagmur",
+  "deniz",
 ] as const;
 export type Simge = (typeof SIMGELER)[number];
 
@@ -55,14 +59,9 @@ const KesirSema = z.object({
   tur: z.literal("kesir"),
   baslik,
   not,
-  kesirler: z
-    .array(
-      z
-        .object({ pay: z.number().int().min(0).max(12), payda: z.number().int().min(1).max(12) })
-        .refine((k) => k.pay <= k.payda),
-    )
-    .min(1)
-    .max(4),
+  kesirler: z.array(kesirSema).min(1).max(4),
+  /** Whole circles, bars, pizzas or single pieces; without it the slide's words decide. */
+  bicim: z.enum(["daire", "serit", "pizza", "dilim"]).nullish(),
 });
 const AkisSema = z.object({
   tur: z.literal("akis"),
@@ -110,6 +109,7 @@ export const CizimSema = z.discriminatedUnion("tur", [
   AkisSema,
   KarsilastirmaSema,
   ZamanSema,
+  ...SAHNE_SEMALARI,
 ]);
 export type Cizim = z.infer<typeof CizimSema>;
 export type CizimTuru = Cizim["tur"];
@@ -128,29 +128,26 @@ export const CIZIM_ADLARI: Record<CizimTuru, string> = {
   akis: "Akış şeması",
   karsilastirma: "Karşılaştırma",
   zaman: "Zaman çizelgesi",
+  kesir_dogrusu: "Sayı doğrusu",
+  nesneler: "Nesneler",
+  konum: "Konumlar",
+  cumle: "Cümle",
+  gok: "Güneş, Dünya ve Ay",
+  hucre: "Hücre",
+  golge: "Gölge",
+  devre: "Elektrik devresi",
+  kuvvet: "Kuvvetler",
+  molekul: "Molekül modeli",
+  kavram_haritasi: "Kavram haritası",
+  diyalog: "Diyalog",
+  tablo: "Tablo",
+  kartlar: "Kartlar",
+  geometri: "Geometrik şekiller",
 };
 
 // ---- The model's side: the same shapes as a strict JSON schema ----
 
 type Json = Record<string, unknown>;
-const j = {
-  yazi: (description: string): Json => ({ type: "string", description }),
-  sayi: { type: "number" } as Json,
-  mantik: (description: string): Json => ({ type: "boolean", description }),
-  dizi: (items: Json, description: string): Json => ({ type: "array", items, description }),
-  nesne: (properties: Record<string, Json>): Json => ({
-    type: "object",
-    properties,
-    required: Object.keys(properties),
-    additionalProperties: false,
-  }),
-};
-const jOrtak = (tur: CizimTuru): Record<string, Json> => ({
-  tur: { type: "string", enum: [tur] },
-  baslik: j.yazi("Çizimin kısa başlığı."),
-  not: { type: ["string", "null"], description: "Çizimin altındaki tek kısa cümle ya da null." },
-});
-const jBirim = j.yazi("Sayıların birimi (dakika, kg, °C); birim yoksa boş metin.");
 
 export const CIZIM_JSON_SEMASI: Json = {
   description:
@@ -183,6 +180,7 @@ export const CIZIM_JSON_SEMASI: Json = {
         j.nesne({ pay: { type: "integer" }, payda: { type: "integer" } }),
         "1 ile 4 arasında kesir; pay paydadan büyük olmaz, payda en çok 12.",
       ),
+      bicim: j.secYok(["daire", "serit", "pizza", "dilim"]),
     }),
     j.nesne({
       ...jOrtak("akis"),
@@ -216,5 +214,6 @@ export const CIZIM_JSON_SEMASI: Json = {
         "2 ile 5 arasında olay, eskiden yeniye.",
       ),
     }),
+    ...SAHNE_JSON,
   ],
 };

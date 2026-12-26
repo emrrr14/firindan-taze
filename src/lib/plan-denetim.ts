@@ -2,7 +2,7 @@ import { istatistik, sayiYaz } from "./cizim-hesap";
 import type { Cizim } from "./cizim-schema";
 import { hesapHatalari, sayiListeleri, sayiOku } from "./ifade-denetimi";
 import type { BlokId, Plan, Slayt } from "./plan-schema";
-import { celiskiCumlesi, cizimYeri, slaytGorseli } from "./gorsel-cozum";
+import { celiskiCumlesi, cizimYeri, ortaSlayt, slaytGorseli, sonucMaddesi } from "./gorsel-cozum";
 import { soruMu } from "./slayt-duzeni";
 
 // The check between the model's answer and the teacher. Two kinds of rule:
@@ -23,6 +23,7 @@ export type UyariKodu =
   | "tanim"
   | "enerji"
   | "alfabe"
+  | "erken-cevap"
   | "veri-adedi"
   | "hedef"
   | "konu";
@@ -88,7 +89,7 @@ const slaytKimligi = (i: number) => `slayt${i + 1}` as BlokId;
 
 function istatistikIddialari(metin: string): { ad: "ortalama" | "ortanca"; deger: number }[] {
   const re =
-    /(ortalama|ortanca)(?:sı)?(?:\s+(?:değer|süre|sayı)(?:i|si)?)?\s*(?:=|:|,)?\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)(?!\s*[-+*/×÷(]|[\d.,]*\s*(?:ve|,)\s*\d)/gu;
+    /(ortalama|ortanca)(?:sı)?(?:\s+(?:değer|süre|sayı)(?:i|si)?)?\s*(?:=|:|,)?\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)(?!\d|\s*[-+*/×÷(]|[\d.,]*\s*(?:ve|,)\s*\d)/gu;
   return [...kucult(metin).matchAll(re)].map((m) => ({
     ad: m[1] as "ortalama" | "ortanca",
     deger: sayiOku(m[2] ?? ""),
@@ -173,6 +174,18 @@ function slaytDenetle(s: Slayt, i: number, konu: string): Uyari[] {
         "Bu slaytta öğretmene yönelik bir yönerge var gibi görünüyor. Yansıtmadan önce öğretmen notuna taşıyın.",
       istek:
         "Maddelerde öğretmene yönerge olmasın; öğrenciye doğrudan seslen, yönergeyi öğretmen notuna yaz.",
+    });
+  }
+  // The opening slide shows its lines at once; the later ones hold such a line back by themselves.
+  const sorular = [s.baslik, ...s.maddeler].filter(soruMu);
+  const erken = i === 0 ? s.maddeler.find((m) => sonucMaddesi(m, sorular)) : undefined;
+  if (erken) {
+    uyarilar.push({
+      blok,
+      kod: "erken-cevap",
+      kesin: false,
+      mesaj: `Giriş slaydı sorusunun cevabını da söylüyor olabilir: “${erken}” Öğrenci tahmin etsin diye öğretmen notuna taşımayı düşünün.`,
+      istek: "Giriş slaydında sorunun cevabını yazma; öğrenci önce tahmin etsin.",
     });
   }
   if (s.maddeler.some((m) => m.length > 170)) {
@@ -437,7 +450,7 @@ const METNI_ORTALAMA = /ortalama|ortanca/u;
 
 /** A drawing made from the numbers a slide already has, for lessons on mean and median. */
 export function cizimTuret(s: Slayt, sira: number, konu: string): Cizim | null {
-  if (!cizimYeri(sira) || s.cizim) return null;
+  if (!ortaSlayt(sira) || s.cizim) return null;
   const metin = kucult([konu, slaytMetni(s)].join("\n"));
   if (!METNI_ORTALAMA.test(metin)) return null;
   const listeler = sayiListeleri(s.maddeler.join("\n"), 4).filter((l) => l.length <= 12);

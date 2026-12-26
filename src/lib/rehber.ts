@@ -161,6 +161,7 @@ export function uyariMetni(u: Uyari): { baslik: string; metin: string } {
     case "alfabe":
     case "kod":
     case "uzun":
+    case "erken-cevap":
     case "ogretmen-dili":
       return {
         baslik: `${ad} için küçük bir not`,
