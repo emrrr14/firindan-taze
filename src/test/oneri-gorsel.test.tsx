@@ -711,3 +711,50 @@ describe("gerçek modelin yazdığı sekiz ders", () => {
       expect(cizimleri(s, i, ders).map((c) => c.not ?? null)).not.toContain("Yok");
   });
 });
+
+describe("adım numaralarından oluşan sayı doğrusu", () => {
+  // The page lists the values in order, so the copy in gercek-planlar.json hides how the saved
+  // plan had them; the live slide showed the number line.
+  const ders = (degerler: number[]) => {
+    const l = structuredClone(gercek.su) as unknown as Slayt[];
+    const s = l[3];
+    if (s?.cizim?.tur !== "sayi_dogrusu") throw new Error("4. slaydın çizimi değişmiş");
+    s.cizim.degerler = degerler;
+    return { l, s };
+  };
+
+  it("numaralar hangi sırada yazılmış olursa olsun dersin akışı karışık verilir", () => {
+    for (const d of [
+      [1, 2, 3, 4],
+      [1, 3, 2, 4],
+      [4, 3, 2, 1],
+      [2, 4, 1, 3],
+    ]) {
+      const { l, s } = ders(d);
+      const g = slaytGorseli(s, 3, l);
+      expect([d, g.cizimler.map((c) => c.cizim.tur)]).toEqual([d, ["akis"]]);
+      expect(g.eksikler.join(" ")).toMatch(/karışık verildi/);
+      expect(gorselDurumu(s, 3, l)).toBe("Kısmen uygulandı");
+    }
+  });
+
+  it("dersin kendi sayıları sayı doğrusunda kalır", () => {
+    const cizim: Cizim = {
+      tur: "sayi_dogrusu",
+      baslik: "Sayılar",
+      birim: "",
+      degerler: [3, 1, 2],
+    };
+    const maddede = slayt("Sayıların yerini gösteren çizim.", ["3, 1 ve 2 nerede durur?"], {
+      cizim,
+    });
+    const oneride = slayt("Sayı doğrusu üzerinde üç nokta.", ["Bu sayılar nerede durur?"], {
+      cizim,
+    });
+    const kesirli = slayt("Sıralı noktalar.", ["Hangisi daha büyük?"], {
+      cizim: { ...cizim, degerler: [0.5, 1, 2] },
+    });
+    for (const s of [maddede, oneride, kesirli])
+      expect(cizimleri(s).map((c) => c.tur)).toEqual(["sayi_dogrusu"]);
+  });
+});

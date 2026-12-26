@@ -722,8 +722,13 @@ function planCizimi(s: Slayt, ders: readonly Slayt[] = DERSSIZ): Cizim | null {
     if (satirlar.length === 0) return null;
     if (satirlar.length < c.satirlar.length) return { ...c, satirlar };
   }
-  // The step numbers alone on a number line show nothing of the lesson.
-  if (c?.tur === "sayi_dogrusu" && c.degerler.every((d, i) => d === i + 1)) {
+  // The step numbers alone on a number line show nothing of the lesson. A sorting task has them
+  // mixed up, so their order says nothing either.
+  if (
+    c?.tur === "sayi_dogrusu" &&
+    !/sayı doğru/u.test(kucult(s.gorsel)) &&
+    [...c.degerler].sort((p, q) => p - q).every((d, i) => d === i + 1)
+  ) {
     const metinde = new Set(
       [...metinleri(s).matchAll(/\d+(?:[.,]\d+)?/g)].map((m) => sayiOku(m[0])),
     );
