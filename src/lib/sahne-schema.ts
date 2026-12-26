@@ -167,6 +167,12 @@ export const SAHNE_SEMALARI = [
     cisim: kisa(24),
     perde: kisa(24),
   }),
+  // Two fixed pictures of a ball: ever lower bounces, and where a falling ball's energy goes.
+  z.object({
+    tur: z.literal("top_hareketi"),
+    ...ortak,
+    sahne: z.enum(["sicrama", "enerji"]),
+  }),
   z.object({
     tur: z.literal("devre"),
     ...ortak,
@@ -330,6 +336,7 @@ export const SAHNE_JSON: Json[] = [
     cisim: j.yazi("Işığın önündeki opak cisim."),
     perde: j.yazi("Gölgenin düştüğü yer."),
   }),
+  j.nesne({ ...jOrtak("top_hareketi"), sahne: j.sec(["sicrama", "enerji"]) }),
   j.nesne({ ...jOrtak("devre"), anahtar: j.sec(["acik", "kapali"]) }),
   j.nesne({
     ...jOrtak("kuvvet"),

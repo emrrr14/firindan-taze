@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CizimSvg } from "@/components/plan/CizimSvg";
+import { SlaytYuzu } from "@/components/plan/SlaytYuzu";
 import { COZULMUS, GIRIS, SORULAN, YANITLANMIS, type CizimDurumu } from "@/lib/cizim-durum";
 import { cevapAnahtari, cizimAciklamasi } from "@/lib/cizim-hesap";
 import { cizimMetni, cizimOku } from "@/lib/cizim-metin";
@@ -895,5 +896,115 @@ describe("canlı -13 planlarında kalan kusurlar", () => {
     const yazilar = JSON.stringify(sekilleri(b.cizim, b.kutu.w, b.kutu.h, varsayilanDurum(d)));
     expect(yazilar).toContain("değiştirme");
     expect(yazilar).not.toMatch(/\p{L}-"/u);
+  });
+});
+
+describe("uygulama slaytında cevap erken görünmez (Birim kesirleri karşılaştırma, 4. slayt)", () => {
+  const s: Slayt = {
+    ...slayt("0 ile 1 arasında sayı doğrusu; üzerinde 1/3 ve 1/4.", [
+      "0 ile 1 arasını düşün.",
+      "1/4, 1/3’ten solda kalır.",
+      "1/3, 1/4’ten sağda kalır.",
+    ]),
+    baslik: "Sayı doğrusunda nerede dururlar?",
+  };
+  const d = slaytDuzeni(s, 3);
+
+  it("cevap kapalıyken görev ve soru durur, sonuç yazmaz", () => {
+    expect(d.maddeler).toEqual([
+      "0 ile 1 arasını düşün.",
+      "1/3 ve 1/4 kesirlerini sayı doğrusuna yerleştir.",
+      "Hangi kesir daha büyüktür? Neden?",
+    ]);
+    const yuz = render(<SlaytYuzu slayt={s} sira={3} toplam={5} sunumda ipucuAcik />).container;
+    expect(yuz.textContent).toContain("İpucu");
+    expect(yuz.textContent).not.toMatch(/solda|sağda|büyüktür\.|küçülür/);
+  });
+
+  it("cevapla birlikte metin ve gerekçe açılır", () => {
+    expect(d.cevapVar).toBe(true);
+    expect(d.cevaplar.join(" ")).toBe(
+      "1/4, 1/3’ten solda kalır. 1/3, 1/4’ten büyüktür. Payda büyüdükçe bütün daha çok parçaya bölünür; her parça küçülür.",
+    );
+    const yuz = render(<SlaytYuzu slayt={s} sira={3} toplam={5} sunumda cevapAcik />).container;
+    expect(yuz.textContent).toContain("büyüktür.");
+  });
+
+  it("PowerPoint'te cevap slaytta değil, konuşmacı notunda", () => {
+    expect(JSON.stringify(d.bolgeler)).not.toMatch(/solda kalır|sağda kalır/);
+    expect(konusmaciNotu(s, true, 3)).toContain("solda kalır");
+  });
+
+  it("öteki konularda da: hesaplanabilen kıyas ve yapılmış işlem gizlenir, veri gizlenmez", () => {
+    const acik = (maddeler: string[]) => slaytDuzeni(slayt("Kısa metin.", maddeler), 3).maddeler;
+    expect(acik(["125 ve 78 kitap var.", "125 + 78 = 203", "Toplam kaç kitap oldu?"])).toEqual([
+      "125 ve 78 kitap var.",
+      "Toplam kaç kitap oldu?",
+    ]);
+    expect(acik(["7, 5’ten büyüktür.", "Hangisi önce gelir?"])).toEqual(["Hangisi önce gelir?"]);
+    for (const veri of [
+      ["3 + 4 = 8", "Bu işlem doğru mu?"],
+      ["x + 5 = 8 denklemini çöz.", "x kaçtır?"],
+      ["1. durum: 4 N kuvvetle kutu 2 m ilerliyor.", "Yapılan iş nasıl değişir?"],
+      ["Ali 12, Can 15 yaşında.", "Aralarında kaç yaş var?"],
+    ])
+      expect(acik(veri)).toEqual(veri);
+  });
+});
+
+describe("fen görselleri: hareket, enerji yolu ve dönüşüm tablosu", () => {
+  it("azalan sıçrama yükseklikleri: zemin, dört yay ve giderek alçalan tepe", () => {
+    const s = slayt("Bir topun art arda azalan sıçrama yükseklikleri.");
+    const c = tek(s, "top_hareketi", 0);
+    expect([c.sahne, gorselDurumu(s, 0)]).toEqual(["sicrama", "Öneri uygulandı"]);
+    const l = sekilleri(c, 560, 380, COZULMUS);
+    const tepe = l.flatMap((x) =>
+      x.t === "yol" ? [Math.min(...x.noktalar.map((n) => n[1]))] : [],
+    );
+    expect(tepe).toHaveLength(4);
+    expect(tepe).toEqual([...tepe].sort((p, q) => p - q));
+    expect(new Set(tepe).size).toBe(4);
+    expect(l.filter((x) => x.t === "cizgi" && x.ok)).toHaveLength(4);
+    expect(cizimAciklamasi(c, COZULMUS)).not.toMatch(/\d/);
+  });
+
+  it("düşen topun enerjisi: oklu yol, korunum yazılı; uygulamada adlar gizli", () => {
+    const s = slayt(
+      "Düşen topun enerjisinin hareket, ısınma ve ses ile ilişkisini gösteren oklu diyagram.",
+    );
+    const c = tek(s, "top_hareketi", 1);
+    expect([c.sahne, gorselDurumu(s, 1)]).toEqual(["enerji", "Öneri uygulandı"]);
+    for (const [en, boy] of [
+      [1000, 260],
+      [480, 380],
+      [330, 360],
+    ] as const) {
+      const yazi = JSON.stringify(sekilleri(c, en, boy, COZULMUS));
+      for (const ad of ["Kinetik", "Çarpışma", "Isı", "Ses", "korunur"]) expect(yazi).toContain(ad);
+      expect(JSON.stringify(sekilleri(c, en, boy, SORULAN))).not.toMatch(/Kinetik|Isı|Ses"/);
+    }
+    expect(cizimAciklamasi(c, SORULAN)).not.toMatch(/kinetik|ısı/);
+  });
+
+  it("örneklerin enerji dönüşümleri tablo olur; uygulamada son sütun boştur", () => {
+    const oneri =
+      "Top, sarkaç ve elleri birbirine sürtme örneklerinin enerji dönüşümlerini karşılaştıran tablo.";
+    const c = tek(slayt(oneri), "tablo");
+    expect([c.basliklar, ...c.satirlar]).toEqual([
+      ["Olay", "Başlangıç", "Dönüşüm"],
+      ["Düşen top", "Potansiyel enerji", "Kinetik enerji"],
+      ["Sarkaç", "Potansiyel enerji", "Kinetik enerji ve tersi"],
+      ["Elleri sürtme", "Mekanik enerji", "Termal enerji"],
+    ]);
+    expect(gorselDurumu(slayt(oneri), 2)).toBe("Öneri uygulandı");
+    expect(tek(slayt(oneri), "tablo", 3).satirlar.map((r) => r[2])).toEqual(["?", "?", "?"]);
+    expect(gorselAciklamasi(slayt(oneri), 3)).toMatch(/Sarkaç: Kinetik enerji ve tersi/);
+  });
+
+  it("hareket anlatan öneriye tek nesne resmi konmaz, nedeni yazılır", () => {
+    const s = slayt("Topun hareketi.");
+    expect(slaytGorseli(s, 0).motifler).toEqual([]);
+    expect(gorselDurumu(s, 0)).toBe("Çizilemedi");
+    expect(gorselAciklamasi(s, 0)).toMatch(/bir hareketi anlatıyor/);
   });
 });

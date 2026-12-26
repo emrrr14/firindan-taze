@@ -4,7 +4,14 @@ import type { CizimDurumu } from "./cizim-durum";
 import { CIZIM_ADLARI, type Cizim, type CizimTuru, type Simge } from "./cizim-schema";
 import { motifBul, motifMetni, motifSozu, type MotifAdi } from "./gorsel-motif";
 import { sayiGruplari, sayiOku, type SayiGrubu } from "./ifade-denetimi";
-import { durumAnlatir, ingilizceYerler, konumEtiketi, oneriyiOku, type Okunan } from "./oneri-oku";
+import {
+  durumAnlatir,
+  hareketAnlatir,
+  ingilizceYerler,
+  konumEtiketi,
+  oneriyiOku,
+  type Okunan,
+} from "./oneri-oku";
 import { kesirOku, soylenenSayilar, nesneOku } from "./oneri-sozluk";
 import type { Slayt } from "./plan-schema";
 
@@ -809,7 +816,7 @@ function coz(s: Slayt, sira: number, ders: readonly Slayt[]): SlaytGorseli {
     ...c,
     cizim: notuAyikla(yerler.length > 1 ? grubaSorulan(c.cizim, s, yerler, k) : c.cizim),
   }));
-  const eksikler = ham.eksikler ?? [];
+  const eksikler = [...(ham.eksikler ?? [])];
   // A small drawn thing stands for the suggestion only when nothing more exact was asked for:
   // beside "the map could not be drawn" a decorative map would say the opposite.
   const motifli =
@@ -817,13 +824,21 @@ function coz(s: Slayt, sira: number, ders: readonly Slayt[]): SlaytGorseli {
     eksikler.length === 0 &&
     (ham.kaynak === "yok" || ham.kaynak === "metin");
   const yanYana = ham.yanYana ?? false;
+  const motifler = motifli ? motifleri(s, sira) : [];
+  // A single ball does not stand for "topun hareketi".
+  const duran = motifler.length > 0 && hareketAnlatir(s.gorsel);
+  if (duran) {
+    eksikler.push(
+      `Öneri bir hareketi anlatıyor; yalnızca ${motifMetni(motifler)} resmi bunu göstermez, bu yüzden çizilmedi. Akış ya da karşılaştırma tablosu önerirseniz çizilir.`,
+    );
+  }
   return {
     kaynak: ham.kaynak,
     celiski: ham.celiski,
     cizimler,
     baglar: yerler.length > 1 && !yanYana ? soruBaglari(s.maddeler, yerler) : [],
     secenek: { ...secenekleri(s, sira), ...(ham.siralat ? { siralat: true } : {}) },
-    motifler: motifli ? motifleri(s, sira) : [],
+    motifler: duran ? [] : motifler,
     yanYana,
     eksikler,
     degisen: ham.degisen ?? null,
@@ -1563,9 +1578,24 @@ export function sonucMaddesi(madde: string, sorular: string[]): boolean {
 const YONERGE =
   /(?<!\p{L})(?:yaz|açıkla|söyle|anlat|göster|bul|tartış|çiz|işaretle|eşleştir|karşılaştır|düşün|hesapla|sırala|paylaş|seç|belirt|konuş|say|ölç|incele|dene|bak|oku|dinle|tahmin et|cevap ver|örnek ver|cümle kur)(?:y?[ıiuü]n(?:[ıiuü]z)?|al[ıi]m|el[ıi]m|yal[ıi]m|yel[ıi]m)?[.!]?$|^(?:write|say|explain|look|tell|show|draw|find|choose|talk|ask|discuss|circle|match|use|give)(?!\p{L})/iu;
 
+const SAYI_ADI = String.raw`\d+(?:[.,/]\d+)?`;
+/** "1/4, 1/3'ten solda kalır", "7 > 5": what two numbers alone decide is never a given. */
+const SAYI_KIYASI = new RegExp(
+  `${SAYI_ADI}(?!\\s*\\p{L}*\\?).*?${SAYI_ADI}\\s*['’]?(?:den|dan|ten|tan)\\s+(?:daha\\s+)?(?:büyük|küçük|sol|sağ|fazla|az(?!\\p{L})|ileri|geri)|^\\s*${SAYI_ADI}\\s*[<>]\\s*${SAYI_ADI}`,
+  "u",
+);
+/** "125 + 78 = 203": a worked-out sum, unless the task is to judge it. */
+const YAPILMIS_ISLEM = /^[^=?]*\d\s*[+\-−–×x·*÷:]\s*\d[^=?]*=\s*\d/u;
+
 /** A line of a practice slide that holds the answer. */
 export function cevapMaddesi(madde: string, cizimler: Cizim[], sorular: string[] = []): boolean {
   if (sonucMaddesi(madde, sorular)) return true;
+  if (!/\?\s*["”’)]*$/u.test(madde) && !YONERGE.test(madde.trim())) {
+    if (SAYI_KIYASI.test(kucult(madde)) || /^\s*çünkü(?!\p{L})/u.test(kucult(madde))) return true;
+    if (YAPILMIS_ISLEM.test(madde) && !sorular.some((q) => /doğru|yanlış|hata/u.test(kucult(q)))) {
+      return true;
+    }
+  }
   if (/^\s*(?:cevap|çözüm|yanıt)(?:ı|lar|lar[ıi])?\s*[:=]/iu.test(madde)) return true;
   // "Kim öttü? Mavi kuş." asks and answers in one breath; "Yanar mı? Nedenini yaz." only asks.
   const devam = /^[^?]{2,60}\?\s+([^?]{2,50})$/u.exec(madde.trim())?.[1];

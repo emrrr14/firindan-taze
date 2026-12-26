@@ -135,6 +135,7 @@ export const CIZIM_ADLARI: Record<CizimTuru, string> = {
   gok: "Güneş, Dünya ve Ay",
   hucre: "Hücre",
   golge: "Gölge",
+  top_hareketi: "Topun hareketi",
   devre: "Elektrik devresi",
   kuvvet: "Kuvvetler",
   molekul: "Molekül modeli",
