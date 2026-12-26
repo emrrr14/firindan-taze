@@ -7,7 +7,7 @@ import { RehberGorseli } from "@/components/RehberGorseli";
 import { Tepsi, type TepsiYolu } from "@/components/Tepsi";
 import { Button } from "@/components/ui/button";
 import { useGorunum } from "@/lib/gorunum";
-import { dersAnahtari, serbestMi, useDers } from "@/lib/lesson-context";
+import { dersAnahtari, dersSatiri, serbestMi, useDers } from "@/lib/lesson-context";
 import { bolumSayisi, ilerlemeMetni, onayliSayisi } from "@/lib/plan-blocks";
 import { gorunenPlan, planAc, planinDersi, sonPlanlar, type PlanKaydi } from "@/lib/plan-kayit";
 import type { Poz } from "@/lib/rehber";
@@ -87,7 +87,7 @@ function PlanaDevam({
 }
 
 function AnaSayfa() {
-  const { ders, hazir, dersiAyarla, duzenleAyarla } = useDers();
+  const { ders, hazir, oncekiDers, dersiAyarla, duzenleAyarla } = useDers();
   const meb = ders && !serbestMi(ders) ? ders : null;
   const bilgi = useProgramBilgisi(meb?.sinif, meb?.temaId, meb?.ciktiKodu);
   const odak = meb?.ciktiKodu ? (bilgi?.odak ?? null) : null;
@@ -189,6 +189,18 @@ function AnaSayfa() {
           <div className="ana-bos-baslik min-w-0">
             <h1 className={BASLIK_SINIFI}>Bugün hangi dersi pişiriyoruz?</h1>
             <p className="mt-3 max-w-[60ch]">{VAAT}</p>
+            {oncekiDers ? (
+              <Button
+                variant="outline"
+                className="mt-4 h-auto min-h-11 max-w-full whitespace-normal text-left"
+                onClick={() => dersiAyarla(oncekiDers)}
+              >
+                <span className="min-w-0 break-words">
+                  Son dersle devam et: {dersSatiri(oncekiDers)}
+                </span>
+                <ArrowRight strokeWidth={1.75} aria-hidden />
+              </Button>
+            ) : null}
           </div>
           {rehberVar ? (
             <div className="ana-bos-rehber rehber-rafta">

@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { RefObject } from "react";
 import type { ReactNode } from "react";
+import { useLocation } from "@tanstack/react-router";
 import { temaBul } from "./mufredat";
 
 import { DersSema, serbestMi, type Ders } from "./ders";
@@ -25,11 +26,31 @@ export {
 export type { Ders, MebDers, SerbestDers } from "./ders";
 
 const ANAHTAR = "firindan-taze:ders";
+/** Set once this tab has a lesson in use; a new tab opens the home page on its welcome. */
+const ZIYARET_ANAHTARI = "firindan-taze:ders-acik";
+
+function ziyaretVar(): boolean {
+  try {
+    return window.sessionStorage.getItem(ZIYARET_ANAHTARI) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function ziyaretiYaz() {
+  try {
+    window.sessionStorage.setItem(ZIYARET_ANAHTARI, "1");
+  } catch {
+    // Storage blocked: the home page opens on its welcome again after a reload.
+  }
+}
 
 type Deger = {
   ders: Ders | null;
   /** False until the saved lesson has been read from the browser. */
   hazir: boolean;
+  /** The saved lesson, offered on the home page's welcome until it is opened or replaced. */
+  oncekiDers: Ders | null;
   dersiAyarla: (ders: Ders) => void;
   /** The "change lesson" dialog in the strip; any page can open it. */
   duzenleAcik: boolean;
@@ -41,7 +62,12 @@ type Deger = {
 const DersBaglami = createContext<Deger | null>(null);
 
 export function DersSaglayici({ children }: { children: ReactNode }) {
-  const [ders, setDers] = useState<Ders | null>(null);
+  const [secili, setSecili] = useState<Ders | null>(null);
+  const [bekleyen, setBekleyen] = useState<Ders | null>(null);
+  const anaSayfa = useLocation({ select: (l) => l.pathname === "/" });
+  // Off the home page the saved lesson is in use at once, so no page ever starts without it.
+  const ders = secili ?? (anaSayfa ? null : bekleyen);
+  const oncekiDers = ders ? null : bekleyen;
   const [hazir, setHazir] = useState(false);
   const [duzenleAcik, setDuzenleAcik] = useState(false);
   const duzenleAcan = useRef<HTMLElement | null>(null);
@@ -62,12 +88,13 @@ export function DersSaglayici({ children }: { children: ReactNode }) {
         // typed-topic mark: it counts as no lesson.
         const r = DersSema.safeParse(JSON.parse(ham));
         const kayitli: Ders | null = r.success ? r.data : null;
+        const yukle = ziyaretVar() ? setSecili : setBekleyen;
         if (kayitli && serbestMi(kayitli)) {
-          setDers(kayitli);
+          yukle(kayitli);
         } else if (kayitli) {
           const bulunan = temaBul(kayitli.sinif, kayitli.temaId);
           if (bulunan) {
-            setDers({
+            yukle({
               ...kayitli,
               dersKodu: bulunan.liste.dersKodu,
               ders: bulunan.liste.ders,
@@ -82,8 +109,18 @@ export function DersSaglayici({ children }: { children: ReactNode }) {
     setHazir(true);
   }, []);
 
+  // Once a tool page has used the saved lesson, the home page keeps showing it in this tab.
+  useEffect(() => {
+    if (anaSayfa || secili || !bekleyen) return;
+    setSecili(bekleyen);
+    setBekleyen(null);
+    ziyaretiYaz();
+  }, [anaSayfa, secili, bekleyen]);
+
   const dersiAyarla = useCallback((yeni: Ders) => {
-    setDers(yeni);
+    setSecili(yeni);
+    setBekleyen(null);
+    ziyaretiYaz();
     try {
       window.localStorage.setItem(ANAHTAR, JSON.stringify(yeni));
     } catch {
@@ -92,8 +129,8 @@ export function DersSaglayici({ children }: { children: ReactNode }) {
   }, []);
 
   const deger = useMemo(
-    () => ({ ders, hazir, dersiAyarla, duzenleAcik, duzenleAyarla, duzenleAcan }),
-    [ders, hazir, dersiAyarla, duzenleAcik, duzenleAyarla],
+    () => ({ ders, hazir, oncekiDers, dersiAyarla, duzenleAcik, duzenleAyarla, duzenleAcan }),
+    [ders, hazir, oncekiDers, dersiAyarla, duzenleAcik, duzenleAyarla],
   );
   return <DersBaglami.Provider value={deger}>{children}</DersBaglami.Provider>;
 }
