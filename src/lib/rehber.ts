@@ -163,6 +163,7 @@ export function uyariMetni(u: Uyari): { baslik: string; metin: string } {
     case "uzun":
     case "erken-cevap":
     case "ogretmen-dili":
+    case "bilgi":
       return {
         baslik: `${ad} için küçük bir not`,
         metin: "Bu bölümü bir de öğrencinin gözüyle okuyalım.",

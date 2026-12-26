@@ -61,6 +61,21 @@ describe("plan denetimi", () => {
     expect(kodlar(matematikPlani(), MATEMATIK_KONUSU, true)).toEqual([]);
     expect(kodlar(fenPlani(), FEN_KONUSU, true)).toEqual([]);
   });
+  it("kavram ve örnek slaytı yalnızca soru soruyorsa bölüm yeniden istenir", () => {
+    const soru = ["Yol uzarsa iş nasıl değişir?", "Kuvvet artarsa ne olur?", "İlişki nedir?"];
+    for (const i of [1, 2]) {
+      const p = degis(fenPlani(), i, { maddeler: soru });
+      expect(kodlar(p, FEN_KONUSU)).toContain(`slayt${i + 1}:bilgi`);
+      expect(yenilenecekBolum(planDenetle(p, FEN_KONUSU))?.blok).toBe(`slayt${i + 1}`);
+    }
+    const iyi = ["Yol uzarsa iş artar.", "Kuvvet artarsa iş artar.", "Sence neden?"];
+    expect(kodlar(degis(fenPlani(), 1, { maddeler: iyi }), FEN_KONUSU)).not.toContain(
+      "slayt2:bilgi",
+    );
+    expect(kodlar(degis(fenPlani(), 3, { maddeler: soru }), FEN_KONUSU)).not.toContain(
+      "slayt4:bilgi",
+    );
+  });
   it("çıkış sorusu yoksa söyler; başka yerdeyse sona alır", () => {
     const p = degis(matematikPlani(), 4, { maddeler: ["Sence neden?", "Ortanca ortadadır."] });
     expect(kodlar(p)).toContain("slayt5:cikis");

@@ -26,6 +26,7 @@ export type UyariKodu =
   | "erken-cevap"
   | "veri-adedi"
   | "hedef"
+  | "bilgi"
   | "konu";
 
 export type Uyari = {
@@ -196,6 +197,22 @@ function slaytDenetle(s: Slayt, i: number, konu: string): Uyari[] {
       mesaj: "Bir madde sınıfın arkasından okunamayacak kadar uzun. Kısaltmayı düşünün.",
       istek: "Her madde en çok 20 sözcük olsun.",
     });
+  }
+
+  // The concept and the example are told on slides 2 and 3; questions alone teach neither.
+  if (i === 1 || i === 2) {
+    const bilgi = s.maddeler.filter((m) => !soruMu(m)).length;
+    if (bilgi < (s.maddeler.length > 2 ? 2 : 1)) {
+      uyarilar.push({
+        blok,
+        kod: "bilgi",
+        kesin: false,
+        mesaj:
+          "Bu slayt konuyu anlatmaktan çok soru soruyor. Kavramı ya da örneği açıklayan bir iki bilgi cümlesi ekleyin.",
+        istek:
+          "En az iki madde konuyu açıklayan bilgi cümlesi olsun; en çok bir madde soru olsun ve cevabı önceki maddelerden bulunabilsin.",
+      });
+    }
   }
 
   // The topic's quantity and the example's unit.
@@ -555,6 +572,7 @@ const YENILENECEK: readonly UyariKodu[] = [
   "birim",
   "hedef",
   "tanim",
+  "bilgi",
 ];
 
 /** The one section to ask for again, with every problem found in it; null when none needs it. */
