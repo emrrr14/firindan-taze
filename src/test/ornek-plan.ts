@@ -89,7 +89,7 @@ export const fenPlani = (): Plan => ({
     slayt("Top durunca enerjisi nereye gider?", ["Top neden alçalır?", "Enerji yok mu oldu?"]),
     slayt("Enerji türleri", ["Hareket eden top.", "Yüksekteki top."]),
     slayt("Enerji dönüşür", ["Top düşer.", "Yere çarpınca ısınır."], ENERJI_CIZIMI),
-    slayt("Sıra sende", ["Bisiklet fren yapıyor.", "Hangi enerji ısıya dönüştü?"]),
+    slayt("Sıra sende", ["Bisiklet sürtünmeyle duruyor.", "Hangi enerji ısıya dönüştü?"]),
     slayt("Özet", ["Enerji dönüşür.", "Duran topun enerjisi nereye gitti?"]),
   ],
 });

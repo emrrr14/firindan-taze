@@ -217,4 +217,53 @@ describe("canlı modelin yanlışları", () => {
       ortanca: true,
     });
   });
+  const isKarsilastirma = {
+    tur: "karsilastirma" as const,
+    baslik: "İş için iki durum",
+    not: null,
+    sol: "1. durum",
+    sag: "2. durum",
+    satirlar: [
+      { ozellik: "Kuvvet", sol: "6 newton", sag: "9 newton" },
+      { ozellik: "Yol", sol: "4 metre", sag: "2 metre" },
+      { ozellik: "İş", sol: "24 joule", sag: "18 joule" },
+    ],
+  };
+  const isMaddeleri = [
+    "6 newton kuvvet uygulanan bir cisim 4 metre gidiyor.",
+    "9 newton kuvvet uygulanan bir cisim 2 metre gidiyor.",
+    "Hangisinde yapılan iş daha büyüktür?",
+  ];
+  it("alıştırma çizimindeki cevabı gizler, öğretmen notuna taşır", () => {
+    const yap = (i: number) =>
+      planOnar(degis(fenPlani(), i, { maddeler: isMaddeleri, cizim: isKarsilastirma }), FEN_KONUSU)
+        .slaytlar[i];
+    const alistirma = yap(3);
+    expect(alistirma?.cizim).toMatchObject({
+      satirlar: [{ sol: "6 newton" }, { sol: "4 metre" }, { sol: "?", sag: "?" }],
+    });
+    expect(alistirma?.ogretmenNotu).toContain("24 joule");
+    // On the worked example the result belongs on the slide.
+    expect(yap(2)?.cizim).toMatchObject({ satirlar: [{}, {}, { sol: "24 joule" }] });
+  });
+  it("sayısı olmayan karşılaştırmaya dokunmaz", () => {
+    const cizim = {
+      ...isKarsilastirma,
+      satirlar: [{ ozellik: "Bağlı olduğu", sol: "Hız", sag: "Yükseklik" }],
+    };
+    const p = degis(fenPlani(), 3, { maddeler: isMaddeleri, cizim });
+    expect(planOnar(p, FEN_KONUSU).slaytlar[3]?.cizim).toEqual(cizim);
+  });
+  it("hedefte olup slaytlarda işlenmeyen kavramı söyler", () => {
+    const p: Plan = {
+      ...matematikPlani(),
+      hedefler: ["Ortancayı bulur.", "Tepe değeri açıklar.", "Uç değerin etkisini açıklar."],
+    };
+    expect(kodlar(p)).not.toContain("hedefler:hedef");
+    p.kavramlar = [...p.kavramlar, { terim: "Tepe değer", tanim: "En çok yinelenen değerdir." }];
+    expect(planDenetle(p, MATEMATIK_KONUSU).find((u) => u.kod === "hedef")?.mesaj).toContain(
+      "“Tepe değer”",
+    );
+    expect(kodlar(fenPlani(), FEN_KONUSU)).not.toContain("hedefler:hedef");
+  });
 });

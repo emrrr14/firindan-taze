@@ -23,6 +23,7 @@ export type UyariKodu =
   | "enerji"
   | "alfabe"
   | "veri-adedi"
+  | "hedef"
   | "konu";
 
 export type Uyari = {
@@ -353,6 +354,60 @@ export function planDenetle(plan: Plan, konu: string, serbest = false): Uyari[] 
     });
   }
 
+  // A concept promised in the objectives has to be taught on some slide.
+  const parcaKokleri = (m: string) =>
+    kucult(m)
+      .split(/[^\p{L}]+/u)
+      .filter((w) => w.length >= 4)
+      .map((w) => w.slice(0, 5));
+  const hepsiVar = (metin: string, k: string[]) => k.every((x) => metin.includes(x));
+  const slaytlarda = kucult(
+    plan.slaytlar
+      .map((s) =>
+        [slaytMetni(s), s.ogretmenNotu ?? "", s.cizim ? JSON.stringify(s.cizim) : ""].join("\n"),
+      )
+      .join("\n"),
+  );
+  // "Ortalama" is enough for "aritmetik ortalama"; "enerji" is not for "kinetik enerji", because
+  // several of the plan's concepts share that word.
+  const kokSayisi = (x: string) =>
+    plan.kavramlar.filter((k) => parcaKokleri(k.terim).includes(x)).length;
+  const ayirtEden = (kok: string[]) => {
+    const tek = kok.filter((x) => kokSayisi(x) === 1);
+    return tek.length > 0 ? tek : kok;
+  };
+  const islenmeyen = plan.kavramlar
+    .filter((k) => {
+      const kok = parcaKokleri(k.terim);
+      return (
+        kok.length > 0 &&
+        plan.hedefler.some((h) => hepsiVar(kucult(h), kok)) &&
+        !ayirtEden(kok).some((x) => slaytlarda.includes(x))
+      );
+    })
+    .map((k) => k.terim);
+  if (islenmeyen.length > 0) {
+    const adlar = islenmeyen.map((t) => `“${t}”`).join(", ");
+    uyarilar.push({
+      blok: "hedefler",
+      kod: "hedef",
+      kesin: false,
+      mesaj: `Hedeflerde geçen ${adlar} slaytlarda işlenmiyor olabilir. Hedefi ya da slaytları düzeltin.`,
+      istek: `Hedefler yalnızca bu planın slaytlarında gerçekten işlenenleri kapsasın. Slaytlarda işlenmeyen ${adlar} hedeflerde geçmesin.`,
+    });
+  }
+  const enerji = plan.kavramlar.find((k) => kucult(k.terim).trim() === "enerji");
+  if (enerji && /yapabilme gücü/u.test(kucult(enerji.tanim))) {
+    uyarilar.push({
+      blok: "kavramlar",
+      kod: "tanim",
+      kesin: false,
+      mesaj:
+        "Enerji “iş yapabilme gücü” diye tanımlanmış. Fizikte güç ayrı bir kavramdır; “iş yapabilme yeteneği” daha doğru olur.",
+      istek: "Enerjiyi “iş yapabilme yeteneği” diye tanımla; “gücü” deme.",
+    });
+  }
+
   if (serbest) {
     const k = kokler(konu);
     const hepsi = kucult(parcalar.map(([, m]) => m).join("\n"));
@@ -392,6 +447,33 @@ export function cizimTuret(s: Slayt, sira: number, konu: string): Cizim | null {
   };
 }
 
+const sayilari = (metin: string) =>
+  [...metin.matchAll(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g)].map((m) => sayiOku(m[0]));
+
+/**
+ * A practice slide's comparison table must not hold the result the student is asked for
+ * ("İş: 24 joule | 18 joule"). A number that the slide's text never gives is a result: the row
+ * shows "?" and the values go to the teacher's note.
+ */
+function cevabiGizle(c: Cizim, maddeler: string[]): { cizim: Cizim; not: string | null } {
+  if (c.tur !== "karsilastirma") return { cizim: c, not: null };
+  const verilen = new Set(sayilari(maddeler.join("\n")));
+  if (verilen.size === 0) return { cizim: c, not: null };
+  const gizli: string[] = [];
+  const satirlar = c.satirlar.map((r) => {
+    const sayilar = [...sayilari(r.sol), ...sayilari(r.sag)];
+    if (sayilar.length === 0 || sayilar.every((n) => verilen.has(n))) return r;
+    gizli.push(`${r.ozellik}: ${c.sol} ${r.sol}, ${c.sag} ${r.sag}`);
+    return { ...r, sol: "?", sag: "?" };
+  });
+  return gizli.length === 0
+    ? { cizim: c, not: null }
+    : {
+        cizim: { ...c, satirlar },
+        not: `Çizimde “?” olan yerin cevabı (kontrol edin): ${gizli.join("; ")}.`,
+      };
+}
+
 /** One slide's certain repairs: none of them invents content. */
 export function slaytOnar(s: Slayt, sira: number, konu: string): Slayt {
   let maddeler = s.maddeler;
@@ -418,6 +500,11 @@ export function slaytOnar(s: Slayt, sira: number, konu: string): Slayt {
       ortanca: cizim.ortanca || m.includes("ortanca"),
     };
   }
+  if (cizim && sira === 3) {
+    const g = cevabiGizle(cizim, maddeler);
+    cizim = g.cizim;
+    if (g.not) ogretmenNotu = [ogretmenNotu, g.not].filter(Boolean).join(" ").slice(0, 600);
+  }
   return {
     ...s,
     maddeler,
@@ -441,6 +528,7 @@ const YENILENECEK: readonly UyariKodu[] = [
   "cift-veri",
   "veri-adedi",
   "birim",
+  "hedef",
   "tanim",
 ];
 
