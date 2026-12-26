@@ -10,15 +10,34 @@ afterEach(cleanup);
 describe("Sunumdan klavyeyle çıkış", () => {
   it("Escape sunumu kapatır", () => {
     const kapat = vi.fn();
-    render(<Sunum plan={matematikPlani()} onay={bosOnay()} acik onKapat={kapat} onOdakDonsun={() => {}} />);
+    render(
+      <Sunum
+        plan={matematikPlani()}
+        onay={bosOnay()}
+        acik
+        onKapat={kapat}
+        onOdakDonsun={() => {}}
+      />,
+    );
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(kapat).toHaveBeenCalledOnce();
   });
 
   it("tarayıcı tam ekrandan çıkınca sunumu da kapatır", () => {
     const kapat = vi.fn();
-    render(<Sunum plan={matematikPlani()} onay={bosOnay()} acik onKapat={kapat} onOdakDonsun={() => {}} />);
-    Object.defineProperty(document, "fullscreenElement", { configurable: true, value: document.documentElement });
+    render(
+      <Sunum
+        plan={matematikPlani()}
+        onay={bosOnay()}
+        acik
+        onKapat={kapat}
+        onOdakDonsun={() => {}}
+      />,
+    );
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      value: document.documentElement,
+    });
     fireEvent(document, new Event("fullscreenchange"));
     expect(kapat).not.toHaveBeenCalled();
     Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
