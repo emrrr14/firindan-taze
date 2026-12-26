@@ -31,7 +31,7 @@ function SlaytIcerigi({
 }) {
   const d = slaytDuzeni(slayt, sira, ders);
   const durum = gorselDurumu(slayt, sira, ders);
-  const cevap = cevapNotu(slayt, sira);
+  const cevap = cevapNotu(slayt, sira, ders);
   const aciklama = d.cizimSigmadi
     ? d.cizimler.length > 0
       ? "Metin uzun olduğu için ikinci çizime yer kalmadı. Maddeleri kısaltınca geri gelir."

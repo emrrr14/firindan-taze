@@ -650,7 +650,7 @@ const bellek = new WeakMap<Slayt, Map<number, { ders: readonly Slayt[]; duzen: S
 
 /** `ders`: the lesson's slides; the last slide repeats the pictures the lesson used. */
 export function slaytDuzeni(s: Slayt, sira: number, ders: readonly Slayt[] = DERSSIZ): SlaytDuzeni {
-  const baglam = sira === 4 ? ders : DERSSIZ;
+  const baglam = sira === 1 || sira === 2 ? DERSSIZ : ders;
   let m = bellek.get(s);
   if (!m) bellek.set(s, (m = new Map()));
   const eski = m.get(sira);

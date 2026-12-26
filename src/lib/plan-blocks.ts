@@ -366,7 +366,7 @@ export function gorselSecenekleri(
 /** A slide's drawings in words for the teacher, with the answers of a practice slide. */
 export function cizimNotlari(slayt: Slayt, sira: number, ders?: readonly Slayt[]): string[] {
   const d = slaytDuzeni(slayt, sira, ders);
-  const cevap = cevapNotu(slayt, sira);
+  const cevap = cevapNotu(slayt, sira, ders);
   return [
     ...d.cizimler.map((c) => `Çizim: ${cizimAciklamasi(c, varsayilanDurum(d))}`),
     ...(cevap ? [`Cevap anahtarı (hesaplandı): ${cevap}`] : []),
@@ -375,10 +375,10 @@ export function cizimNotlari(slayt: Slayt, sira: number, ders?: readonly Slayt[]
 }
 
 /** The calculated answers of a practice slide; with two sets, each under its own name. */
-export function cevapNotu(slayt: Slayt, sira: number): string | null {
-  const d = slaytDuzeni(slayt, sira);
+export function cevapNotu(slayt: Slayt, sira: number, ders?: readonly Slayt[]): string | null {
+  const d = slaytDuzeni(slayt, sira, ders);
   if (!d.cevapsiz) return null;
-  const { siralat, adSor } = slaytGorseli(slayt, sira).secenek;
+  const { siralat, adSor } = slaytGorseli(slayt, sira, ders).secenek;
   const cevaplar = d.cizimler.flatMap((c) => {
     const a = cevapAnahtari(c, siralat, adSor);
     return a ? [d.cizimler.length > 1 && c.baslik ? `${c.baslik}: ${a}` : a] : [];

@@ -137,7 +137,7 @@ export const SAHNE_SEMALARI = [
   z.object({
     tur: z.literal("gok"),
     ...ortak,
-    durum: z.enum(["yorunge", "gunes_tutulmasi", "ay_tutulmasi", "ay_evreleri"]),
+    durum: z.enum(["yorunge", "gunes_tutulmasi", "ay_tutulmasi", "ay_evreleri", "gece_gunduz"]),
   }),
   z.object({
     tur: z.literal("hucre"),
@@ -302,7 +302,7 @@ export const SAHNE_JSON: Json[] = [
   }),
   j.nesne({
     ...jOrtak("gok"),
-    durum: j.sec(["yorunge", "gunes_tutulmasi", "ay_tutulmasi", "ay_evreleri"]),
+    durum: j.sec(["yorunge", "gunes_tutulmasi", "ay_tutulmasi", "ay_evreleri", "gece_gunduz"]),
   }),
   j.nesne({
     ...jOrtak("hucre"),

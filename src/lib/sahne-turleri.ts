@@ -600,6 +600,49 @@ export function konumCiz(
             ...koy(n, 0.5, taban, 0.38),
           ];
     case "icinde": {
+      if (referans === "kutu") {
+        // An open box, so that "in" cannot be taken for "on".
+        const p = (l: [number, number][]) => l.map(([u, v]): Nokta => [x + u * s, y + v * s]);
+        return [
+          alan(
+            p([
+              [0.2, 0.54],
+              [0.28, 0.42],
+              [0.72, 0.42],
+              [0.8, 0.54],
+            ]),
+            "#6B4A2B",
+          ),
+          ...koy(n, 0.5, 0.7, 0.5),
+          alan(
+            p([
+              [0.2, 0.54],
+              [0.8, 0.54],
+              [0.8, 0.95],
+              [0.2, 0.95],
+            ]),
+            "#C99A66",
+          ),
+          alan(
+            p([
+              [0.2, 0.54],
+              [0.28, 0.42],
+              [0.11, 0.38],
+              [0.03, 0.5],
+            ]),
+            "#A87B4B",
+          ),
+          alan(
+            p([
+              [0.8, 0.54],
+              [0.72, 0.42],
+              [0.89, 0.38],
+              [0.97, 0.5],
+            ]),
+            "#A87B4B",
+          ),
+        ];
+      }
       const rb = 0.7;
       const sekiller = koy(r, 0.5, taban, rb);
       const arka = ARKA[referans];
@@ -766,6 +809,7 @@ const GOK_ADI = {
   gunes_tutulmasi: "güneş tutulması",
   ay_tutulmasi: "ay tutulması",
   ay_evreleri: "ay evreleri",
+  gece_gunduz: "gece ve gündüz",
 } as const;
 
 const EVRELER: readonly string[] = [
@@ -833,8 +877,69 @@ function ayEvreleri(a: Alan, d: CizimDurumu): Sekil[] {
   ];
 }
 
+/** The Sun lights one half of the Earth; the Earth turns on its own axis. */
+function geceGunduz(a: Alan, d: CizimDurumu): Sekil[] {
+  const notH = 24;
+  const h = a.h - notH;
+  const r = Math.min(h * 0.31, a.w * 0.17);
+  const my = a.y + h * 0.46;
+  const ex = a.x + a.w * 0.64;
+  const gr = Math.min(r * 0.85, a.w * 0.11);
+  const gx = a.x + gr * 1.3 + 4;
+  const egik = 0.24;
+  const bx = Math.sin(egik) * (r + 26);
+  const by = Math.cos(egik) * (r + 26);
+  const ux = ex + bx * 0.92;
+  const uy = my - by * 0.92;
+  const ad = (m: string, x: number, y: number, w: number) =>
+    adsiz(d)
+      ? soruKutusu(x - 26, y, 52, 30)
+      : [yazi(m, x - w / 2, y, w, 32, { buyuk: 25, kucuk: 15, kalin: true, grup: "ad" })];
+  const isin = [-0.62, 0, 0.62].map((k) =>
+    cizgi(gx + gr * 1.5, my + k * r, ex - r - 14, my + k * r, RENK.bal, 4, { ok: true }),
+  );
+  return [
+    daire(gx, my, gr * 1.24, "#FBE3A8"),
+    daire(gx, my, gr, RENK.bal),
+    ...isin,
+    ...dunyaCiz(ex, my, r),
+    // The half turned away from the Sun.
+    alan(yay(ex, my, r, -90, 90, 32), "#24344D"),
+    cizgi(ex - bx * 0.94, my + by * 0.94, ex - bx * 0.8, my + by * 0.8, RENK.kabuk, 4),
+    cizgi(ex + bx * 0.8, my - by * 0.8, ex + bx, my - by, RENK.kabuk, 4),
+    // Seen with north up the Earth turns from west to east: to the right on the side we see.
+    egri(
+      Array.from({ length: 21 }, (_, i): Nokta => {
+        const q = Math.PI - (i * Math.PI) / 20;
+        return [ux + 24 * Math.cos(q), uy + 8 * Math.sin(q)];
+      }),
+      RENK.cini,
+      3.5,
+    ),
+    cizgi(ux + 21, uy + 4, ux + 25, uy - 7, RENK.cini, 3.5, { ok: true }),
+    ...ad("Güneş", gx, my + gr * 1.24 + 6, 110),
+    ...ad("Gündüz", ex - Math.max(66, r * 0.8), my + r + 6, 110),
+    ...ad("Gece", ex + Math.max(44, r * 0.6), my + r + 6, 90),
+    ...(adsiz(d) || a.dar
+      ? []
+      : [
+          yazi("Dünya kendi ekseninde döner", ex + r + 14, my - 40, a.x + a.w - ex - r - 18, 80, {
+            buyuk: 22,
+            kucuk: 13,
+            renk: RENK.ikincil,
+          }),
+        ]),
+    yazi("Boyutlar ve uzaklıklar ölçekli değildir.", a.x, a.y + a.h - notH + 2, a.w, notH - 2, {
+      buyuk: 18,
+      kucuk: 13,
+      renk: RENK.ikincil,
+    }),
+  ];
+}
+
 function gok(c: Tur<"gok">, a: Alan, d: CizimDurumu): Sekil[] {
   if (c.durum === "ay_evreleri") return ayEvreleri(a, d);
+  if (c.durum === "gece_gunduz") return geceGunduz(a, d);
   const olcekNotu = "Boyutlar ve uzaklıklar ölçekli değildir.";
   const s: Sekil[] = [];
   const notH = 26;
@@ -1035,30 +1140,34 @@ function hucre(c: Tur<"hucre">, a: Alan, d: CizimDurumu): Sekil[] {
   const basH = 34;
   const s: Sekil[] = [];
   // In a small place the names would be too small to read: say what tells the two apart.
-  if (n === 2 && !a.dar && a.w < 640) {
+  if (n === 2 && a.w < 640 && (d.giris || !a.dar)) {
     const w = a.w / 2;
     const altH = 46;
     const hh = Math.min(a.h - basH - altH - 6, w * 0.8);
+    const ust = d.giris ? a.y + (a.h - basH - hh) / 2 : a.y;
     return turler.flatMap((tur, i) => {
       const hw = Math.min(w - 24, hh * 1.3);
       const x = a.x + i * w;
       const satir = (m: string, y: number, h: number, kalin: boolean) =>
         yazi(m, x + 2, y, w - 4, h, { buyuk: 23, kucuk: 14, kalin, grup: kalin ? "ad" : "fark" });
       return [
-        satir(hucreAdi(tur, i, d), a.y, basH - 4, true),
-        ...hucreCiz(tur, x + (w - hw) / 2, a.y + basH, hw, hh).sekiller,
-        ...(adsiz(d)
-          ? soruKutusu(x + w / 2 - 40, a.y + basH + hh + 8, 80, 34)
-          : [
-              satir(
-                tur === "bitki"
-                  ? "Hücre duvarı ve kloroplast var"
-                  : "Hücre duvarı ve kloroplast yok",
-                a.y + basH + hh + 6,
-                altH - 4,
-                false,
-              ),
-            ]),
+        satir(hucreAdi(tur, i, d), ust, basH - 4, true),
+        ...hucreCiz(tur, x + (w - hw) / 2, ust + basH, hw, hh).sekiller,
+        // On the opening slide the difference is what the class looks for.
+        ...(d.giris
+          ? []
+          : adsiz(d)
+            ? soruKutusu(x + w / 2 - 40, a.y + basH + hh + 8, 80, 34)
+            : [
+                satir(
+                  tur === "bitki"
+                    ? "Hücre duvarı ve kloroplast var"
+                    : "Hücre duvarı ve kloroplast yok",
+                  a.y + basH + hh + 6,
+                  altH - 4,
+                  false,
+                ),
+              ]),
       ];
     });
   }
@@ -2121,31 +2230,40 @@ export const SAHNE = {
   gok: {
     ciz: gok,
     aciklama: (c, d) =>
-      c.durum === "ay_evreleri"
+      c.durum === "gece_gunduz"
         ? adsiz(d)
-          ? "Ay'ın sekiz evresi sırayla; adları soruluyor."
-          : `Ay'ın evreleri sırayla: ${EVRELER.join(", ")}.`
-        : adsiz(d)
-          ? "Üç gök cismi; adları soruluyor."
-          : c.durum === "yorunge"
-            ? "Ortada Güneş; Dünya Güneş'in, Ay Dünya'nın çevresinde dolanıyor."
-            : c.durum === "gunes_tutulmasi"
-              ? "Sırayla Güneş, Ay, Dünya: Ay'ın gölgesi Dünya'ya düşüyor."
-              : "Sırayla Güneş, Dünya, Ay: Dünya'nın gölgesi Ay'a düşüyor.",
+          ? "Işık, bir gök cisminin bir yarısını aydınlatıyor; adları soruluyor."
+          : "Güneş Dünya'nın bir yarısını aydınlatıyor: orada gündüz, öteki yarıda gece. Dünya kendi ekseninde dönüyor."
+        : c.durum === "ay_evreleri"
+          ? adsiz(d)
+            ? "Ay'ın sekiz evresi sırayla; adları soruluyor."
+            : `Ay'ın evreleri sırayla: ${EVRELER.join(", ")}.`
+          : adsiz(d)
+            ? "Üç gök cismi; adları soruluyor."
+            : c.durum === "yorunge"
+              ? "Ortada Güneş; Dünya Güneş'in, Ay Dünya'nın çevresinde dolanıyor."
+              : c.durum === "gunes_tutulmasi"
+                ? "Sırayla Güneş, Ay, Dünya: Ay'ın gölgesi Dünya'ya düşüyor."
+                : "Sırayla Güneş, Dünya, Ay: Dünya'nın gölgesi Ay'a düşüyor.",
     ipucu: (c) =>
-      c.durum === "ay_evreleri"
-        ? "Aydınlık bölüm büyüyor mu, küçülüyor mu? Önce Dolunay'ı bul."
-        : "Işık veren cisim hangisi? Ondan başla, sonra kim kimin çevresinde dolanıyor bak.",
+      c.durum === "gece_gunduz"
+        ? "Işık hangi yarıya ulaşıyor, hangisine ulaşmıyor?"
+        : c.durum === "ay_evreleri"
+          ? "Aydınlık bölüm büyüyor mu, küçülüyor mu? Önce Dolunay'ı bul."
+          : "Işık veren cisim hangisi? Ondan başla, sonra kim kimin çevresinde dolanıyor bak.",
     cevap: (c) =>
-      c.durum === "ay_evreleri"
-        ? EVRELER.join(", ")
-        : c.durum === "yorunge"
-          ? "Güneş ortada, Dünya onun yörüngesinde, Ay Dünya'nın yörüngesinde"
-          : c.durum === "gunes_tutulmasi"
-            ? "Güneş, Ay, Dünya"
-            : "Güneş, Dünya, Ay",
+      c.durum === "gece_gunduz"
+        ? "Güneş'e bakan yarı gündüz, öteki yarı gece"
+        : c.durum === "ay_evreleri"
+          ? EVRELER.join(", ")
+          : c.durum === "yorunge"
+            ? "Güneş ortada, Dünya onun yörüngesinde, Ay Dünya'nın yörüngesinde"
+            : c.durum === "gunes_tutulmasi"
+              ? "Güneş, Ay, Dünya"
+              : "Güneş, Dünya, Ay",
     sonucAdi: () => "Adları göster",
-    etiket: "Çizimdeki durum (yörünge, güneş tutulması, ay tutulması ya da ay evreleri)",
+    etiket:
+      "Çizimdeki durum (yörünge, güneş tutulması, ay tutulması, ay evreleri ya da gece ve gündüz)",
     metin: (c) => GOK_ADI[c.durum],
     oku: (l) => ({
       durum: anahtari(GOK_ADI, l[0] ?? ""),

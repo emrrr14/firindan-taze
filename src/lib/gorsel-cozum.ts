@@ -370,10 +370,15 @@ function tanimi(m: string): { ad: string; aciklama: string } | null {
   return { ad, aciklama: ilkBuyuk(aciklama) };
 }
 
-const KARSILASTIRMAYA_DAIR = /karşılaştır|yan yana|iki (?:alan|sütun|kart|bölüm|kutu)|tablo|fark/u;
+const KARSILASTIRMAYA_DAIR =
+  /karşılaştır|yan yana|iki (?:alan|sütun|kart|bölüm|kutu|parça)|tablo|fark|birleş/u;
 
 function karsilastirma(s: Slayt): Cizim | null {
-  const tanimlar = s.maddeler.map(tanimi).filter((t) => t !== null);
+  const hepsi = s.maddeler.map(tanimi).filter((t) => t !== null);
+  // A third line may speak of both; the two that the suggestion or the title names count.
+  const adi = kucult(`${s.gorsel}\n${s.baslik}`);
+  const anilan = hepsi.filter((t) => adi.includes(kucult(t.ad).slice(0, 12)));
+  const tanimlar = hepsi.length > 2 && anilan.length === 2 ? anilan : hepsi;
   const [sol, sag] = tanimlar;
   if (tanimlar.length !== 2 || !sol || !sag || kucult(sol.ad) === kucult(sag.ad)) return null;
   const istenen =
@@ -397,7 +402,7 @@ const BICIMLER: [CizimTuru, RegExp][] = [
   ["zaman", /zaman (?:çizelge|şerid|şerit|çizgi)|tarih (?:şerid|şerit|çizelge)|kronoloji/u],
   ["sutun", /sütun graf|çubuk graf|grafi[kğ]/u],
   ["akis", /döngü|akış|süreç|aşama|basamak|oklu|oklarla/u],
-  ["karsilastirma", /karşılaştır|iki (?:alan|sütun|bölüm)/u],
+  ["karsilastirma", /karşılaştır|(?:iki|2) (?:alan|sütun|bölüm|kutulu|parçalı)/u],
   ["sayi_dagilimi", /veri grub|sayı kart|yazılı .{0,12}kart/u],
 ];
 /** The kinds the suggestion names, in the order it names them. */
@@ -637,13 +642,15 @@ function motifleri(s: Slayt, sira: number): MotifAdi[] {
 function sorulanAd(s: Slayt, sira: number): boolean {
   if (sira !== 3 && sira !== 4) return false;
   const l = sira === 4 ? s.maddeler.slice(-1) : s.maddeler;
+  // Fractions that the lines give are not a secret.
+  const verilmis = kesirleri(metinleri(s)).length > 0;
   return l
     .map(kucult)
     .some(
       (m) =>
         (/\?|(?:yaz|bul|söyle)\p{L}*[.!]?$/u.test(m) &&
-          !/\d\s*\/\s*\d/u.test(m) &&
-          /hangi kesir|kesir\p{L}*\s+(?:kaç|ned|yaz|bul|söyle)|kesirle|kaçta kaç|ne kadar\p{L}* (?:kal|boya)/u.test(
+          !verilmis &&
+          /hangi kesir(?!\p{L}*\s+(?:en|daha))|kesir\p{L}*\s+(?:kaç|ned|yaz|bul|söyle)|kesirle(?!r)|kaçta kaç|ne kadar\p{L}* (?:kal|boya)/u.test(
             m,
           )) ||
         (sira === 4 && /(?:net|bileşke)\s+kuvvet\p{L}*[^.]*\?/u.test(m)),
@@ -666,10 +673,90 @@ function secenekleri(s: Slayt, sira: number): CizimSecenegi {
 /** The model sometimes fills the note with talk about the form itself; the class never reads it. */
 const FORM_DILI =
   /şema|bu alan|alan(?:ı|ına)? (?:boş|doldur|kullan)|json|null|kullanılacaktır|yer tutucu/iu;
-const notuAyikla = (c: Cizim): Cizim => (c.not && FORM_DILI.test(c.not) ? { ...c, not: null } : c);
+const notuAyikla = (c: Cizim): Cizim => {
+  const n = c.not ? yalin(c.not) : "";
+  const bos = /^(?:yok|not yok|bos|boş|hiçbiri|none|)$/u.test(n);
+  // The title once more says nothing new either.
+  const tekrar =
+    n === yalin(c.baslik) || (c.tur === "karsilastirma" && n === yalin(`${c.sol} ve ${c.sag}`));
+  return c.not && (bos || tekrar || FORM_DILI.test(c.not)) ? { ...c, not: null } : c;
+};
+
+/** The model's own form of a drawing, put right where it cannot mean what it says. */
+function planCizimi(s: Slayt, ders: readonly Slayt[] = DERSSIZ): Cizim | null {
+  const c = s.cizim ?? null;
+  // "1, 2, 3, 4" as the dates of steps: an order of steps, not a timeline.
+  if (
+    c?.tur === "zaman" &&
+    c.olaylar.every((o, i) => o.zaman.replace(/\D+$/u, "") === `${i + 1}`)
+  ) {
+    return {
+      tur: "akis",
+      baslik: c.baslik,
+      not: c.not,
+      dongu: donguMu(
+        s,
+        c.olaylar.map((o) => o.olay),
+      ),
+      adimlar: c.olaylar.map((o) => ({ ad: kirpAd(o.olay), simge: simgesi(o.olay) })),
+    };
+  }
+  // The answer of a sorting task is this order: it goes by the years, whatever the plan wrote.
+  if (c?.tur === "zaman" && c.olaylar.every((o) => /\d{3,4}/.test(o.zaman))) {
+    const once = ders
+      .flatMap((d) => (d !== s && d.cizim?.tur === "zaman" ? d.cizim.olaylar : []))
+      .map((o) => yalin(o.olay));
+    const sirasi = (o: string) => once.indexOf(yalin(o));
+    const olaylar = [...c.olaylar].sort((p, q) => {
+      const fark = yili(p.zaman) - yili(q.zaman);
+      const [i, j] = [sirasi(p.olay), sirasi(q.olay)];
+      return fark !== 0 ? fark : i !== -1 && j !== -1 ? i - j : 0;
+    });
+    return { ...c, olaylar };
+  }
+  // The step numbers alone on a number line show nothing of the lesson.
+  if (c?.tur === "sayi_dogrusu" && c.degerler.every((d, i) => d === i + 1)) {
+    const metinde = new Set(
+      [...metinleri(s).matchAll(/\d+(?:[.,]\d+)?/g)].map((m) => sayiOku(m[0])),
+    );
+    if (!c.degerler.some((d) => metinde.has(d))) return null;
+  }
+  return c;
+}
+const kirpAd = (m: string) => (m.length > 48 ? `${m.slice(0, 47).trimEnd()}…` : m);
+
+/** A row of the practice table whose cell says what a question asks about gives it away. */
+function soruSatiriGizle(c: Cizim, s: Slayt): { cizim: Cizim | null; not: string[] } {
+  if (c.tur !== "karsilastirma") return { cizim: c, not: [] };
+  const sorular = s.maddeler
+    .filter((m) => /\?\s*$/u.test(m) && /(?<!\p{L})hangi/iu.test(m))
+    .flatMap((m) => yalin(m).split(" "));
+  const kok = new Set(
+    sorular.filter((w) => w.length >= 3 && !/^(?:hangi|ile|için|olan|ned|bu|iki|grup)/u.test(w)),
+  );
+  const acik = (hucre: string) =>
+    yalin(hucre)
+      .split(" ")
+      .some(
+        (w) => w.length >= 3 && [...kok].some((k) => k === w || (k.length >= 5 && w.startsWith(k))),
+      );
+  const veren = c.satirlar.filter(
+    (r) => acik(r.sol) !== acik(r.sag) || (acik(r.sol) && r.sol !== r.sag),
+  );
+  if (veren.length === 0) return { cizim: c, not: [] };
+  const kalan = c.satirlar.filter((r) => !veren.includes(r));
+  const not = veren.map(
+    (r) =>
+      `“${r.ozellik}” satırı sorunun cevabını verdiği için slaytta gösterilmiyor (${c.sol}: ${r.sol}; ${c.sag}: ${r.sag}).`,
+  );
+  return { cizim: kalan.length > 0 ? { ...c, satirlar: kalan } : null, not };
+}
 
 type Ham = Pick<SlaytGorseli, "cizimler" | "kaynak" | "celiski"> &
-  Partial<Pick<SlaytGorseli, "yanYana" | "eksikler" | "degisen" | "sema">>;
+  Partial<Pick<SlaytGorseli, "yanYana" | "eksikler" | "degisen" | "sema">> & {
+    /** Steps taken from an earlier slide are given mixed. */
+    siralat?: boolean;
+  };
 
 function coz(s: Slayt, sira: number, ders: readonly Slayt[]): SlaytGorseli {
   const ham = cizimleriCoz(s, sira, ders);
@@ -691,7 +778,7 @@ function coz(s: Slayt, sira: number, ders: readonly Slayt[]): SlaytGorseli {
     celiski: ham.celiski,
     cizimler,
     baglar: yerler.length > 1 && !yanYana ? soruBaglari(s.maddeler, yerler) : [],
-    secenek: secenekleri(s, sira),
+    secenek: { ...secenekleri(s, sira), ...(ham.siralat ? { siralat: true } : {}) },
     motifler: motifli ? motifleri(s, sira) : [],
     yanYana,
     eksikler,
@@ -765,6 +852,20 @@ function disarida(s: Slayt, l: { cizim: Cizim | null }[]): string[] {
 }
 
 const YINELENDI = "Yerine bu derste kullanılan";
+/** The lesson's picture of a kind; of several tables the one that speaks this slide's words. */
+function benzeri(onceki: Cizim[], tur: Okunan["tur"], s: Slayt): Cizim | undefined {
+  const l = onceki.filter((c) => c.tur === tur);
+  if (tur !== "karsilastirma" || l.length < 2) return l[0];
+  const metin = kucult(metinleri(s));
+  const puan = (c: Cizim) =>
+    c.tur === "karsilastirma"
+      ? yalin(`${c.sol} ${c.sag}`)
+          .split(" ")
+          .filter((w) => w.length > 2 && metin.includes(w)).length
+      : 0;
+  return [...l].sort((a, b) => puan(b) - puan(a))[0];
+}
+
 const OZETLEYEN: readonly CizimTuru[] = [
   "zaman",
   "akis",
@@ -854,17 +955,32 @@ function istenenler(s: Slayt, sira: number, ders: readonly Slayt[]) {
       if (cizim || sira === 4) l.push({ tur, cizim });
     }
   }
+  let siralat = false;
+  const onceki =
+    sira === 1 || sira === 2
+      ? []
+      : [1, 2].flatMap((i) => {
+          const d = ders[i];
+          return d && d !== s
+            ? [
+                ...slaytGorseli(d, i).cizimler.map((c) => c.cizim),
+                // A table the suggestion had no use for there may be the summary here.
+                ...(d.cizim?.tur === "karsilastirma" ? [d.cizim] : []),
+              ]
+            : [];
+        });
   if (sira === 4) {
-    const onceki = [1, 2].flatMap((i) => {
-      const d = ders[i];
-      return d && d !== s ? slaytGorseli(d, i).cizimler.map((c) => c.cizim) : [];
-    });
     for (const x of l) {
-      const bulunan = onceki.find((c) => c.tur === x.tur);
+      const bulunan = benzeri(onceki, x.tur, s);
       // The shadow the lesson has drawn has the lesson's own lamp and object in it.
-      if (x.desteksiz || (x.cizim && !(x.tur === "golge" && bulunan))) continue;
+      // So has the cycle: three of its stages in a line are not a shorter cycle.
+      const tam =
+        x.cizim?.tur === "akis" &&
+        bulunan?.tur === "akis" &&
+        bulunan.adimlar.length > x.cizim.adimlar.length;
+      if (x.desteksiz || (x.cizim && !(x.tur === "golge" && bulunan) && !tam)) continue;
       if (bulunan) {
-        x.cizim = bulunan;
+        x.cizim = { ...bulunan, baslik: "" };
         x.eksik = undefined;
       }
     }
@@ -876,6 +992,28 @@ function istenenler(s: Slayt, sira: number, ders: readonly Slayt[]) {
         tur: yerine.tur,
         cizim: yerine,
         eksik: `${YINELENDI} ${kucult(CIZIM_ADLARI[yerine.tur])} gösteriliyor.`,
+      });
+    }
+  }
+  if (sira === 3 && !l.some((x) => x.cizim) && /akış|döngü|oklu|oklarla/u.test(oneri)) {
+    const bulunan = benzeri(onceki, "akis", s);
+    if (bulunan?.tur === "akis" && !adimlar(s) && planCizimi(s) === null) {
+      siralat = true;
+      l.push({
+        tur: "akis",
+        cizim: bulunan,
+        eksik: "Adımlar önceki slayttan alındı ve karışık verildi.",
+      });
+    }
+  }
+  if (sira === 0 && !l.some((x) => x.cizim) && /(?:tarih|olay|yıl) kart/u.test(oneri)) {
+    const bulunan = benzeri(onceki, "zaman", s);
+    if (bulunan?.tur === "zaman") {
+      l.length = 0;
+      l.push({
+        tur: "zaman",
+        cizim: { ...bulunan, baslik: "" },
+        eksik: "Tarihler maddelerde olmadığı için dersin zaman çizelgesi gösterildi.",
       });
     }
   }
@@ -894,6 +1032,7 @@ function istenenler(s: Slayt, sira: number, ders: readonly Slayt[]) {
   return {
     cizilen: cizilen.slice(0, 2),
     eksikler: [...l.flatMap((x) => (x.eksik ? [x.eksik] : [])), ...disarida(s, cizilen)],
+    siralat,
   };
 }
 
@@ -914,12 +1053,13 @@ function cizimleriCoz(s: Slayt, sira: number, ders: readonly Slayt[]): Ham {
   // The first and the last slide never had a drawing to take off.
   if (s.cizim === null && s.gorselTercihi === undefined && ortaSlayt(sira)) return bos("belirsiz");
 
-  const { cizilen, eksikler } = istenenler(s, sira, ders);
+  const plandan = planCizimi(s, ders);
+  const { cizilen, eksikler, siralat } = istenenler(s, sira, ders);
   if (cizilen.length > 0) {
     let kaynak: GorselKaynagi = "metin";
-    let degisen: CizimTuru | null = s.cizim ? s.cizim.tur : null;
+    let degisen: CizimTuru | null = plandan ? plandan.tur : null;
     const cizimler = cizilen.map(({ cizim: d }) => {
-      const c = s.cizim;
+      const c = plandan;
       if (!d || !c || c.tur !== d.tur) return { cizim: d as Cizim, madde: null };
       if (!oneriyeUyar(c, d)) return { cizim: d, madde: null };
       kaynak = "plan";
@@ -942,6 +1082,7 @@ function cizimleriCoz(s: Slayt, sira: number, ders: readonly Slayt[]): Ham {
       ],
       degisen,
       sema: cizilen.some((x) => x.sema),
+      siralat,
     };
   }
 
@@ -951,10 +1092,21 @@ function cizimleriCoz(s: Slayt, sira: number, ders: readonly Slayt[]): Ham {
     return l.filter((c) => adlar.includes(c.cizim.tur));
   };
   const turetilen = uygun(metindenCiz(s));
-  if (s.cizim) {
-    const verilen = kartaCevir(s.cizim, s);
+  if (plandan) {
+    const verilen = kartaCevir(plandan, s);
     const c = turetilen.length === 2 ? verilen : sorulaniEkle(verilen, s, sira);
     const celiski = celiskiBul(c, s);
+    if (!celiski && sira === 3) {
+      const g = soruSatiriGizle(c, s);
+      if (g.not.length > 0) {
+        return {
+          cizimler: g.cizim ? [{ cizim: g.cizim, madde: null }] : [],
+          kaynak: "plan",
+          celiski: null,
+          eksikler: [...eksikler, ...g.not],
+        };
+      }
+    }
     if (!celiski) {
       // The plan holds one drawing; a second set in the lines gets its own.
       const ikinci =
@@ -972,6 +1124,7 @@ function cizimleriCoz(s: Slayt, sira: number, ders: readonly Slayt[]): Ham {
         eksikler: [
           ...eksikler,
           ...bicimEksigi(c, s),
+          ...ayniYil(c, s, sira, ders),
           ...sayiEksigi(s, ikinci ? ikinci.map((x) => x.cizim) : [c]),
         ],
       };
@@ -1006,13 +1159,30 @@ function cizimleriCoz(s: Slayt, sira: number, ders: readonly Slayt[]): Ham {
   };
 }
 
+/** Events of one year whose order nobody wrote: only the teacher knows it. */
+function ayniYil(c: Cizim, s: Slayt, sira: number, ders: readonly Slayt[]): string[] {
+  if (c.tur !== "zaman" || sira !== 3) return [];
+  const once = ders
+    .flatMap((d) => (d !== s && d.cizim?.tur === "zaman" ? d.cizim.olaylar : []))
+    .map((o) => yalin(o.olay));
+  const belirsiz = c.olaylar.filter(
+    (o, i) =>
+      c.olaylar.some((x, j) => j !== i && x.zaman === o.zaman) && !once.includes(yalin(o.olay)),
+  );
+  return belirsiz.length > 0
+    ? [
+        `${belirsiz[0]?.zaman ?? ""} yılındaki olayların kendi içindeki sırası yazmıyor; cevap açılmadan önce kontrol edin.`,
+      ]
+    : [];
+}
+
 /** The plan's drawing is of another kind than the thing the suggestion names. */
 function bicimEksigi(c: Cizim, s: Slayt): string[] {
   const oneri = kucult(s.gorsel);
   const uyan = [...BICIMLER, ["sayi_dogrusu", /sayı doğru/u] as [CizimTuru, RegExp]].some(
     ([tur, r]) => tur === c.tur && r.test(oneri),
   );
-  if (uyan || /kart|tablo|şema|sütun|grafi|sayı|çizim|model|diyagram/u.test(oneri)) return [];
+  if (uyan || /kart|tablo|sütun|grafi|sayı|diyagram/u.test(oneri)) return [];
   const adlar = motifBul(s.gorsel, 3);
   return adlar.length > 0
     ? [
@@ -1038,7 +1208,8 @@ export function slaytGorseli(
   sira: number,
   ders: readonly Slayt[] = DERSSIZ,
 ): SlaytGorseli {
-  const baglam = sira === 4 ? ders : DERSSIZ;
+  // The first, the practice and the last slide may repeat a picture of slides 2 and 3.
+  const baglam = sira === 1 || sira === 2 ? DERSSIZ : ders;
   let m = bellek.get(s);
   if (!m) bellek.set(s, (m = new Map()));
   const eski = m.get(sira);
@@ -1322,6 +1493,8 @@ export function sonucMaddesi(madde: string, sorular: string[]): boolean {
 export function cevapMaddesi(madde: string, cizimler: Cizim[], sorular: string[] = []): boolean {
   if (sonucMaddesi(madde, sorular)) return true;
   if (/^\s*(?:cevap|çözüm|yanıt)(?:ı|lar|lar[ıi])?\s*[:=]/iu.test(madde)) return true;
+  // "Kim öttü? Mavi kuş." asks and answers in one breath.
+  if (/^[^?]{2,60}\?\s+[^?]{2,50}$/u.test(madde.trim())) return true;
   return cizimler.some((c) => {
     if (c.tur === "cumle") return kapsananMaddeler([madde], c).length > 0;
     const k = maddeKosulu(madde, c);

@@ -535,6 +535,8 @@ function kesir(
   const pizza = c.bicim === "pizza" || c.bicim === "dilim";
   // "Hangi kesir?": the picture shows the parts, the students say the fraction.
   const kesri = (k: Kesir, x: number, y: number, w: number, h: number): Sekil[] => {
+    // A whole that is only cut has no fraction beside it.
+    if (k.pay === 0) return [];
     if (!d.adSor || d.sonuc) return kesirYazisi(k.pay, k.payda, x, y, w, h);
     const b = Math.min(w, h, 64);
     return [
@@ -649,7 +651,7 @@ function kesir(
   const sonucH = d.sonuc && sonuc ? (en < 450 ? 44 : 56) : 0;
   const dilim = (alt - ust - sonucH) / n;
   const h = Math.min(84, dilim * 0.72);
-  const x0 = en < 450 ? 74 : 104;
+  const x0 = c.kesirler.every((k) => k.pay === 0) ? 2 : en < 450 ? 74 : 104;
   c.kesirler.forEach((k, i) => {
     const y = ust + i * dilim + (dilim - h) / 2;
     const w = (en - x0 - 2) / k.payda;
@@ -903,13 +905,16 @@ function akis(
   }
 
   const donus = c.dongu ? 34 : 0;
-  const ok = 22;
+  const ok = (alt - ust) / n < 50 ? 14 : 22;
   const h = Math.min(84, (alt - ust - ok * (n - 1)) / n);
   const y0 = ust + (alt - ust - n * h - (n - 1) * ok) / 2;
   const w = en - donus;
   const s = Math.min(50, h - 10);
-  c.adimlar.forEach((a, i) => {
+  // In a low place the names alone, large enough to read.
+  const aciklamali = h >= 46;
+  c.adimlar.forEach((ham, i) => {
     if (i >= d.gorunen) return;
+    const a = aciklamali ? ham : { ...ham, aciklama: null };
     const y = y0 + i * (h + ok);
     const tx = s + 26;
     sekiller.push(

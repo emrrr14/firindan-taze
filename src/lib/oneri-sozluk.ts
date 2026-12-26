@@ -32,7 +32,7 @@ const SAYILAR: Record<string, number> = {
 };
 /** Longer names first, so that "on iki" is not read as "on". */
 const sozler = (l: string[]) => [...l].sort((a, b) => b.length - a.length).join("|");
-export const SAYI = `(?<![\\p{L}\\d/,.])(?:${sozler(Object.keys(SAYILAR))}|\\d{1,2})(?![\\p{L}\\d/]|[.,]\\d)(?<!(?<!\\p{L})on(?=\\s+(?:the|a|an|my|your|top|and|or)(?!\\p{L})|\\s*["”’',;.)]|$))`;
+export const SAYI = `(?<![\\p{L}\\d/,.])(?:${sozler(Object.keys(SAYILAR))}|\\d{1,2})(?![\\p{L}\\d/]|[.,]\\d)(?<!(?<!\\p{L})on(?=\\s+(?:the|a|an|my|your|top|and|or)(?!\\p{L})|\\s*["”’',;.)]|$))(?<!(?<!\\p{L})altı(?=\\s+çiz))`;
 export const sayiDegeri = (s: string): number => SAYILAR[s.trim()] ?? Number(s);
 
 const YONELME: Record<string, number> = {
@@ -133,7 +133,8 @@ export function parcaIsareti(metin: string): { boyali: number | null; eksik: num
 
 /** Numbers the suggestion says, in digits or in words, once each. "Bir" is mostly an article. */
 export function soylenenSayilar(metin: string): number[] {
-  const m = kesirleriRakamla(metin);
+  // "İki uçta", "iki yanda": both sides, nothing to count.
+  const m = kesirleriRakamla(metin).replace(/(?<!\p{L})iki (?:uç|yan|taraf)/gu, "");
   const l = [
     ...[...m.matchAll(/(?<![\p{L}\d,.])\d+(?:[.,]\d+)?/gu)].map((x) =>
       Number(x[0].replace(",", ".")),

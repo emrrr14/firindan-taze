@@ -46,6 +46,8 @@ type Baglam = {
   maddeler: string[];
   baslik: string;
   metin: string;
+  /** Every line, the exit question too: for the language only. */
+  tum: string;
   ingilizce: boolean;
 };
 
@@ -59,7 +61,14 @@ const KESIR_BICIMI =
   /pizza|turta|pasta(?!\p{L})|kesir|eş(?:it)? parça|dilimli|şerit|şerid|çikolata|(?:daire|bütün)\p{L}*[^.]*(?:böl|boya)/u;
 
 function kesir(b: Baglam): Okunan | null {
-  const oneride = kesirOku(b.ham);
+  // "Yan yana iki kesir modeli: yarım ve çeyrek": in a fraction picture the words are fractions.
+  const oneride = kesirOku(
+    KESIR_BICIMI.test(b.o)
+      ? b.o
+          .replace(/(?<!\p{L})yarım(?!\p{L})/gu, "1/2")
+          .replace(/(?<!\p{L})çeyrek(?!\p{L})/gu, "1/4")
+      : b.ham,
+  );
   const parcalar = parcaSayilari(b.o);
   if (!KESIR_BICIMI.test(b.o) || /(?:zaman|tarih) şeri/u.test(b.o)) return null;
   // Fractions asked for on a number line are not asked for as models too.
@@ -234,6 +243,8 @@ function sayilanlar(metin: string): Sayilan[] {
   for (const x of m.matchAll(re)) {
     const nesne = nesneOku(x[3] ?? "");
     const ara = x[2] ?? "";
+    // "İki kutulu karşılaştırma", "bir kutuda dönme": a box of the layout, not a thing.
+    if (/^kutu(?:lu|da|sunda)/u.test(x[3] ?? "")) continue;
     // "iki farklı renkte …" passes; "üç kişi ve kitap" is about people.
     if (!nesne || /(?<!\p{L})(?:ve|ile|and|için|kişi|gün|kez|adım)(?!\p{L})/u.test(ara)) continue;
     const once = m.slice(0, x.index);
@@ -258,7 +269,11 @@ const FARKLI_BOY =
   /farklı\s+(?:uzunlu|boy|yüksekli)|(?:uzunlu\p{L}*|boy\p{L}*)\s+farklı|kısadan uzuna|uzundan kısaya|boy sırası|different lengths?/u;
 
 function nesneler(b: Baglam): Okunan | null {
-  if (/kart(?!al)|veri|tablo|grafi|sütun|çizelge|şema|döngü|devre|gölge|hücre|haritası/u.test(b.o))
+  if (
+    /kart(?!al)|veri|tablo|grafi|sütun|çizelge|şema|döngü|devre|gölge|hücre|haritası|karşılaştırma/u.test(
+      b.o,
+    )
+  )
     return null;
   const farkli = FARKLI_BOY.test(b.o);
   let l = sayilanlar(b.o);
@@ -372,12 +387,19 @@ const yabanci = (m: string): string | null =>
 type Ad = { n: Nesne; bas: number; son: number; soz: string };
 type Toplayici = {
   ekle: (s: Sahne, yer: number) => void;
+  /** "… duran nesneler": something stands there, and it is not said what. */
+  genel: (k: { iliski: Iliski; referans: Nesne }) => void;
   /** Something stands there that has no drawing: another thing must not take its place. */
   bilinmeyen: (soz: string) => void;
 };
 
 /** "Topun kutunun içinde olması", "a cat under the table", in the order they are written. */
-export function konumlar(metin: string): { sahneler: Sahne[]; bilinmeyen: string[] } {
+export function konumlar(metin: string): {
+  sahneler: Sahne[];
+  bilinmeyen: string[];
+  genel: { iliski: Iliski; referans: Nesne }[];
+} {
+  const genel: { iliski: Iliski; referans: Nesne }[] = [];
   const l: (Sahne & { yer: number })[] = [];
   const bilinmeyen = new Set<string>();
   let bas = 0;
@@ -388,6 +410,7 @@ export function konumlar(metin: string): { sahneler: Sahne[]; bilinmeyen: string
       );
       if (!ayni) l.push({ ...s, yer: bas + yer });
     },
+    genel: (k) => genel.push(k),
     bilinmeyen: (soz) => bilinmeyen.add(soz),
   };
   for (const m of kucult(metin).split(/[.;\n!?]/u)) {
@@ -404,6 +427,7 @@ export function konumlar(metin: string): { sahneler: Sahne[]; bilinmeyen: string
   return {
     sahneler: l.sort((a, b) => a.yer - b.yer).map(({ yer: _yer, ...s }) => s),
     bilinmeyen: [...bilinmeyen],
+    genel,
   };
 }
 
@@ -412,11 +436,19 @@ function turkceKonum(m: string, adlar: Ad[], topla: Toplayici) {
   // The last place found: its two things carry on in "…, üstünde ve altında".
   const onceki: Sahne[] = [];
   let son = 0;
+  // "Masa üzerinde, altında ve yanında duran üç nesne": one place, things without a name.
+  const isimsiz = /(?<!\p{L})(?:nesne|eşya|cisim|varlık|şey)\p{L}*/u.test(m);
+  let yalniz: Nesne | null = null;
   for (const r of m.matchAll(new RegExp(`(?<!\\p{L})(${hepsi})(?:ki)?(?!\\p{L})`, "gu"))) {
     const yer = r.index ?? 0;
     const bitis = yer + r[0].length;
     const iliski = TURKCE_ILISKI.find(([, soz]) => soz.split("|").includes(r[1] ?? ""))?.[0];
     if (!iliski) continue;
+    if (yalniz && /^\s*(?:,|ve|,\s*ve)\s*$/u.test(m.slice(son, yer))) {
+      topla.genel({ iliski, referans: yalniz });
+      son = bitis;
+      continue;
+    }
     // "kutunun içinde, üstünde ve altında": the same two things again.
     const [sonuncu] = onceki;
     if (sonuncu && /^\s*(?:,|ve|,\s*ve)\s*$/u.test(m.slice(son, yer))) {
@@ -427,7 +459,14 @@ function turkceKonum(m: string, adlar: Ad[], topla: Toplayici) {
     const once = adlar.filter((a) => a.son <= yer);
     const ref = once[once.length - 1];
     // The thing something stands by is in the genitive: "masanın altında".
-    if (!ref || !/(?:n[ıiuü]n|[ıiuü]n)$/u.test(ref.soz) || yer - ref.son > 2) continue;
+    if (!ref || yer - ref.son > 2) continue;
+    if (isimsiz && once.length === 1) {
+      yalniz = ref.n;
+      topla.genel({ iliski, referans: ref.n });
+      son = bitis;
+      continue;
+    }
+    if (!/(?:n[ıiuü]n|[ıiuü]n)$/u.test(ref.soz)) continue;
     // The other one stands before it in the same clause, or right after: "masanın altında kedi".
     const sinir = Math.max(
       son,
@@ -493,7 +532,25 @@ function ingilizceKonum(m: string, adlar: Ad[], topla: Toplayici) {
 }
 
 function konum(b: Baglam): Okunan | null {
-  const { sahneler: oneride, bilinmeyen: yok } = konumlar(b.ham);
+  const okunan = konumlar(b.ham);
+  const { bilinmeyen: yok } = okunan;
+  let oneride = okunan.sahneler;
+  // Nameless things: the lines' own objects first, then a book, a ball and a bag.
+  const ornekNesne = oneride.length === 0 && okunan.genel.length > 0;
+  if (ornekNesne) {
+    const refler = okunan.genel.map((k) => k.referans);
+    const satirda = [...kucult(b.maddeler.join("\n")).matchAll(new RegExp(NESNE, "gu"))]
+      .map((x) => nesneOku(x[0]))
+      .filter((x) => x !== null);
+    const adaylar = [...new Set<Nesne>([...satirda, "kitap", "top", "canta", "elma"])].filter(
+      (x) => !refler.includes(x) && !["masa", "sandalye", "ev", "agac", "araba"].includes(x),
+    );
+    // One thing in every place is easier to compare on the last slide; the first shows several.
+    oneride = okunan.genel.map((k, i) => ({
+      ...k,
+      nesne: (b.sira === 4 ? adaylar[0] : adaylar[i % adaylar.length]) ?? "top",
+    }));
+  }
   const taninmayan = yok.filter(Boolean);
   const cizilemeyen =
     taninmayan.length > 0
@@ -510,13 +567,20 @@ function konum(b: Baglam): Okunan | null {
     // Only the prepositions are listed: a ball and a box show each of them.
     const hepsi = `${b.o}\n${b.metin}`;
     const adlar = [...b.o.matchAll(new RegExp(NESNE, "gu"))].map((x) => nesneOku(x[0]));
-    const nesne = adlar[0] ?? "top";
-    const referans = adlar.find((a) => a && a !== nesne) ?? (nesne === "kutu" ? "top" : "kutu");
+    // A single named thing that others stand around is the place, not what moves.
+    const [ilkAd] = adlar;
+    const yerMi =
+      adlar.length === 1 &&
+      (/etraf|çevre/u.test(b.o) || ["kutu", "masa", "sandalye", "ev"].includes(ilkAd ?? ""));
+    const nesne = yerMi ? "top" : (ilkAd ?? "top");
+    const referans = yerMi
+      ? (ilkAd ?? "kutu")
+      : (adlar.find((a) => a && a !== nesne) ?? (nesne === "kutu" ? "top" : "kutu"));
     const liste = [...INGILIZCE_ILISKI, ...TURKCE_ILISKI]
       .flatMap(([iliski, soz]) => {
         const yer = hepsi.search(
           new RegExp(
-            `["“'‘,(:]\\s*(?:${soz})\\s*(?=["”'’,;).]|\\s+(?:and|ve)\\s|$)|(?:and|ve)\\s+["“'‘]?(?:${soz})(?=["”'’,;).]|$)`,
+            `(?:^|["“'‘,(:])\\s*(?:${soz})\\s*(?=["”'’,;).]|\\s+(?:and|ve)\\s|$)|(?:and|ve)\\s+["“'‘]?(?:${soz})(?=["”'’,;).]|$)`,
             "mu",
           ),
         );
@@ -536,6 +600,11 @@ function konum(b: Baglam): Okunan | null {
         }
       : null;
   }
+  // Turkish lines about English prepositions: the pictures are labelled in English.
+  const ingilizceSoz = INGILIZCE_ILISKI.filter(([, soz]) =>
+    new RegExp(`(?<!\\p{L})(?:${soz})(?!\\p{L})`, "u").test(b.tum),
+  ).length;
+  const ingilizce = b.ingilizce || ingilizceSoz >= 2;
   return {
     tur: "konum",
     cizim: {
@@ -543,7 +612,7 @@ function konum(b: Baglam): Okunan | null {
       baslik: "Konumlar",
       sahneler: l.slice(0, 4).map((s) => ({
         ...s,
-        etiket: b.ingilizce
+        etiket: ingilizce
           ? `${(INGILIZCE_ILISKI.find(([i]) => i === s.iliski)?.[1] ?? "").split("|")[0]} the ${INGILIZCE_AD[s.referans][s.iliski === "arasinda" ? 1 : 0]}`
           : `${TAMLAYAN[s.referans]} ${(TURKCE_ILISKI.find(([i]) => i === s.iliski)?.[1] ?? "").split("|")[0]}`,
       })),
@@ -553,7 +622,9 @@ function konum(b: Baglam): Okunan | null {
         ? "En çok dört konum çizilir; ötekiler çizimde yok."
         : varsayilan
           ? "Nesneler yazmadığı için konumlar bir top ve bir kutuyla gösterildi."
-          : cizilemeyen,
+          : ornekNesne
+            ? "Önerideki nesnelerin adı yazmadığı için örnek nesneler kullanıldı."
+            : cizilemeyen,
   };
 }
 
@@ -620,7 +691,24 @@ function cumle(b: Baglam): Okunan | null {
     ...[b.baslik].filter((m) => /\.$/u.test(m)),
     ...b.maddeler.flatMap((m) => /cümle\p{L}*\s*:\s*(.+)$/iu.exec(m)?.[1] ?? []),
   ].filter((m) => m.trim().split(/\s+/).length >= 2);
-  const metin = [...b.maddeler, b.ham].join("\n");
+  // "Mavi kuş sabah öttü." on a line of its own; the other lines ask about it or name its parts.
+  if (adaylar.length === 0 && b.sira !== 4) {
+    const duz = b.maddeler.filter(
+      (m) => /^\p{Lu}[^:?"“]*[.!]$/u.test(m.trim()) && !/özne|yüklem|öge/iu.test(m),
+    );
+    const kelime = (m: string) => m.trim().split(/\s+/).length;
+    const [tek] = duz.filter((m) => kelime(m) >= 2 && kelime(m) <= 8);
+    if (tek && duz.length === 1) adaylar.push(tek);
+  }
+  // "Kim öttü? Mavi kuş." says who the subject is.
+  const soruyla = b.maddeler.flatMap((m) => {
+    const r = /^(.{2,40}\?)\s+([^?]{2,40})$/u.exec(m.trim());
+    if (!r?.[1] || !r[2]) return [];
+    const q = kucult(r[1]);
+    const oge = /^kim(?!i|e)/u.test(q) ? "Özne" : /^ne (?:yap|ol)/u.test(q) ? "Yüklem" : null;
+    return oge ? [`${oge}: ${r[2]}`] : [];
+  });
+  const metin = [...b.maddeler, ...soruyla, b.ham].join("\n");
   const okunan = adaylar.map((c) => cumleParcalari(c, metin));
   const eniyi = okunan.sort(
     (p, q) => q.filter((x) => x.oge).length - p.filter((x) => x.oge).length,
@@ -656,6 +744,13 @@ function gok(b: Baglam): Okunan | null {
       sema: true,
     };
   }
+  if (/(?<!\p{L})gece/u.test(b.o) && /gündüz/u.test(b.o)) {
+    return {
+      tur: "gok",
+      cizim: { tur: "gok", baslik: "Gece ve gündüz", durum: "gece_gunduz" },
+      sema: true,
+    };
+  }
   const tutulma = /tutulma/u.test(b.o);
   if (
     !tutulma &&
@@ -682,7 +777,14 @@ function gok(b: Baglam): Okunan | null {
       cizim: null,
       eksik: "Güneş tutulması mı, Ay tutulması mı olduğu yazmıyor.",
     };
-  return { tur: "gok", cizim: { tur: "gok", baslik: "Güneş, Dünya ve Ay", durum }, sema: true };
+  return {
+    tur: "gok",
+    cizim: { tur: "gok", baslik: "Güneş, Dünya ve Ay", durum },
+    sema: true,
+    eksik: /kart|kutu/u.test(b.o)
+      ? "Ad kartları yerine üç gök cismi yörüngeleriyle ve adlarıyla gösterildi."
+      : undefined,
+  };
 }
 
 const YAPI_SOZU: [Yapi, RegExp][] = [
@@ -709,7 +811,13 @@ function hucre(b: Baglam): Okunan | null {
         "Bitki hücresi mi, hayvan hücresi mi olduğu yazmıyor. Bu ikisi dışındaki hücrelerin hazır çizimi yok.",
     };
   }
-  const gecen = YAPI_SOZU.filter(([, r]) => r.test(b.o)).map(([y]) => y);
+  let gecen = YAPI_SOZU.filter(([, r]) => r.test(b.o)).map(([y]) => y);
+  // "Dört etiketli hücre": the four parts the lines speak of.
+  const kac = new RegExp(`(${SAYI})\\s+(?:etiket|yapı|bölüm|kısım)`, "u").exec(b.o)?.[1];
+  if (gecen.length === 0 && kac) {
+    const satirda = YAPI_SOZU.filter(([, r]) => r.test(b.metin)).map(([y]) => y);
+    if (satirda.length === sayiDegeri(kac)) gecen = satirda;
+  }
   return {
     tur: "hucre",
     cizim: {
@@ -921,16 +1029,50 @@ const ikililer = (maddeler: string[]) =>
 
 /** "X, Y ve Z" in front of "yazan üç tabela". */
 function yazilanlar(o: string): string[] {
-  const m = /^(.*?)\s+(?:sözcükleri\s+|yılları\s+)?(?:yazılı|yazan|yazılmış)(?!\p{L})/u.exec(o);
+  const m =
+    /^(?:.*?kart\p{L}*\s+(?:üzerinde|üstünde)\s+)?(.*?)\s+(?:sözcükleri\s+|yılları\s+)?(?:yazılı|yazan|yazılmış)(?!\p{L})/u.exec(
+      o,
+    );
   if (!m) return [];
-  return (m[1] ?? "")
-    .replace(/^(?:üzerinde|üstünde|kartlarda)\s+/iu, "")
-    .split(/,\s+|\s+ve\s+|\s+and\s+/u)
-    .map((x) => x.replace(/["“”]/gu, "").trim())
-    .filter((x) => x.length > 0 && x.length <= 40 && x.split(/\s+/).length <= 4);
+  return (
+    (m[1] ?? "")
+      .replace(/^(?:üzerinde|üstünde|kartlarda)\s+/iu, "")
+      .split(/,\s+|\s+ve\s+|\s+and\s+/u)
+      .map((x) => x.replace(/["“”]/gu, "").trim())
+      .filter((x) => x.length > 0 && x.length <= 40 && x.split(/\s+/).length <= 4)
+      // A piece of a sentence is not what a card says.
+      .filter(
+        (x) =>
+          !/(?<!\p{L})(?:altında|üstünde|üzerinde|yanında|farklı|kartı|kutu)(?!\p{L})/iu.test(x),
+      )
+  );
+}
+
+/** "Özne ve yüklemi gösteren iki kutulu kart": the two names the boxes carry. */
+function ikiAd(o: string): string[] {
+  const m =
+    /^(\p{L}+(?: \p{L}+)?) (?:ve|ile) (\p{L}+(?: \p{L}+)?)\s+(?:\p{L}+\s+)?(?:gösteren|içeren|taşıyan)\s.*(?:iki|2) (?:kutulu|parçalı|kart)/iu.exec(
+      o,
+    );
+  if (!m) return [];
+  const yalin = (x: string) => x.replace(/(?<=[^aeıioöuü])(?:n?[ıiuü]n?|[ıiuü])$/iu, "");
+  return [ilkBuyuk(m[1] ?? ""), ilkBuyuk(yalin(m[2] ?? ""))];
 }
 
 function kartlar(b: Baglam): Okunan | null {
+  const ikili = ikiAd(b.ham);
+  if (ikili.length === 2 && b.sira === 0) {
+    return {
+      tur: "kartlar",
+      cizim: {
+        tur: "kartlar",
+        baslik: "Kartlar",
+        kartlar: ikili.map((ust) => ({ ust, alt: null })),
+      },
+    };
+  }
+  // Two columns that are compared are filled from the plan or the lines, not left as two names.
+  if (/karşılaştır|sütunlu/u.test(b.o)) return null;
   const yazan = yazilanlar(b.ham);
   const sozKarti = /(?:sözcük|kelime|kavram|word|flash|resimli) ?kart|word cards?/u.test(b.o);
   if (yazan.length >= 2 && yazan.length <= 5 && /kart|tabela|levha|kutu|etiket/u.test(b.o)) {
@@ -1230,9 +1372,18 @@ export function oneriyiOku(s: Slayt, sira: number): Okunan[] {
     maddeler,
     baslik: s.baslik,
     metin,
+    tum: kucult(s.maddeler.join("\n")),
     ingilizce: ingilizceMi([s.baslik, ...s.maddeler, s.gorsel].join("\n")),
   };
-  const l = OKUYUCULAR.flatMap((oku) => oku(b) ?? []);
+  const okunan = OKUYUCULAR.flatMap((oku) => oku(b) ?? []);
+  // Two name cards were asked for: no sentence is missing.
+  if (okunan.some((x) => x.tur === "kartlar" && x.cizim) && sira === 0) {
+    return okunan.filter((x) => x.tur === "kartlar");
+  }
+  // "İki daireli karşılaştırma şeması": the circles are the layout of what was read already.
+  const l = okunan.some((x) => x.tur !== "geometri" && x.cizim)
+    ? okunan.filter((x) => x.tur !== "geometri")
+    : okunan;
   // Counted things that are already drawn standing somewhere are not drawn twice.
   return l.some((x) => x.tur === "konum" && x.cizim) &&
     !l.some((x) => x.tur === "nesneler" && /solda|sağda|left|right/u.test(b.o))

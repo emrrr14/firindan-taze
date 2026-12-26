@@ -1,0 +1,576 @@
+import { render } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { CizimSvg } from "@/components/plan/CizimSvg";
+import { COZULMUS, GIRIS, SORULAN, YANITLANMIS, type CizimDurumu } from "@/lib/cizim-durum";
+import { cevapAnahtari, cizimAciklamasi } from "@/lib/cizim-hesap";
+import { cizimMetni, cizimOku } from "@/lib/cizim-metin";
+import { CIZIM_JSON_SEMASI, CizimSema, type Cizim } from "@/lib/cizim-schema";
+import { cizimiYerlestir } from "@/lib/cizim-yerlesim";
+import { gorselAciklamasi, gorselDurumu, slaytGorseli } from "@/lib/gorsel-cozum";
+import { motifBul } from "@/lib/gorsel-motif";
+import type { Slayt } from "@/lib/plan-schema";
+import { ayIsigi } from "@/lib/sahne-turleri";
+import { durumla, slaytDuzeni, varsayilanDurum } from "@/lib/slayt-duzeni";
+import gercek from "./gercek-planlar.json";
+
+// What a suggestion asks for is what the class sees. The cases are the brief's own examples in
+// different words and numbers, and eight plans the real model wrote (gercek-planlar.json).
+
+const slayt = (gorsel: string, maddeler: string[] = ["Bir bilgi."], ek: Partial<Slayt> = {}) =>
+  ({
+    baslik: "Başlık",
+    maddeler,
+    gorsel,
+    ogretmenNotu: "Not.",
+    sureDk: 8,
+    ...ek,
+  }) satisfies Slayt;
+const sekilleri = (c: Cizim, en: number, boy: number, d: CizimDurumu) =>
+  cizimiYerlestir(c, { en, boy }, d).sekiller;
+const cizimleri = (s: Slayt, sira = 2, ders?: Slayt[]) =>
+  slaytGorseli(s, sira, ders).cizimler.map((c) => c.cizim);
+const tek = <T extends Cizim["tur"]>(s: Slayt, tur: T, sira = 2) => {
+  const l = cizimleri(s, sira);
+  expect(l.map((c) => c.tur)).toEqual([tur]);
+  return l[0] as Extract<Cizim, { tur: T }>;
+};
+const kesirMetni = (c: Extract<Cizim, { tur: "kesir" | "kesir_dogrusu" }>) =>
+  c.kesirler.map((k) => `${k.pay}/${k.payda}`).join(" ");
+
+describe("kesirler: parça sayısı ve biçim öneriden gelir", () => {
+  it.each([
+    ["Aynı büyüklükte iki pizza; biri üç, diğeri dört eş parçaya bölünmüş.", [3, 4], "pizza"],
+    ["Beş ve altı eş parçaya bölünmüş iki pizza.", [5, 6], "pizza"],
+    ["Biri ikiye, öteki sekize bölünmüş iki pizza.", [2, 8], "pizza"],
+    ["İki eşit çikolata modeli: biri 2 parçaya, biri 4 parçaya bölünmüş.", [2, 4], "serit"],
+  ])("%s", (oneri, paydalar, bicim) => {
+    const c = tek(slayt(oneri), "kesir");
+    expect(c.kesirler.map((k) => k.payda)).toEqual(paydalar);
+    expect(c.bicim).toBe(bicim);
+  });
+
+  it("dilimler: üçte bir ve dörtte bir ayrı açılarda, bütünleri aynı boyda", () => {
+    const c = tek(slayt("Yan yana iki pizza dilimi: biri üçte bir, biri dörtte bir."), "kesir");
+    expect([kesirMetni(c), c.bicim]).toEqual(["1/3 1/4", "dilim"]);
+    // One wedge each: its outline spans 120 and 90 degrees of circles of one size.
+    const butun = sekilleri(c, 900, 320, COZULMUS).flatMap((s) =>
+      s.t === "yol" && s.kapali && s.noktalar.length > 55
+        ? [Math.max(...s.noktalar.map((n) => n[0])) - Math.min(...s.noktalar.map((n) => n[0]))]
+        : [],
+    );
+    expect(butun).toHaveLength(2);
+    expect(butun[0]).toBeCloseTo(butun[1] ?? 0, 3);
+  });
+
+  it("boyanan ve eksik parçalar sayılır", () => {
+    expect(
+      kesirMetni(tek(slayt("Altı eş parçaya bölünüp beş parçası boyanmış şerit."), "kesir")),
+    ).toBe("5/6");
+    expect(kesirMetni(tek(slayt("Üç dilimi eksik sekiz dilimlik pizza."), "kesir"))).toBe("5/8");
+  });
+
+  it("“yarım ve çeyrek” kesirdir; maddedeki öteki kesirler çizime karışmaz", () => {
+    const s = slayt("Yan yana iki kesir modeli: yarım ve çeyrek.", ["1/3, 1/5'ten büyüktür."]);
+    expect(kesirMetni(tek(s, "kesir"))).toBe("1/2 1/4");
+  });
+
+  it("dilim sayısı kadar parça çizilir, sabit sekiz dilim yok", () => {
+    for (const [soz, n] of [
+      ["üç", 3],
+      ["beş", 5],
+      ["yedi", 7],
+    ] as const) {
+      const c = tek(slayt(`${soz} eş parçaya bölünmüş bir pizza.`), "kesir");
+      const parcalar = sekilleri(c, 900, 320, COZULMUS).filter(
+        (s) => s.t === "yol" && s.kapali && s.noktalar.length > 6 && s.noktalar.length < 60,
+      );
+      expect(parcalar).toHaveLength(n);
+    }
+  });
+
+  it("0 ile 1 arası: her kesir tam yerinde", () => {
+    const s = slayt("0 ile 1 arasında sayı doğrusu.", ["1/3, 2/5 ve 7/8 kesirlerini işaretle."]);
+    const c = tek(s, "kesir_dogrusu");
+    expect(kesirMetni(c)).toBe("1/3 2/5 7/8");
+    const sekiller = sekilleri(c, 900, 260, COZULMUS);
+    const x = (m: string) => {
+      const y = sekiller.find((q) => q.t === "yazi" && q.metin === m);
+      return y?.t === "yazi" ? y.x + y.w / 2 : NaN;
+    };
+    const [sifir, bir] = [x("0"), x("1")];
+    const noktalar = sekiller
+      .flatMap((q) => (q.t === "elips" ? [(q.x + q.w / 2 - sifir) / (bir - sifir)] : []))
+      .filter((v) => v > 0.01 && v < 0.99)
+      .sort((a, b) => a - b);
+    const tekil = noktalar.filter((v, i) => i === 0 || v - (noktalar[i - 1] ?? 0) > 1e-6);
+    [1 / 3, 2 / 5, 7 / 8].forEach((d, i) => expect(tekil[i]).toBeCloseTo(d, 4));
+  });
+
+  it("yalnız sayı doğrusu istenince yanına şerit çizilmez", () => {
+    const s = slayt("2/5, 1/2 ve 3/4 kesirlerini sayı doğrusu üzerinde gösteren çizim.");
+    expect(cizimleri(s).map((c) => c.tur)).toEqual(["kesir_dogrusu"]);
+  });
+
+  it("“zaman dilimi” pizza, “gölge” deniz değildir", () => {
+    expect(motifBul("Zaman dilimi gösteren çizim")).not.toContain("pizza");
+    expect(motifBul("Ağacın gölgesi")).not.toContain("deniz");
+  });
+});
+
+describe("nesneler: sayı, boy, renk ve yer", () => {
+  it("farklı uzunluklarda beş kalem: verilen uzunluklar oranıyla", () => {
+    const s = slayt("Farklı uzunluklarda beş kalem.", ["Kalemler 6, 8, 10, 12 ve 15 cm."]);
+    const c = tek(s, "nesneler");
+    expect(c.gruplar[0]?.boylar).toEqual([6, 8, 10, 12, 15]);
+    expect(c.birim).toBe("cm");
+  });
+  it("uzunluk yazmıyorsa örnek boylar; sayılar uyuşmazsa öğretmene söylenir", () => {
+    expect(tek(slayt("Farklı uzunluklarda dört kalem."), "nesneler").gruplar[0]).toMatchObject({
+      adet: 4,
+      farkliBoy: true,
+    });
+    const s = slayt("Farklı uzunluklarda beş kalem.", ["Kalemler 6, 8 ve 10 cm."]);
+    expect(slaytGorseli(s, 2).eksikler.join(" ")).toMatch(/5 nesne, maddelerde 3 uzunluk/);
+    expect(gorselDurumu(s, 2)).toBe("Kısmen uygulandı");
+  });
+  it("üç uzun, iki kısa: beş kalem", () => {
+    expect(tek(slayt("Üç uzun, iki kısa kalem."), "nesneler").gruplar[0]?.boylar).toEqual([
+      10, 10, 10, 6, 6,
+    ]);
+  });
+  it("renk ve sayı iki dilde aynı okunur", () => {
+    for (const o of [
+      "İki kırmızı elma ve üç yeşil elma.",
+      "Two red apples and three green apples.",
+    ])
+      expect(tek(slayt(o), "nesneler").gruplar.map((g) => [g.adet, g.nesne, g.renk])).toEqual([
+        [2, "elma", "kirmizi"],
+        [3, "elma", "yesil"],
+      ]);
+  });
+});
+
+describe("konum: nesne, ilişki ve sıra korunur", () => {
+  const konum = (o: string, maddeler?: string[], sira = 2) =>
+    tek(slayt(o, maddeler), "konum", sira).sahneler.map(
+      (k) => `${k.nesne} ${k.iliski} ${k.referans}`,
+    );
+  it.each([
+    ["A cat under the table.", ["kedi altinda masa"]],
+    [
+      "Üç küçük resim: top kutunun içinde, üstünde ve altında.",
+      ["top icinde kutu", "top ustunde kutu", "top altinda kutu"],
+    ],
+    [
+      "The cat in the box, on the box and behind the box.",
+      ["kedi icinde kutu", "kedi ustunde kutu", "kedi arkasinda kutu"],
+    ],
+    ["Köpek evin yanında, kedi kutuların arasında.", ["kopek yaninda ev", "kedi arasinda kutu"]],
+    ["Kutunun arkasında duran kırmızı bir elma.", ["elma arkasinda kutu"]],
+  ])("%s", (o, beklenen) => expect(konum(o)).toEqual(beklenen));
+
+  it("adı söylenmeyen nesneler için örnek konur ve söylenir (gerçek model önerisi)", () => {
+    const s = slayt("Masa üzerinde, altında ve yanında duran üç nesnenin çizimi.");
+    expect(tek(s, "konum", 0).sahneler.map((k) => k.iliski)).toEqual([
+      "ustunde",
+      "altinda",
+      "yaninda",
+    ]);
+    expect(gorselAciklamasi(s, 0)).toMatch(/örnek nesneler/);
+  });
+
+  it("çizimi olmayan hayvanın yerine başka hayvan konmaz", () => {
+    const s = slayt("Zürafa evin yanında, kedi kutunun içinde.");
+    expect(tek(s, "konum").sahneler.map((k) => k.nesne)).toEqual(["kedi"]);
+    expect(gorselAciklamasi(s, 2)).toMatch(/“zürafa” için hazır çizim yok/);
+    expect(cizimleri(slayt("A giraffe next to the house."))).toEqual([]);
+  });
+});
+
+describe("fen, Türkçe ve sosyal", () => {
+  it.each([
+    ["Güneş ortada, Dünya ve Ay'ın yörüngeleri.", "yorunge"],
+    ["Güneş tutulmasında sıralanış.", "gunes_tutulmasi"],
+    ["Ay tutulmasını gösteren şema.", "ay_tutulmasi"],
+    ["Ay'ın evrelerini gösteren sıra.", "ay_evreleri"],
+    ["Dünya üzerinde dönme oku, yanında gece ile gündüz.", "gece_gunduz"],
+  ])("%s", (o, durum) => expect(tek(slayt(o), "gok").durum).toBe(durum));
+
+  it("Ay büyürken sağdan, küçülürken soldan aydınlıktır; ilk dördün tam yarımdır", () => {
+    const alan = (k: number) => {
+      const n = ayIsigi(0, 0, 1, k);
+      const a = n.reduce((t, [x, y], i) => {
+        const [u, v] = n[(i + 1) % n.length] ?? [0, 0];
+        return t + x * v - u * y;
+      }, 0);
+      return Math.abs(a / 2) / Math.PI;
+    };
+    expect(alan(2)).toBeCloseTo(0.5, 2);
+    expect(alan(4)).toBeCloseTo(1, 1);
+    expect(alan(1)).toBeLessThan(alan(3));
+    expect(Math.max(...ayIsigi(0, 0, 1, 2).map((n) => n[0]))).toBeCloseTo(1, 5);
+    expect(Math.min(...ayIsigi(0, 0, 1, 6).map((n) => n[0]))).toBeCloseTo(-1, 5);
+  });
+
+  it("bitki ve hayvan hücresi; hayvan hücresinde duvar ve kloroplast yok", () => {
+    const c = tek(slayt("Bitki ve hayvan hücresini karşılaştıran etiketli çizim."), "hucre");
+    expect(c.hucreler).toBe("ikisi");
+    const hayvan = cizimAciklamasi(c).split("Hayvan hücresi:")[1] ?? "";
+    expect(hayvan).not.toMatch(/duvar|kloroplast/);
+  });
+
+  it("su döngüsü başa döner", () => {
+    const s = slayt("Buharlaşma, yoğuşma, yağış ve birikmenin oklarla bağlandığı çizim.");
+    const c = tek(s, "akis");
+    expect([c.dongu, c.adimlar.map((a) => a.ad)]).toEqual([
+      true,
+      ["Buharlaşma", "Yoğuşma", "Yağış", "Birikme"],
+    ]);
+  });
+
+  it("cümlenin parçaları cümledeki sırasıyla ve adlarıyla", () => {
+    const s = slayt("Özneyi ve yüklemi gösteren cümle.", [
+      "Cümle: Küçük kedi sütü içti.",
+      "Özne: Küçük kedi",
+      "Yüklem: içti",
+    ]);
+    expect(tek(s, "cumle").parcalar.map((p) => [p.metin, p.oge])).toEqual([
+      ["Küçük kedi", "Özne"],
+      ["sütü", null],
+      ["içti", "Yüklem"],
+    ]);
+  });
+
+  it("kuvvetler: aynı yöndeki iki kuvvet de çizilir, net kuvvet ayrıca sayılmaz", () => {
+    const c = tek(slayt("Kutuya sağa doğru 5 N ve 4 N iki kuvvet oku."), "kuvvet");
+    expect(c.kuvvetler.map((k) => [k.yon, k.buyukluk])).toEqual([
+      ["sag", 5],
+      ["sag", 4],
+    ]);
+    const s = slayt("Zıt yönlü iki kuvvet oku.", ["Sağa 10 N, sola 6 N.", "Net kuvvet sağa 4 N."]);
+    expect(tek(s, "kuvvet").kuvvetler).toHaveLength(2);
+  });
+
+  it("molekül: listede olmayan başka molekülle değiştirilmez", () => {
+    expect(tek(slayt("Oksijen ve su moleküllerinin modelleri."), "molekul").molekuller).toEqual([
+      "O2",
+      "H2O",
+    ]);
+    const s = slayt("Glikoz molekülünün modeli.", ["Su molekülü küçüktür."]);
+    expect(cizimleri(s)).toEqual([]);
+    expect(gorselAciklamasi(s, 2)).toMatch(/doğrulanmış modeli yok/);
+  });
+
+  it("harita, kesit ve piramit çizilmez, nedeni söylenir; yanıltan bir simge de konmaz", () => {
+    for (const o of [
+      "Kurtuluş Savaşı cephelerini gösteren harita.",
+      "Dünya'nın katmanlarını gösteren kesit.",
+      "Yönetim piramidi.",
+      "Kalbin bölümlerini gösteren çizim.",
+    ]) {
+      const g = slaytGorseli(slayt(o), 2);
+      expect([o, g.cizimler.length, g.motifler]).toEqual([o, 0, []]);
+      expect(gorselDurumu(slayt(o), 2)).toBe("Çizilemedi");
+      expect(gorselAciklamasi(slayt(o), 2)).toMatch(/doğrulanmış/);
+    }
+  });
+
+  it("çizilemeyen konunun kavramları varsa kavram haritası olur", () => {
+    const s = slayt("Kalbin bölümlerini gösteren çizim.", [
+      "Kulakçık: Kanı toplar.",
+      "Karıncık: Kanı pompalar.",
+    ]);
+    expect(tek(s, "kavram_haritasi").dallar.map((d) => d.ad)).toEqual(["Kulakçık", "Karıncık"]);
+    expect(gorselDurumu(s, 2)).toBe("Kısmen uygulandı");
+  });
+});
+
+describe("denetim: karşılanmayan sayı sessiz kalmaz", () => {
+  it("çizimde olmayan sayı öğretmene bildirilir", () => {
+    const s = slayt("Dört adımı gösteren akış şeması.", ["Isıt → Karıştır → Süz"]);
+    expect(slaytGorseli(s, 2).eksikler.join(" ")).toMatch(/Önerideki 4 sayısı/);
+  });
+  it("sayılar yerindeyse uyarı yok; İngilizce “on” on değildir", () => {
+    for (const o of ["A book on the table.", "Three books on the left, two books on the right."])
+      expect([o, slaytGorseli(slayt(o), 2).eksikler]).toEqual([o, []]);
+  });
+});
+
+// ---- What is closed stays closed ----
+
+const ORNEKLER: Cizim[] = [
+  {
+    tur: "kesir_dogrusu",
+    baslik: "Örnek",
+    kesirler: [
+      { pay: 1, payda: 3 },
+      { pay: 1, payda: 4 },
+    ],
+  },
+  {
+    tur: "nesneler",
+    baslik: "Örnek",
+    birim: "",
+    gruplar: [{ nesne: "elma", adet: 7, renk: "kirmizi", etiket: "7 kırmızı elma" }],
+  },
+  {
+    tur: "nesneler",
+    baslik: "Örnek",
+    birim: "cm",
+    gruplar: [{ nesne: "kalem", adet: 3, boylar: [9, 4, 6] }],
+  },
+  {
+    tur: "konum",
+    baslik: "Örnek",
+    sahneler: [{ nesne: "kedi", iliski: "altinda", referans: "masa", etiket: "under the table" }],
+  },
+  {
+    tur: "cumle",
+    baslik: "Örnek",
+    parcalar: [
+      { metin: "Ali", oge: "Özne" },
+      { metin: "koştu", oge: "Yüklem" },
+    ],
+  },
+  { tur: "gok", baslik: "Örnek", durum: "yorunge" },
+  { tur: "gok", baslik: "Örnek", durum: "ay_evreleri" },
+  { tur: "gok", baslik: "Örnek", durum: "gece_gunduz" },
+  { tur: "hucre", baslik: "Örnek", hucreler: "ikisi" },
+  { tur: "golge", baslik: "Örnek", kaynak: "El feneri", cisim: "Top", perde: "Duvar" },
+  { tur: "devre", baslik: "Örnek", anahtar: "acik" },
+  {
+    tur: "kuvvet",
+    baslik: "Örnek",
+    cisim: "Kutu",
+    birim: "N",
+    kuvvetler: [
+      { ad: "İtme", yon: "sag", buyukluk: 10 },
+      { ad: "Sürtünme", yon: "sol", buyukluk: 4 },
+    ],
+  },
+  { tur: "molekul", baslik: "Örnek", molekuller: ["H2O", "CO2"] },
+  {
+    tur: "kavram_haritasi",
+    baslik: "Örnek",
+    merkez: "Sözcük türleri",
+    dallar: [
+      { ad: "İsim", aciklama: "Varlık adı" },
+      { ad: "Fiil", aciklama: null },
+    ],
+  },
+  {
+    tur: "diyalog",
+    baslik: "Örnek",
+    satirlar: [
+      { kisi: "Ayşe", soz: "Merhaba!" },
+      { kisi: "Can", soz: "Nasılsın?" },
+    ],
+  },
+  {
+    tur: "tablo",
+    baslik: "Örnek",
+    basliklar: ["Şehir", "Yağış"],
+    satirlar: [["Rize", "2300"]],
+  },
+  {
+    tur: "kartlar",
+    baslik: "Örnek",
+    kartlar: [
+      { ust: "book", alt: "kitap", nesne: "kitap" },
+      { ust: "cat", alt: "kedi", nesne: "kedi" },
+    ],
+  },
+  {
+    tur: "geometri",
+    baslik: "Örnek",
+    birim: "cm",
+    sekiller: [
+      { sekil: "ucgen_yukseklik", olculer: [6, 4] },
+      { sekil: "aci", olculer: [60] },
+    ],
+  },
+];
+
+describe("yeni çizim türleri", () => {
+  it.each(ORNEKLER.map((c) => [`${c.tur} ${JSON.stringify(c).length}`, c] as const))(
+    "%s: şemadan, metinden ve ekrandan geçer",
+    (_ad, c) => {
+      expect(CizimSema.parse(c)).toEqual(c);
+      // The teacher's text form gives the same drawing back.
+      const geri = cizimOku(cizimMetni(c), c);
+      expect(geri && cizimAciklamasi(geri)).toBe(cizimAciklamasi(c));
+      for (const [en, boy] of [
+        [900, 300],
+        [420, 200],
+        [330, 420],
+      ] as const)
+        for (const d of [COZULMUS, SORULAN, YANITLANMIS, GIRIS])
+          for (const s of sekilleri(c, en, boy, d)) {
+            const sayilar = Object.values(s)
+              .flat(3)
+              .filter((x): x is number => typeof x === "number");
+            expect(sayilar.every(Number.isFinite)).toBe(true);
+          }
+    },
+  );
+
+  it("uygulama slaytında cevap ne ekranda ne erişilebilir adda", () => {
+    const gizli: Partial<Record<Cizim["tur"], RegExp>> = {
+      nesneler: /7/,
+      konum: /under/,
+      cumle: /Özne|Yüklem/,
+      gok: /Güneş|Dolunay|Gündüz/,
+      hucre: /Bitki|Kloroplast|duvarı/,
+      kuvvet: /Net|6 N/,
+      molekul: /Su \(|H₂O/,
+      devre: /yanıyor|yanmıyor/,
+    };
+    for (const c of ORNEKLER) {
+      const r = gizli[c.tur];
+      if (!r || (c.tur === "nesneler" && c.birim)) continue;
+      const { container } = render(<CizimSvg cizim={c} durum={SORULAN} />);
+      // Coordinates are numbers too, so only what can be read or heard is looked at.
+      const okunan = [
+        container.textContent,
+        ...[...container.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")),
+      ].join(" ");
+      expect([c.tur, r.test(okunan)]).toEqual([c.tur, false]);
+      expect(cevapAnahtari(c)).not.toBeNull();
+    }
+  });
+
+  it("modelin şeması katı: her alan zorunlu, fazlası yasak", () => {
+    const gez = (x: unknown): void => {
+      if (Array.isArray(x)) return x.forEach(gez);
+      if (!x || typeof x !== "object") return;
+      const o = x as Record<string, unknown>;
+      if (o["type"] === "object") {
+        expect(o["additionalProperties"]).toBe(false);
+        expect(o["required"]).toEqual(Object.keys(o["properties"] as object));
+      }
+      Object.values(o).forEach(gez);
+    };
+    gez(CIZIM_JSON_SEMASI);
+  });
+});
+
+describe("cevap erken görünmez", () => {
+  it("“Kalan kesir kaçtır?”: kesrin adı soru işareti, cevap öğretmende", () => {
+    const s = slayt("Üç dilimi eksik sekiz dilimlik pizza.", ["Kalan kesir kaçtır?"]);
+    const g = slaytGorseli(s, 3);
+    const c = g.cizimler[0]?.cizim as Cizim;
+    expect(cizimAciklamasi(c, durumla(SORULAN, g.secenek))).not.toContain("5/8");
+    expect(cevapAnahtari(c, false, true)).toContain("5/8");
+    expect(slaytDuzeni(s, 3).cevapVar).toBe(true);
+  });
+  it("“Kim öttü? Mavi kuş.” uygulamada cevaptır, yüzde durmaz", () => {
+    const [d] = [
+      slaytDuzeni(
+        slayt("Özne ve yüklemi gösteren cümle.", [
+          "Mavi kuş sabah öttü.",
+          "Kim öttü? Mavi kuş.",
+          "Ne yaptı? Öttü.",
+        ]),
+        3,
+      ),
+    ];
+    expect(d?.cevaplar).toEqual(["Kim öttü? Mavi kuş.", "Ne yaptı? Öttü."]);
+    expect(d?.maddeler).toEqual(["Mavi kuş sabah öttü."]);
+  });
+  it("çıkış sorusu net kuvveti soruyorsa son slaytta net kuvvet yazmaz", () => {
+    const s = slayt("İki kuvvet: sağa 5 N, sola 5 N.", ["Bilgi.", "Net kuvvet kaçtır?"]);
+    const g = slaytGorseli(s, 4);
+    expect(
+      cizimAciklamasi(g.cizimler[0]?.cizim as Cizim, durumla(COZULMUS, g.secenek)),
+    ).not.toMatch(/Net/);
+  });
+  it("tablodaki satır sorunun cevabıysa gösterilmez, öğretmene söylenir", () => {
+    const s = (gercek["gok"] as Slayt[])[3] as Slayt;
+    const g = slaytGorseli({ ...s, ogretmenNotu: "" }, 3);
+    expect(cizimAciklamasi(g.cizimler[0]?.cizim as Cizim)).not.toMatch(/Bir gün|Bir yıl/);
+    expect(g.eksikler.join(" ")).toMatch(/Bir gün/);
+  });
+  it("1. slaytta sonuç kapalıdır", () => {
+    const s = slayt("1/3 ve 1/4 boyalı iki pizza.");
+    const d = slaytDuzeni(s, 0);
+    expect(d.cizimler).toHaveLength(1);
+    expect(cizimAciklamasi(d.cizimler[0] as Cizim, varsayilanDurum(d))).not.toMatch(/[<>]/);
+  });
+});
+
+describe("eski kayıtlar ve öğretmenin kararı", () => {
+  const oneri = "Farklı uzunluklarda beş kalem.";
+  it("boş bırakılmış eski çizim kendiliğinden değişmez", () => {
+    expect(cizimleri(slayt(oneri, undefined, { cizim: null }))).toEqual([]);
+  });
+  it("kaldırılan ve elle düzenlenen görsel olduğu gibi kalır", () => {
+    expect(cizimleri(slayt(oneri, undefined, { gorselTercihi: "kapali" }))).toEqual([]);
+    const elle: Cizim = { tur: "gok", baslik: "Örnek", durum: "yorunge" };
+    const s = slayt(oneri, undefined, { cizim: elle, gorselTercihi: "elle" });
+    expect(cizimleri(s)).toEqual([elle]);
+    expect(gorselDurumu(s, 2)).toBe("Siz düzenlediniz");
+  });
+  it("öneriye uyan plan çizimi kullanılır, uymayan yerini öneriye bırakır", () => {
+    const uyan: Cizim = {
+      tur: "kesir",
+      baslik: "Planın başlığı",
+      kesirler: [
+        { pay: 1, payda: 3 },
+        { pay: 1, payda: 4 },
+      ],
+    };
+    const o = "1/3 ve 1/4 boyalı iki pizza.";
+    expect(tek(slayt(o, undefined, { cizim: uyan }), "kesir").baslik).toBe("Planın başlığı");
+    const uymayan: Cizim = { ...uyan, kesirler: [{ pay: 1, payda: 8 }] };
+    const s = slayt(o, undefined, { cizim: uymayan });
+    expect(kesirMetni(tek(s, "kesir"))).toBe("1/3 1/4");
+    expect(gorselAciklamasi(s, 2)).toMatch(/öneriye göre yeniden çizildi/);
+  });
+});
+
+describe("gerçek modelin yazdığı sekiz ders", () => {
+  const dersler = Object.entries(gercek as unknown as Record<string, Slayt[]>).map(
+    ([ad, l]) => [ad, l.map((s) => ({ ...s, ogretmenNotu: "Not." }))] as const,
+  );
+  const BEKLENEN: Record<string, string[]> = {
+    kesir: ["kesir", "kesir", "kesir", "kesir", "kesir"],
+    ortalama: [
+      "",
+      "sayi_dagilimi",
+      "sayi_dagilimi",
+      "sayi_dagilimi sayi_dagilimi",
+      "karsilastirma",
+    ],
+    su: ["", "akis", "akis", "akis", "akis"],
+    gok: ["gok", "gok", "gok", "karsilastirma", "gok"],
+    turkce: ["kartlar", "karsilastirma", "cumle", "cumle", "cumle"],
+    kurtulus: ["zaman", "zaman", "zaman", "zaman", "zaman"],
+    ingilizce: ["konum", "konum", "konum", "karsilastirma", "konum"],
+    hucre: ["hucre", "hucre", "karsilastirma", "karsilastirma", "karsilastirma"],
+  };
+  it.each(dersler)("%s: her slaytta beklenen tür", (ad, ders) => {
+    expect(
+      ders.map((s, i) =>
+        cizimleri(s, i, ders)
+          .map((c) => c.tur)
+          .join(" "),
+      ),
+    ).toEqual(BEKLENEN[ad]);
+  });
+  it("sıralama cevabı yıllara göredir; aynı yılın sırası dersten alınır", () => {
+    const ders = dersler.find(([ad]) => ad === "kurtulus")?.[1] ?? [];
+    const c = cizimleri(ders[3] as Slayt, 3, ders)[0];
+    expect(c?.tur === "zaman" && c.olaylar.map((o) => o.olay)).toEqual([
+      "Amasya Genelgesi",
+      "Sivas Kongresi",
+      "TBMM açılışı",
+      "Büyük Taarruz",
+    ]);
+  });
+  it("modelin “Yok” notu sınıfa yazılmaz", () => {
+    const ders = dersler.find(([ad]) => ad === "su")?.[1] ?? [];
+    for (const [i, s] of ders.entries())
+      expect(cizimleri(s, i, ders).map((c) => c.not ?? null)).not.toContain("Yok");
+  });
+});
