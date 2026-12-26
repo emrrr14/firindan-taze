@@ -1211,7 +1211,7 @@ function kartlar(b: Baglam): Okunan | null {
 }
 
 function kavramHaritasi(b: Baglam): Okunan | null {
-  if (!/(?:kavram|zihin) harita/u.test(b.o)) return null;
+  if (!/(?:kavram|zihin|özet) harita/u.test(b.o)) return null;
   const l = ikililer(b.maddeler).slice(0, 5);
   const dizi =
     /:\s*(.+)$/u
@@ -1376,7 +1376,7 @@ function tablo(b: Baglam): Okunan | null {
 /** A map needs borders and data the app does not have. */
 function harita(b: Baglam): Okunan | null {
   if (
-    /(?:kavram|zihin|hazine) harita/u.test(b.o) ||
+    /(?:kavram|zihin|özet|hazine) harita/u.test(b.o) ||
     !/harita(?:sı|da|lar)|harita üzerinde|(?:gösteren|gösterir)\s+(?:bir\s+)?harita/u.test(b.o)
   )
     return null;

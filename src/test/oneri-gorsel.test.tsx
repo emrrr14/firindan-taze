@@ -818,3 +818,82 @@ describe("nesneleri saymanın göstermediği durumlar (canlıda çıkan 7. sın�
     expect(sor("Kaç top var?")).toBe("2 top");
   });
 });
+
+describe("canlı -13 planlarında kalan kusurlar", () => {
+  const kartlar: Cizim = {
+    tur: "kartlar",
+    baslik: "Problemler",
+    kartlar: [
+      { ust: "125 + 78", alt: "kitap sayısı", nesne: "kitap" },
+      { ust: "250 - 96", alt: "kalan para", nesne: "anahtar" },
+    ],
+  };
+  const problemler = ["125 kitap geldi, sonra 78 kitap daha geldi. Toplam kaç kitap oldu?"];
+
+  it("uygulama kartları yapılacak işlemi sınıfa göstermez, öğretmene söyler", () => {
+    const s = slayt("Üçlü problem kartı.", problemler, { cizim: kartlar });
+    expect(cizimleri(s, 3).map((c) => c.tur)).not.toContain("kartlar");
+    expect(gorselAciklamasi(s, 3)).toMatch(/işlemler sorunun cevabını verdiği.*125 \+ 78/);
+    const acik = slayt("Üçlü problem kartı.", ["125 + 78 ve 250 - 96 işlemlerini yap."], {
+      cizim: kartlar,
+    });
+    expect(cizimleri(acik, 3).map((c) => c.tur)).toEqual(["kartlar"]);
+  });
+
+  it("slaytta adı geçmeyen nesnenin resmi karta konmaz", () => {
+    const c = tek(slayt("Üçlü problem kartı.", problemler, { cizim: kartlar }), "kartlar");
+    expect(c.kartlar.map((k) => k.nesne ?? null)).toEqual(["kitap", null]);
+  });
+
+  it("özet haritası coğrafi harita sayılmaz; planın haritası varsa dallar sorulmaz", () => {
+    const cizim: Cizim = {
+      tur: "kavram_haritasi",
+      baslik: "Özet",
+      merkez: "sözün ezgisi",
+      dallar: [
+        { ad: "ezgi", aciklama: "ses düzeni" },
+        { ad: "ahenk", aciklama: "uyum" },
+      ],
+    };
+    for (const oneri of [
+      "Ezgi, ahenk ve türküyü merkeze alan kısa özet haritası.",
+      "Ezgi ile ahenk arasındaki ilişkiyi gösteren kavram haritası.",
+    ]) {
+      const s = slayt(oneri, ["Ezgi, sözün ses düzenidir."], { cizim });
+      expect(cizimleri(s, 4).map((c) => c.tur)).toEqual(["kavram_haritasi"]);
+      expect(gorselAciklamasi(s, 4) ?? "").not.toMatch(/Harita çizilmedi|Haritanın dalları/);
+    }
+    expect(gorselAciklamasi(slayt("Türkiye haritasında bölgeler."), 2)).toMatch(/Harita/);
+  });
+
+  it("beş dallı haritada uzun sözcük bölünmez (7. sınıf Fen, 5. slayt)", () => {
+    const dal = (ad: string, aciklama: string) => ({ ad, aciklama });
+    const s: Slayt = {
+      ...slayt("İş, kinetik ve potansiyel enerjiyi birbirine bağlayan üç kutulu özet şeması.", [
+        "Fiziksel anlamda iş, kuvvet ve yer değiştirme birlikte olduğunda yapılır.",
+        "Kinetik enerji hareketle, potansiyel enerji yükseklikle ilişkilidir.",
+        "Aynı kuvvetle daha uzun yol alındığında yapılan iş neden değişir?",
+      ]),
+      baslik: "Bugün iş ve enerji için ne söyleyebilirsin?",
+      cizim: {
+        tur: "kavram_haritasi",
+        baslik: "İş ve enerji",
+        merkez: "iş",
+        dallar: [
+          dal("kuvvet", "hareket başlatır"),
+          dal("yer değiştirme", "işi belirler"),
+          dal("enerji", "aktarılır"),
+          dal("kinetik enerji", "hareketle ilgilidir"),
+          dal("potansiyel enerji", "yükseklikle ilgilidir"),
+        ],
+      },
+    };
+    const d = slaytDuzeni(s, 4);
+    expect(d.cizimler.map((c) => c.tur)).toEqual(["kavram_haritasi"]);
+    const b = d.bolgeler.find((x) => x.t === "cizim");
+    if (b?.t !== "cizim") throw new Error("çizim yok");
+    const yazilar = JSON.stringify(sekilleri(b.cizim, b.kutu.w, b.kutu.h, varsayilanDurum(d)));
+    expect(yazilar).toContain("değiştirme");
+    expect(yazilar).not.toMatch(/\p{L}-"/u);
+  });
+});

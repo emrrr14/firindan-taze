@@ -1988,9 +1988,11 @@ function kavramHaritasi(c: Tur<"kavram_haritasi">, a: Alan, d: CizimDurumu): Sek
   const s: Sekil[] = [];
   const dal = (b: (typeof c.dallar)[number], x: number, y: number, w: number, h: number) => {
     const ac = b.aciklama && !kapali(d) ? b.aciklama : "";
+    // Five narrow boxes: a long word gets the room of the margin instead of being cut.
+    const pay = n > 4 ? 3 : 8;
     s.push(
       kutu(x, y, w, h, RENK.beyaz, RENK.cizgi),
-      yazi(b.ad, x + 8, y + 4, w - 16, ac ? h * 0.44 : h - 8, {
+      yazi(b.ad, x + pay, y + 4, w - 2 * pay, ac ? h * 0.44 : h - 8, {
         buyuk: 27,
         kucuk: 15,
         kalin: true,
@@ -1999,7 +2001,7 @@ function kavramHaritasi(c: Tur<"kavram_haritasi">, a: Alan, d: CizimDurumu): Sek
       }),
       ...(ac
         ? [
-            yazi(ac, x + 8, y + h * 0.46, w - 16, h * 0.5, {
+            yazi(ac, x + pay, y + h * 0.46, w - 2 * pay, h * 0.5, {
               buyuk: 23,
               kucuk: 14,
               grup: "dal-not",
