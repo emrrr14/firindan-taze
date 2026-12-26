@@ -458,6 +458,17 @@ function celiskiBul(c: Cizim, s: Slayt): Celiski | null {
     };
     return { cizimde: fark(c.degerler, yakin), metinde: fark(yakin, c.degerler), birim: null };
   }
+  if (c.tur === "sutun") {
+    // Columns of totals the text never gives are an invented (or given away) result.
+    const metinde = [
+      ...s.maddeler.join("\n").matchAll(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g),
+    ];
+    const verilen = new Set(metinde.map((m) => sayiOku(m[0])));
+    const fazla = c.ogeler.map((o) => o.deger).filter((d) => !verilen.has(d));
+    return verilen.size >= 2 && fazla.length > 0
+      ? { cizimde: fazla, metinde: [], birim: null }
+      : null;
+  }
   if (c.tur === "kesir") {
     const k = kesirleri([...s.maddeler, s.baslik].join("\n"));
     const ayni = (x: Kesir) => k.some((y) => y.pay === x.pay && y.payda === x.payda);
@@ -469,11 +480,23 @@ function celiskiBul(c: Cizim, s: Slayt): Celiski | null {
 }
 
 /**
+ * What a practice slide asks for is calculated even when an older plan's data does not say so:
+ * otherwise "Cevabı göster" and the answer key would leave the mean or the median out.
+ */
+function sorulaniEkle(c: Cizim, s: Slayt, sira: number): Cizim {
+  if (c.tur !== "sayi_dagilimi" || sira !== 3) return c;
+  const metin = kucult(s.maddeler.join("\n"));
+  const ortalama = c.ortalama || /ortalama/u.test(metin);
+  const ortanca = c.ortanca || /ortanca/u.test(metin);
+  return ortalama === c.ortalama && ortanca === c.ortanca ? c : { ...c, ortalama, ortanca };
+}
+
+/**
  * On a practice slide a number line of the given data would show the order the students are
  * asked to find; the same data becomes cards.
  */
-function kartaCevir(c: Cizim, s: Slayt, sira: number): Cizim {
-  if (c.tur !== "sayi_dogrusu" || sira !== 3) return c;
+function kartaCevir(c: Cizim, s: Slayt): Cizim {
+  if (c.tur !== "sayi_dogrusu" || /sayı doğru/u.test(kucult(s.gorsel))) return c;
   const metin = kucult(metinleri(s));
   const g = veriGruplari(s.maddeler).find((x) => imza(x.degerler) === imza(c.degerler));
   if (!g || !/ortalama|ortanca|sırala/u.test(metin)) return c;
@@ -507,8 +530,14 @@ function secenekleri(s: Slayt, sira: number): CizimSecenegi {
   };
 }
 
+/** The model sometimes fills the note with talk about the form itself; the class never reads it. */
+const FORM_DILI =
+  /şema|bu alan|alan(?:ı|ına)? (?:boş|doldur|kullan)|json|null|kullanılacaktır|yer tutucu/iu;
+const notuAyikla = (c: Cizim): Cizim => (c.not && FORM_DILI.test(c.not) ? { ...c, not: null } : c);
+
 function coz(s: Slayt, sira: number): SlaytGorseli {
-  const g = cizimleriCoz(s, sira);
+  const ham = cizimleriCoz(s, sira);
+  const g = { ...ham, cizimler: ham.cizimler.map((c) => ({ ...c, cizim: notuAyikla(c.cizim) })) };
   const motifli = g.cizimler.length === 0 && (g.kaynak === "yok" || g.kaynak === "metin");
   return {
     ...g,
@@ -539,7 +568,7 @@ function cizimleriCoz(
 
   const turetilen = metindenCiz(s);
   if (s.cizim) {
-    const c = kartaCevir(s.cizim, s, sira);
+    const c = sorulaniEkle(kartaCevir(s.cizim, s), s, sira);
     const celiski = celiskiBul(c, s);
     if (!celiski) {
       // The plan holds one drawing; a second set in the lines gets its own.
