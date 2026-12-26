@@ -4,7 +4,7 @@ import type { CizimDurumu } from "./cizim-durum";
 import { CIZIM_ADLARI, type Cizim, type CizimTuru, type Simge } from "./cizim-schema";
 import { motifBul, motifMetni, motifSozu, type MotifAdi } from "./gorsel-motif";
 import { sayiGruplari, sayiOku, type SayiGrubu } from "./ifade-denetimi";
-import { ingilizceYerler, konumEtiketi, oneriyiOku, type Okunan } from "./oneri-oku";
+import { durumAnlatir, ingilizceYerler, konumEtiketi, oneriyiOku, type Okunan } from "./oneri-oku";
 import { kesirOku, soylenenSayilar } from "./oneri-sozluk";
 import type { Slayt } from "./plan-schema";
 
@@ -734,6 +734,14 @@ function planCizimi(s: Slayt, ders: readonly Slayt[] = DERSSIZ): Cizim | null {
     );
     if (!c.degerler.some((d) => metinde.has(d))) return null;
   }
+  // Equal things side by side do not show the motion or the height the suggestion is about.
+  if (
+    c?.tur === "nesneler" &&
+    durumAnlatir(s.gorsel) &&
+    !c.gruplar.some((g) => g.boylar?.length || g.farkliBoy)
+  ) {
+    return null;
+  }
   return c;
 }
 const kirpAd = (m: string) => (m.length > 48 ? `${m.slice(0, 47).trimEnd()}…` : m);
@@ -1001,6 +1009,8 @@ function istenenler(s: Slayt, sira: number, ders: readonly Slayt[]) {
         x.cizim?.tur === "akis" &&
         bulunan?.tur === "akis" &&
         bulunan.adimlar.length > x.cizim.adimlar.length;
+      // Things left out for a reason are not replaced by other things of the lesson.
+      if (x.tur === "nesneler" && !x.cizim && x.eksik) continue;
       if (x.desteksiz || (x.cizim && !(x.tur === "golge" && bulunan) && !tam)) continue;
       if (bulunan) {
         x.cizim = { ...bulunan, baslik: "" };

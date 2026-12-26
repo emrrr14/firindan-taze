@@ -9,6 +9,7 @@ import { CIZIM_JSON_SEMASI, CizimSema, type Cizim } from "@/lib/cizim-schema";
 import { cizimiYerlestir } from "@/lib/cizim-yerlesim";
 import { gorselAciklamasi, gorselDurumu, slaytGorseli } from "@/lib/gorsel-cozum";
 import { motifBul } from "@/lib/gorsel-motif";
+import { cevapNotu } from "@/lib/plan-blocks";
 import { konusmaciNotu } from "@/lib/pptx";
 import type { Slayt } from "@/lib/plan-schema";
 import { suAsamalari } from "@/lib/su-dongusu";
@@ -756,5 +757,64 @@ describe("adım numaralarından oluşan sayı doğrusu", () => {
     });
     for (const s of [maddede, oneride, kesirli])
       expect(cizimleri(s).map((c) => c.tur)).toEqual(["sayi_dogrusu"]);
+  });
+});
+
+describe("nesneleri saymanın göstermediği durumlar (canlıda çıkan 7. sınıf Fen planı)", () => {
+  const tablo: Cizim = {
+    tur: "karsilastirma",
+    baslik: "Enerji türleri",
+    sol: "Kinetik",
+    sag: "Potansiyel",
+    satirlar: [{ ozellik: "Neye bağlı", sol: "Hareket", sag: "Konum" }],
+  };
+  const toplar: Cizim = {
+    tur: "nesneler",
+    baslik: "Toplar",
+    birim: "",
+    gruplar: [{ nesne: "top", adet: 3 }],
+  };
+
+  it.each([
+    "Yana doğru itilen 2 aynı kutu; biri hareket eden, diğeri yerinde duran.",
+    "Yan yana 3 hareket eden top ve 3 yüksekte duran top.",
+    "Yukarıda 2 top ve aşağıda 3 salıncak; biri hareketli, biri durgun.",
+  ])("%s", (oneri) => {
+    for (const sira of [0, 2, 3, 4]) {
+      for (const cizim of [undefined, toplar]) {
+        const s = slayt(oneri, ["Hareket eden cismin kinetik enerjisi vardır."], {
+          ...(cizim ? { cizim } : {}),
+        });
+        expect(cizimleri(s, sira)).toEqual([]);
+        expect(gorselDurumu(s, sira)).toBe("Çizilemedi");
+        expect(gorselAciklamasi(s, sira)).toMatch(/hareketi ya da yüksekliği/);
+      }
+      // The plan's own table says what the balls could not.
+      const s = slayt(oneri, ["Hareket eden cismin kinetik enerjisi vardır."], { cizim: tablo });
+      expect(cizimleri(s, sira).map((c) => c.tur)).toEqual(["karsilastirma"]);
+      expect(gorselDurumu(s, sira)).toBe("Kısmen uygulandı");
+    }
+  });
+
+  it("saymak için verilen nesneler çizilmeye devam eder", () => {
+    for (const oneri of [
+      "Yukarıda 3 elma, aşağıda 2 elma.",
+      "Kişi başına düşen 3 elma.",
+      "Masada duran 5 kalem.",
+    ])
+      expect([oneri, cizimleri(slayt(oneri)).map((c) => c.tur)]).toEqual([oneri, ["nesneler"]]);
+  });
+
+  it("“iki farklı konumda” yer edatı sorusu sayılmaz", () => {
+    const s = slayt("Aynı kutu; biri 2 metre, diğeri 4 metre ileride iki farklı konumda.", [
+      "Yol uzarsa yapılan iş artar.",
+    ]);
+    expect(gorselAciklamasi(s, 1) ?? "").not.toMatch(/masanın altında/);
+  });
+
+  it("adet yalnızca adet sorulduğunda cevaptır", () => {
+    const sor = (madde: string) => cevapNotu(slayt("Yan yana 2 top.", [madde]), 3);
+    expect(sor("Bu toplar hangi enerjiye sahiptir?")).toBeNull();
+    expect(sor("Kaç top var?")).toBe("2 top");
   });
 });

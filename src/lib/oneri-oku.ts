@@ -268,6 +268,14 @@ function sayilanlar(metin: string): Sayilan[] {
 const FARKLI_BOY =
   /farklı\s+(?:uzunlu|boy|yüksekli)|(?:uzunlu\p{L}*|boy\p{L}*)\s+farklı|kısadan uzuna|uzundan kısaya|boy sırası|different lengths?/u;
 
+/**
+ * Motion, speed and height that rows of the same thing cannot show: "3 hareket eden top ve 3
+ * yüksekte duran top" drawn as six balls says the two are alike.
+ */
+const DURUM =
+  /(?<!\p{L})(?:hareketli|hareketsiz|hareket (?:ed|hâlinde|halinde)\p{L}*|itilen|çekilen|yuvarlanan|(?<!başına |payına )düşen|fırlat\p{L}+|salınan|zıplayan|sıçrayan|hızlı|hızlanan|yavaş|yavaşlayan|durgun|yerinde duran|yüksekte\p{L}*|havada\p{L}*)(?!\p{L})/u;
+export const durumAnlatir = (oneri: string) => DURUM.test(kucult(oneri));
+
 function nesneler(b: Baglam): Okunan | null {
   if (
     /kart(?!al)|veri|tablo|grafi|sütun|çizelge|şema|döngü|devre|gölge|hücre|haritası|karşılaştırma/u.test(
@@ -362,6 +370,14 @@ function nesneler(b: Baglam): Okunan | null {
             : undefined,
       };
     }
+  }
+  if (durumAnlatir(b.o)) {
+    return {
+      tur: "nesneler",
+      cizim: null,
+      eksik:
+        "Öneri hareketi ya da yüksekliği anlatıyor; yan yana duran nesneler bunu göstermez, bu yüzden çizilmedi. Karşılaştırma tablosu ya da akış önerirseniz çizilir.",
+    };
   }
   return {
     tur: "nesneler",
@@ -619,7 +635,8 @@ function konum(b: Baglam): Okunan | null {
   if (cizilemeyen && oneride.length === 0) {
     return { tur: "konum", cizim: null, desteksiz: true, eksik: cizilemeyen };
   }
-  const sorulan = /edat|preposition|yer bildiren|konum|nerede|where/u.test(b.o);
+  // "İki farklı konumda", "konum enerjisi": a word of the lesson, not a question of place.
+  const sorulan = /edat|preposition|yer bildiren|konum(?!da|\s+enerji)|nerede|where/u.test(b.o);
   const maddede = oneride.length > 0 ? [] : konumlar(b.maddeler.join("\n")).sahneler;
   let l = oneride.length > 0 ? oneride : sorulan || new RegExp(NESNE, "u").test(b.o) ? maddede : [];
   let varsayilan = false;

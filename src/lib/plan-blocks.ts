@@ -386,12 +386,21 @@ function dogruSira(c: Cizim): string | null {
   return null;
 }
 
+const ADET_SORUSU =
+  /(?<!\p{L})(?:kaç|say(?:ın|alım|ınız|ısı|ıları)?(?!\p{L})|topla(?:m\p{L}*|yın|yalım|rsak|rsan)?(?!\p{L})|fazla|eksik|kalan|kalır|eşit|paylaş|çıkar|çok|az(?!\p{L})|how many|count)/u;
+/** How many things there are answers a question only where the slide asks how many. */
+const adetCevapDegil = (c: Cizim, s: Slayt) =>
+  c.tur === "nesneler" &&
+  !c.gruplar.some((g) => g.boylar?.length || g.farkliBoy) &&
+  !ADET_SORUSU.test([s.baslik, ...s.maddeler].join("\n").toLocaleLowerCase("tr"));
+
 /** The calculated answers of a practice slide; with two sets, each under its own name. */
 export function cevapNotu(slayt: Slayt, sira: number, ders?: readonly Slayt[]): string | null {
   const d = slaytDuzeni(slayt, sira, ders);
   if (!d.cevapsiz) return null;
   const { siralat, adSor } = slaytGorseli(slayt, sira, ders).secenek;
   const cevaplar = d.cizimler.flatMap((c) => {
+    if (adetCevapDegil(c, slayt)) return [];
     const a = cevapAnahtari(c, siralat, adSor) ?? (siralat ? dogruSira(c) : null);
     return a ? [d.cizimler.length > 1 && c.baslik ? `${c.baslik}: ${a}` : a] : [];
   });
