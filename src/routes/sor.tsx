@@ -10,6 +10,7 @@ import { Firinda } from "@/components/Firinda";
 import { HataKutusu } from "@/components/HataKutusu";
 import { IpucuYolu } from "@/components/IpucuYolu";
 import { Kurabiye } from "@/components/Kurabiye";
+import { RehberGorseli } from "@/components/RehberGorseli";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,9 +30,11 @@ import { kisiselVeriVar } from "@/lib/kisisel-veri";
 import { dersAnahtari, dersSatiri, serbestMi, useDers } from "@/lib/lesson-context";
 import { matematikYaz } from "@/lib/matematik-yazi";
 import { ogrenciSohbeti } from "@/lib/ogrenci-sohbeti.functions";
+import { sohbetPozu, type Poz } from "@/lib/rehber";
 import { sinyalKaydet } from "@/lib/sinyaller";
 import { SohbetKayitSema, yanitiEkle, type Satir } from "@/lib/sohbet-kayit";
 import { useIstek } from "@/lib/use-istek";
+import { useGecikmeli, useRehber } from "@/lib/use-rehber";
 import { useOturumTaslagi } from "@/lib/use-taslak";
 
 const BASLIK = "Öğrenci sohbeti | Fırından Taze";
@@ -72,10 +75,23 @@ function sohbetOku(anahtar: string): { satirlar: Satir[]; hata: HataKodu | null 
 const CIP =
   "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-yumusak-cizgi bg-yumusak px-4 py-2 text-left text-[16px] text-kabuk transition-colors hover:bg-beyaz disabled:cursor-not-allowed disabled:border-cizgi disabled:bg-pasif";
 
-function AsistanBalonu({ children }: { children: ReactNode }) {
+const AVATAR = "w-11 sm:w-12";
+
+/**
+ * The assistant's side of the chat. The guide sits only beside the newest turn; the earlier
+ * ones keep its width empty, so every reply starts on the same line.
+ */
+function AsistanBalonu({ poz, children }: { poz: Poz | null; children: ReactNode }) {
+  const { gorunur } = useRehber();
   return (
-    <div className="belir grid max-w-[96%] grid-cols-[auto_minmax(0,1fr)] gap-2.5 sm:max-w-[88%]">
-      <Kurabiye ince boyut={30} durum="pisti" className="mt-2" />
+    <div className="belir grid max-w-[98%] grid-cols-[auto_minmax(0,1fr)] gap-2 sm:max-w-[90%] sm:gap-2.5">
+      {!gorunur ? (
+        <Kurabiye ince boyut={30} durum="pisti" className="mt-2" />
+      ) : poz ? (
+        <RehberGorseli poz={poz} golge={false} className={AVATAR} />
+      ) : (
+        <span aria-hidden="true" className={AVATAR} />
+      )}
       <div className="min-w-0">{children}</div>
     </div>
   );
@@ -232,6 +248,12 @@ function SorSayfasi() {
   const yanitsiz = okundu && !mesgul && satirlar[sonSira]?.rol === "ogrenci";
   const gosterilenHata = hata ?? (yanitsiz ? (kayitliHata ?? "hata") : null);
 
+  // One guide on the page: beside the wait once it is worth showing, else beside the error,
+  // else beside the last reply. A safety message is left alone.
+  const beklemede = useGecikmeli(bekleniyor);
+  const sonYanit = satirlar.reduce((son, s, i) => (s.rol === "asistan" ? i : son), -1);
+  const rehberSatiri = beklemede || gosterilenHata ? -1 : sonYanit;
+
   return (
     <div className="mx-auto w-full max-w-[760px]">
       <p className="text-[15px] text-ikincil">Öğrenci için</p>
@@ -252,9 +274,9 @@ function SorSayfasi() {
             className="mt-6 flex min-h-[120px] flex-col gap-5"
           >
             {okundu && satirlar.length === 0 ? (
-              <AsistanBalonu>
+              <AsistanBalonu poz="selam">
                 <div className={ASISTAN_KUTU}>
-                  <p>Merhaba! Bu derste takıldığın yeri birlikte çözelim.</p>
+                  <p>Nerede takıldın? Birlikte bakalım.</p>
                   <p className="mt-2">
                     Alıştırma sorularında cevabı ben söylemem; ipuçlarıyla sen bulursun.
                   </p>
@@ -297,7 +319,7 @@ function SorSayfasi() {
                   </div>
                 </div>
               ) : (
-                <AsistanBalonu key={i}>
+                <AsistanBalonu key={i} poz={i === rehberSatiri ? sohbetPozu(s.yanit.tur) : null}>
                   <div className={ASISTAN_KUTU}>
                     <span className="sr-only">{ASISTAN_ADI}</span>
                     <YanitTuru tur={s.yanit.tur} />
@@ -339,18 +361,22 @@ function SorSayfasi() {
             )}
 
             {bekleniyor ? (
-              <AsistanBalonu>
+              <AsistanBalonu poz={beklemede ? "dusun" : sonYanit === -1 ? "selam" : null}>
                 <div className={ASISTAN_KUTU}>
                   <Firinda mesaj="Düşünüyorum…" />
                 </div>
               </AsistanBalonu>
             ) : null}
 
-            <HataKutusu
-              hata={gosterilenHata}
-              mesgul={mesgul}
-              onYeniden={() => void yanitIste(satirRef.current)}
-            />
+            {gosterilenHata ? (
+              <AsistanBalonu poz="dusun">
+                <HataKutusu
+                  hata={gosterilenHata}
+                  mesgul={mesgul}
+                  onYeniden={() => void yanitIste(satirRef.current)}
+                />
+              </AsistanBalonu>
+            ) : null}
           </div>
 
           <form

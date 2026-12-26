@@ -95,7 +95,18 @@ function useTepsiDurumu(ders: Ders | null): Durum {
   };
 }
 
-export function Tepsi({ ders, hazir }: { ders: Ders | null; hazir: boolean }) {
+export type TepsiYolu = (typeof GOZLER)[number]["yol"];
+
+export function Tepsi({
+  ders,
+  hazir,
+  onUzerinde,
+}: {
+  ders: Ders | null;
+  hazir: boolean;
+  /** The tool under the pointer or the keyboard focus; null when neither is on the tray. */
+  onUzerinde?: (yol: TepsiYolu | null) => void;
+}) {
   const durum = useTepsiDurumu(ders);
 
   const gozDurumu = (
@@ -121,7 +132,13 @@ export function Tepsi({ ders, hazir }: { ders: Ders | null; hazir: boolean }) {
   return (
     <div>
       <div role="group" aria-label="Araçlar" className="tepsi">
-        <ul className="tepsi-gozler">
+        <ul
+          className="tepsi-gozler"
+          onMouseLeave={() => onUzerinde?.(null)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) onUzerinde?.(null);
+          }}
+        >
           {GOZLER.map((g, i) => {
             const { pisti, rozet, sinyal } = gozDurumu(g.yol);
             const icerik: ReactNode = (
@@ -164,7 +181,12 @@ export function Tepsi({ ders, hazir }: { ders: Ders | null; hazir: boolean }) {
             return (
               <li key={g.yol} className="tepsi-hucre">
                 {ders ? (
-                  <Link to={g.yol} className="tepsi-goz">
+                  <Link
+                    to={g.yol}
+                    className="tepsi-goz"
+                    onMouseEnter={() => onUzerinde?.(g.yol)}
+                    onFocus={() => onUzerinde?.(g.yol)}
+                  >
                     {icerik}
                   </Link>
                 ) : (

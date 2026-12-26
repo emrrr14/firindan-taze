@@ -15,6 +15,8 @@ import { Firinda } from "@/components/Firinda";
 import { HataKutusu } from "@/components/HataKutusu";
 import { Kirintilar } from "@/components/Kirintilar";
 import { EtkinlikEkle } from "@/components/plan/SureDiyaloglari";
+import { RehberGorseli } from "@/components/RehberGorseli";
+import { RehberOnerisi } from "@/components/RehberOnerisi";
 import { TaslakBolum } from "@/components/TaslakBolum";
 import {
   AlertDialog,
@@ -68,11 +70,13 @@ import {
   planinDersi,
   sonPlanlar,
 } from "@/lib/plan-kayit";
+import { degerlendirmeHedefi } from "@/lib/rehber";
 import { sinyalKaydet, useSinyaller } from "@/lib/sinyaller";
 import { EK_SURESI, sureEtiketi, sureOzeti, sureleriUygula } from "@/lib/sure";
 import { useIstek } from "@/lib/use-istek";
 import { ornekOku, ornekYaz, useKompozisyonTaslagi } from "@/lib/use-kompozisyon-taslagi";
 import { planlariDegistir, usePlanlar } from "@/lib/use-planlar";
+import { useGecikmeli, useRehber } from "@/lib/use-rehber";
 import { cn } from "@/lib/utils";
 
 const BASLIK = "Kompozisyon değerlendirme | Fırından Taze";
@@ -132,6 +136,8 @@ const KayitSema = z.object({
   yorumlar: z.array(YorumSema),
   not: z.string(),
   onay: z.object({ olcutler: z.boolean(), yorumlar: z.boolean(), not: z.boolean() }),
+  /** The guide's suggestion was closed for this evaluation. */
+  rehberKapali: z.boolean().optional(),
   /** A misconception seen in the essay, and the signal (for which lesson) that holds it. */
   tespit: z
     .object({
@@ -251,6 +257,9 @@ function DegerlendirSayfasi() {
   }
 
   const kelime = kelimeSayisi(metin);
+  const { gorunur: rehberVar } = useRehber();
+  const okunuyor = useGecikmeli(mesgul && hata !== "timeout");
+  const bolumlerRef = useRef<HTMLElement>(null);
 
   async function hazirla() {
     if (!ders || mesgul) return;
@@ -571,9 +580,20 @@ function DegerlendirSayfasi() {
                   }}
                 />
                 <div className="flex flex-wrap items-center gap-4">
-                  <Button type="submit" disabled={mesgul || ornekIstegi.mesgul} className="w-full">
-                    Geri bildirim hazırla
-                  </Button>
+                  <div className="flex w-full items-center gap-3">
+                    {/* It only sits here while the teacher writes: no advice, no movement. */}
+                    <RehberGorseli
+                      poz={okunuyor ? "incele" : "dusun"}
+                      className="w-14 sm:w-[72px]"
+                    />
+                    <Button
+                      type="submit"
+                      disabled={mesgul || ornekIstegi.mesgul}
+                      className="min-w-0 flex-1"
+                    >
+                      Geri bildirim hazırla
+                    </Button>
+                  </div>
                   {mesgul && hata !== "timeout" ? (
                     <Firinda
                       mesaj="Metin analiz ediliyor, geri bildirim hazırlanıyor…"
@@ -716,6 +736,44 @@ function DegerlendirSayfasi() {
 
   const onayliBolum = Object.values(kayit.onay).filter(Boolean).length;
 
+  // Where to start reading the draft: nothing here is new, it only leads to what is marked.
+  const hedef = degerlendirmeHedefi(yerlesim.bulunan);
+  const rehberKarti =
+    rehberVar && !kayit.rehberKapali && !kayit.onay.yorumlar ? (
+      <RehberOnerisi
+        poz="incele"
+        baslik="Değerlendirme taslağı hazır"
+        metin={hedef.metin}
+        className="mt-4 max-w-[760px]"
+        eylemler={
+          <>
+            <Button
+              onClick={() => {
+                if (hedef.tur === "cumle") {
+                  git(hedef.id, "isaret");
+                  return;
+                }
+                const el = document.getElementById("olcutler");
+                el?.focus({ preventScroll: true });
+                el?.scrollIntoView({ block: "start" });
+              }}
+            >
+              {hedef.tur === "cumle" ? "İlgili cümleyi göster" : "Ölçütlere git"}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                guncelle((k) => ({ ...k, rehberKapali: true }));
+                bolumlerRef.current?.focus({ preventScroll: true });
+              }}
+            >
+              Şimdi değil
+            </Button>
+          </>
+        }
+      />
+    ) : null;
+
   function puanla(i: number, fark: number) {
     guncelle((k) => ({
       ...k,
@@ -755,7 +813,12 @@ function DegerlendirSayfasi() {
             </dd>
           </div>
         </dl>
-        <nav aria-label="Değerlendirmenin bölümleri" className="mt-3">
+        <nav
+          ref={bolumlerRef}
+          tabIndex={-1}
+          aria-label="Değerlendirmenin bölümleri"
+          className="mt-3 w-fit"
+        >
           <ul className="flex flex-wrap gap-2">
             {[
               ...(tespit && (sinyalDurumu === "yeni" || sinyalDurumu === "eklendi")
@@ -785,6 +848,7 @@ function DegerlendirSayfasi() {
             </p>
           </div>
         ) : null}
+        {rehberKarti}
       </div>
 
       {tespit && (sinyalDurumu === "yeni" || sinyalDurumu === "eklendi") ? (

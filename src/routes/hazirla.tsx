@@ -21,9 +21,13 @@ import { Firinda } from "@/components/Firinda";
 import { Blok } from "@/components/plan/Blok";
 import { BlokIcerigi } from "@/components/plan/BlokIcerigi";
 import { BolumGezinme, type Bolum } from "@/components/plan/BolumGezinme";
+import { bolumeGit } from "@/lib/bolume-git";
+import { OrtancaOrnegi } from "@/components/plan/OrtancaOrnegi";
 import { Planlarim } from "@/components/plan/Planlarim";
 import { EtkinlikEkle, SureDuzeni } from "@/components/plan/SureDiyaloglari";
 import { Sunum } from "@/components/plan/Sunum";
+import { RehberGorseli } from "@/components/RehberGorseli";
+import { RehberOnerisi } from "@/components/RehberOnerisi";
 import { SinyalKarti } from "@/components/SinyalKarti";
 import {
   AlertDialog,
@@ -78,7 +82,7 @@ import {
   tumunuOnayla,
   yamaUygula,
 } from "@/lib/plan-blocks";
-import { cizimTuret, planDenetle } from "@/lib/plan-denetim";
+import { cizimTuret, planDenetle, type Uyari } from "@/lib/plan-denetim";
 import {
   PLAN_SINIRI,
   dersinPlanlari,
@@ -95,6 +99,7 @@ import {
   type PlanKaydi,
 } from "@/lib/plan-kayit";
 import { HATA_MESAJLARI, type BlokId, type HataKodu, type PlanGirdi } from "@/lib/plan-schema";
+import { hazirlaYeri, oneCikanUyari, oneriyiKapat, uyariAnahtari, uyariMetni } from "@/lib/rehber";
 import { KAYNAK_ADLARI, dersinYeniSinyalleri, useSinyaller, type Sinyal } from "@/lib/sinyaller";
 import {
   EN_AZ_SLAYT_SURESI,
@@ -106,6 +111,7 @@ import {
 } from "@/lib/sure";
 import { planlariDegistir, planlariOku, usePlanlar } from "@/lib/use-planlar";
 import { cevrimici } from "@/lib/use-istek";
+import { rehberiDegistir, useGecikmeli, useKutlama, useRehber } from "@/lib/use-rehber";
 import { resmiDayanak } from "@/lib/mufredat";
 import { slaytCizimi } from "@/lib/slayt-duzeni";
 import { pptxIndir } from "@/lib/pptx";
@@ -169,6 +175,16 @@ function HazirlaSayfasi() {
   // The signal the teacher is adding to the plan, while the dialog asks how.
   const [eklenecek, setEklenecek] = useState<Sinyal | null>(null);
   const [sureDuzeniAcik, setSureDuzeniAcik] = useState(false);
+
+  // The guide: what it has been told to close, where it was followed to, and the open example.
+  const rehber = useRehber();
+  const { kutlama, kutla, birak: kutlamayiBirak } = useKutlama();
+  const bekleniyor = useGecikmeli(mesgul !== null && hata !== "timeout");
+  const [susturulan, setSusturulan] = useState<string | null>(null);
+  const [gidilenUyari, setGidilenUyari] = useState<string | null>(null);
+  const [acikOrnek, setAcikOrnek] = useState<string | null>(null);
+  const [kartEkranda, setKartEkranda] = useState(false);
+  const ornekKimligi = `${kimlik}-ornek`;
 
   // The page follows the lesson in the strip: its plan, or the form for a new one. A topic
   // that could not be used is fixed by changing the lesson, so its error goes with it.
@@ -286,6 +302,7 @@ function HazirlaSayfasi() {
     setHata(null);
     setBilgi(null);
     setDuzenlenen(null);
+    kutlamayiBirak();
     // After 45 s the wait ends for the teacher; a late answer is still shown.
     const sayac = window.setTimeout(() => {
       if (guncel()) setHata("timeout");
@@ -323,6 +340,9 @@ function HazirlaSayfasi() {
           setYeniPlan(false);
           if (dersAnahtari(girdi) !== seciliAnahtarRef.current) {
             setBilgi(`Hazırlanan plan “${eklenen}” adıyla Planlarım'a kaydedildi.`);
+          } else if (planDenetle(sonuc.plan, girdi.konu, !girdi.temaId).length === 0) {
+            // Only a plan with nothing to look at gets the guide's nod.
+            kutla(id, "yeni", "ilerleme");
           }
         }
       } else if (hedef !== "plan" && mevcut) {
@@ -596,23 +616,29 @@ function HazirlaSayfasi() {
                   </div>
                 </CollapsibleContent>
               </Collapsible>
-              <div className="mt-2 flex flex-wrap items-center gap-4">
-                <Button
-                  type="submit"
-                  disabled={mesgul !== null || planlarDolu}
-                  className="w-full sm:w-auto"
-                >
-                  Ders planını hazırla
-                </Button>
-                {mesgul && hata !== "timeout" ? (
-                  <Firinda
-                    mesaj="Ders hedefleri, slayt içerikleri ve tartışma soruları hazırlanıyor…"
-                    onVazgec={() => {
-                      istegiIptalEt();
-                      setBilgi("İstek iptal edildi.");
-                    }}
-                  />
-                ) : null}
+              <div className="mt-2 grid items-center gap-x-4 gap-y-3 min-[400px]:grid-cols-[auto_minmax(0,1fr)]">
+                <RehberGorseli
+                  poz={bekleniyor && mesgul === "plan" ? "dusun" : "incele"}
+                  className="hidden w-14 min-[400px]:block sm:w-20"
+                />
+                <div className="flex min-w-0 flex-wrap items-center gap-4 min-[400px]:last:col-start-auto">
+                  <Button
+                    type="submit"
+                    disabled={mesgul !== null || planlarDolu}
+                    className="w-full sm:w-auto"
+                  >
+                    Ders planını hazırla
+                  </Button>
+                  {mesgul && hata !== "timeout" ? (
+                    <Firinda
+                      mesaj="Ders hedefleri, slayt içerikleri ve tartışma soruları hazırlanıyor…"
+                      onVazgec={() => {
+                        istegiIptalEt();
+                        setBilgi("İstek iptal edildi.");
+                      }}
+                    />
+                  ) : null}
+                </div>
               </div>
               {planlarDolu ? (
                 <p className="mt-3 text-[15px] text-ikincil">
@@ -658,6 +684,135 @@ function HazirlaSayfasi() {
 
   // Runs on the plan as it is now: a corrected section stops warning by itself.
   const uyarilar = planDenetle(plan, girdi.konu, serbestPlan);
+  const uyariKodu = (u: Uyari) => uyariAnahtari(kayit.id, u);
+  // The guide points at one note; closing it is enough for this visit to the plan.
+  const uyari =
+    susturulan === kayit.id ? null : oneCikanUyari(uyarilar, onay, kayit.id, rehber.kapatilan);
+  const uretilen = bekleniyor && mesgul !== null && mesgul !== "plan" ? mesgul : null;
+  const rehberde = hazirlaYeri({
+    uretilen,
+    uyari,
+    gidildi: uyari !== null && gidilenUyari === uyariKodu(uyari),
+    // "Every section is approved" holds only while it is true.
+    kutlama:
+      kutlama?.planId === kayit.id && (kutlama.yer === "ilerleme" || sayi === toplam)
+        ? kutlama
+        : null,
+  });
+
+  /** "Şimdi değil": this note of this plan, nothing else; the note itself stays. */
+  function oneriyiErtele(u: Uyari) {
+    rehberiDegistir((k) => oneriyiKapat(k, uyariKodu(u)));
+    setSusturulan(kayitRef.current?.id ?? null);
+    setAcikOrnek(null);
+    // The button is gone: focus goes to the section the note is in.
+    document.getElementById(`bolum-${u.blok}`)?.focus({ preventScroll: true });
+  }
+
+  const bolumuIncele = (u: Uyari) => {
+    setGidilenUyari(uyariKodu(u));
+    bolumeGit(`bolum-${u.blok}`);
+    document.getElementById(`bolum-${u.blok}`)?.focus({ preventScroll: true });
+  };
+
+  const ornekDugmesi = (u: Uyari, ana: boolean) => {
+    const acik = acikOrnek === uyariKodu(u);
+    return (
+      <Button
+        variant={ana ? "default" : "link"}
+        className={ana ? undefined : "px-0"}
+        aria-expanded={acik}
+        aria-controls={acik ? ornekKimligi : undefined}
+        onClick={() => setAcikOrnek(acik ? null : uyariKodu(u))}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && acik) setAcikOrnek(null);
+        }}
+      >
+        {acik ? "Örneği kapat" : "Örneği göster"}
+      </Button>
+    );
+  };
+  const ornekPaneli = (u: Uyari) =>
+    acikOrnek === uyariKodu(u) ? (
+      <OrtancaOrnegi id={ornekKimligi} {...(u.veri ? { alistirma: u.veri } : {})} />
+    ) : null;
+
+  /** The method stays one click away in the note itself: guide closed, hidden or elsewhere. */
+  const uyariEki = (u: Uyari) =>
+    u.kod !== "cift-veri" ||
+    (rehber.gorunur && rehberde.icerik === "ornek" && rehberde.yer === u.blok) ? null : (
+      <div>
+        {ornekDugmesi(u, false)}
+        {ornekPaneli(u)}
+      </div>
+    );
+
+  const simdiDegil = (u: Uyari) => (
+    <Button variant="ghost" onClick={() => oneriyiErtele(u)}>
+      Şimdi değil
+    </Button>
+  );
+
+  /** The guide's card, in the one place it belongs now. */
+  const rehberKarti = (yer: string) => {
+    if (!rehber.gorunur || !uyari || rehberde.yer !== yer) return null;
+    const { baslik, metin } = uyariMetni(uyari);
+    if (rehberde.icerik === "ornek") {
+      return (
+        <RehberOnerisi
+          poz={rehberde.poz}
+          baslik={baslik}
+          metin={metin}
+          onEkranda={setKartEkranda}
+          eylemler={
+            <>
+              {ornekDugmesi(uyari, true)}
+              {simdiDegil(uyari)}
+            </>
+          }
+        >
+          {ornekPaneli(uyari)}
+        </RehberOnerisi>
+      );
+    }
+    if (rehberde.icerik === "yonlendir") {
+      return (
+        <RehberOnerisi
+          poz={rehberde.poz}
+          baslik={baslik}
+          metin={metin}
+          eylemler={
+            <>
+              <Button onClick={() => bolumuIncele(uyari)}>Bölümü incele</Button>
+              {simdiDegil(uyari)}
+            </>
+          }
+        />
+      );
+    }
+    return rehberde.icerik === "inceleme" ? (
+      <RehberOnerisi
+        poz={rehberde.poz}
+        baslik="Karar sizin"
+        metin="“Düzenle” ile siz değiştirebilir, uygun bulursanız bölümü olduğu gibi onaylayabilirsiniz."
+        eylemler={simdiDegil(uyari)}
+      />
+    ) : null;
+  };
+
+  // The last approval, wherever it was given, is said once and calmly beside it.
+  const sonOnay = (yeniSayi: number, yer: string) => {
+    if (yeniSayi === toplam) kutla(kayit.id, "onay", yer);
+  };
+  const tamamlandiNotu = (yer: string) =>
+    rehber.gorunur && rehberde.icerik === "kutlama" && rehberde.yer === yer ? (
+      <div className="yazdirma-gizle mt-3 flex items-center gap-3">
+        <RehberGorseli poz={rehberde.poz} className="w-14" />
+        <p>Son bölümü de onayladınız. Plan artık sizin onayınızı taşıyor.</p>
+      </div>
+    ) : null;
+
+  const notluBolumler = [...new Set(uyarilar.filter((u) => !onay[u.blok]).map((u) => u.blok))];
   const cizimEylemleri = (id: BlokId) => {
     const slayt = slaytAl(plan, id);
     const sira = slaytSirasi(id);
@@ -699,6 +854,14 @@ function HazirlaSayfasi() {
       // The slide shows its own title.
       {...(slaytSirasi(id) !== null ? { gorunenBaslik: blokKisaAdi(id) } : {})}
       uyarilar={uyarilar.filter((u) => u.blok === id)}
+      uyariEki={uyariEki}
+      rehber={rehberKarti(id)}
+      uretimRehberi={
+        rehberde.yer === id && rehberde.icerik === "uretim" ? (
+          <RehberGorseli poz={rehberde.poz} className="w-14 sm:w-20" />
+        ) : null
+      }
+      altNot={tamamlandiNotu(id)}
       {...cizimEylemleri(id)}
       kisaAd={blokKisaAdi(id)}
       onayli={onay[id]}
@@ -714,7 +877,10 @@ function HazirlaSayfasi() {
         setDuzenlenen(null);
       }}
       onVazgec={() => setDuzenlenen(null)}
-      onOnayla={() => degistir((k) => ({ ...k, onay: { ...k.onay, [id]: true } }))}
+      onOnayla={() => {
+        degistir((k) => ({ ...k, onay: { ...k.onay, [id]: true } }));
+        sonOnay(sayi + 1, id);
+      }}
       onOnayiGeriAl={() => degistir((k) => ({ ...k, onay: { ...k.onay, [id]: false } }))}
       onYeniden={() => void iste(id)}
     >
@@ -795,28 +961,58 @@ function HazirlaSayfasi() {
           </dl>
 
           <div className="yazdirma-gizle mt-4 grid items-center gap-x-6 gap-y-3 min-[720px]:grid-cols-[minmax(0,1fr)_auto]">
-            <div>
-              <p id={`${kimlik}-ilerleme`} aria-live="polite">
-                {ilerlemeMetni(onay, ekler)}
-                {sayi < toplam ? (
-                  <span className="text-[15px] text-ikincil">
-                    {" "}
-                    · Onaylanmayanlar çıktıda “(taslak)” olarak işaretlenir.
-                  </span>
-                ) : null}
-              </p>
-              <div
-                role="progressbar"
-                aria-labelledby={`${kimlik}-ilerleme`}
-                aria-valuemin={0}
-                aria-valuemax={toplam}
-                aria-valuenow={sayi}
-                className="mt-1.5 h-2 overflow-hidden rounded-full bg-cizgi"
-              >
-                <div
-                  className="h-full rounded-full bg-bal transition-[width] duration-300"
-                  style={{ width: `${(sayi / toplam) * 100}%` }}
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+              {rehberde.yer === "ilerleme" || (rehberde.icerik === "ornek" && !kartEkranda) ? (
+                <RehberGorseli
+                  poz={rehberde.yer === "ilerleme" ? rehberde.poz : "incele"}
+                  className="w-14 sm:w-[72px]"
                 />
+              ) : rehber.gorunur && rehberde.icerik === "ornek" ? (
+                // The guide is down at the note now; its place here stays the same size.
+                <span aria-hidden="true" className="w-14 shrink-0 sm:w-[72px]" />
+              ) : null}
+              <div className="min-w-0 flex-1">
+                <p id={`${kimlik}-ilerleme`} aria-live="polite">
+                  {ilerlemeMetni(onay, ekler)}
+                  {sayi < toplam ? (
+                    <span className="text-[15px] text-ikincil">
+                      {" "}
+                      · Onaylanmayanlar çıktıda “(taslak)” olarak işaretlenir.
+                    </span>
+                  ) : null}
+                </p>
+                <div
+                  role="progressbar"
+                  aria-labelledby={`${kimlik}-ilerleme`}
+                  aria-valuemin={0}
+                  aria-valuemax={toplam}
+                  aria-valuenow={sayi}
+                  className="mt-1.5 h-2 overflow-hidden rounded-full bg-cizgi"
+                >
+                  <div
+                    className="h-full rounded-full bg-bal transition-[width] duration-300"
+                    style={{ width: `${(sayi / toplam) * 100}%` }}
+                  />
+                </div>
+                {notluBolumler.length > 0 ? (
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[15px]">
+                    <span className="text-ikincil">Kontrol notu olan bölümler:</span>
+                    {notluBolumler.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-label={`${blokKisaAdi(id)}: kontrol notuna git`}
+                        onClick={() => {
+                          bolumeGit(`bolum-${id}`);
+                          document.getElementById(`bolum-${id}`)?.focus({ preventScroll: true });
+                        }}
+                        className="inline-flex min-h-11 cursor-pointer items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
+                      >
+                        {blokKisaAdi(id)}
+                      </button>
+                    ))}
+                  </p>
+                ) : null}
               </div>
             </div>
             {onaysiz.length > 0 ? (
@@ -846,13 +1042,14 @@ function HazirlaSayfasi() {
                   <AlertDialogFooter>
                     <AlertDialogCancel>Vazgeç</AlertDialogCancel>
                     <AlertDialogAction
-                      onClick={() =>
+                      onClick={() => {
                         degistir((k) => ({
                           ...k,
                           onay: tumunuOnayla(k.onay),
                           ekler: tumEkleriOnayla(k.ekler),
-                        }))
-                      }
+                        }));
+                        sonOnay(toplam, "ilerleme");
+                      }}
                     >
                       {onaysiz.length} bölümü onayla
                     </AlertDialogAction>
@@ -960,6 +1157,9 @@ function HazirlaSayfasi() {
         </div>
       ) : null}
       {hataKutusu}
+      {rehberde.yer === "ust" ? (
+        <div className="mt-4 max-w-[760px]">{rehberKarti("ust")}</div>
+      ) : null}
 
       <div className="mt-6 grid gap-x-8 gap-y-6 min-[1040px]:grid-cols-[190px_minmax(0,1fr)]">
         <BolumGezinme bolumler={bolumler} />
@@ -1037,7 +1237,11 @@ function HazirlaSayfasi() {
                   setDuzenlenen(null);
                 }}
                 onVazgec={() => setDuzenlenen(null)}
-                onOnayla={() => ekleriDegistir((e) => ekOnayla(e, ek.id))}
+                altNot={tamamlandiNotu(`ek-${ek.id}`)}
+                onOnayla={() => {
+                  ekleriDegistir((e) => ekOnayla(e, ek.id));
+                  sonOnay(sayi + 1, `ek-${ek.id}`);
+                }}
                 onOnayiGeriAl={() => ekleriDegistir((e) => ekOnayla(e, ek.id, false))}
                 onCikar={() => ekleriDegistir((e) => ekCikar(e, ek.id))}
               >

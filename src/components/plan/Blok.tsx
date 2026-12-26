@@ -34,6 +34,10 @@ export function Blok({
   baslik,
   gorunenBaslik,
   uyarilar = [],
+  uyariEki,
+  rehber,
+  uretimRehberi,
+  altNot,
   onCizimKaldir,
   onCizimEkle,
   kisaAd,
@@ -59,6 +63,14 @@ export function Blok({
   gorunenBaslik?: string;
   /** What the check found in this section; shown until the teacher approves it. */
   uyarilar?: Uyari[];
+  /** What a note offers under its own text, such as an example. */
+  uyariEki?: (u: Uyari) => ReactNode;
+  /** The guide's suggestion, right under the notes. */
+  rehber?: ReactNode;
+  /** The guide beside the loader while the section is written again. */
+  uretimRehberi?: ReactNode;
+  /** A line after the actions: what the teacher has just finished. */
+  altNot?: ReactNode;
   /** Takes the drawing off a slide, or makes one from the numbers it has. */
   onCizimKaldir?: () => void;
   onCizimEkle?: () => void;
@@ -87,6 +99,8 @@ export function Blok({
   return (
     <section
       id={domId}
+      // Focus can be brought here from a note or the guide.
+      tabIndex={-1}
       aria-label={baslik}
       className={cn(
         "blok scroll-mt-24 rounded-card border bg-beyaz p-4 transition-colors duration-300 sm:p-5",
@@ -116,11 +130,14 @@ export function Blok({
       </div>
 
       {uretiliyor ? (
-        <Firinda
-          mesaj={`${kisaAd} yeniden hazırlanıyor…`}
-          className="py-6"
-          {...(onUretimiBirak ? { onVazgec: onUretimiBirak } : {})}
-        />
+        <div className="flex min-h-24 items-center gap-4 py-2">
+          {uretimRehberi}
+          <Firinda
+            mesaj={`${kisaAd} yeniden hazırlanıyor…`}
+            className="min-w-0"
+            {...(onUretimiBirak ? { onVazgec: onUretimiBirak } : {})}
+          />
+        </div>
       ) : duzenleniyor ? (
         <Duzenleyici alanlar={alanlar} onKaydet={onKaydet} onVazgec={onVazgec} />
       ) : (
@@ -137,14 +154,16 @@ export function Blok({
                     strokeWidth={1.75}
                     aria-hidden
                   />
-                  <span className="min-w-0 break-words">
+                  <div className="min-w-0 break-words">
                     <span className="font-medium">Kontrol edin: </span>
                     {u.mesaj}
-                  </span>
+                    {uyariEki?.(u)}
+                  </div>
                 </li>
               ))}
             </ul>
           ) : null}
+          {rehber ? <div className="mt-3">{rehber}</div> : null}
           <div className="mt-3">{children}</div>
           <div className="yazdirma-gizle mt-4 flex flex-wrap items-center gap-2">
             {onayli ? null : (
@@ -197,6 +216,7 @@ export function Blok({
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+          {altNot}
         </>
       )}
     </section>

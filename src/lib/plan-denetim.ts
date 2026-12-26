@@ -34,6 +34,8 @@ export type Uyari = {
   mesaj: string;
   /** What the model is told when the section is written again. */
   istek: string;
+  /** The numbers the note is about, when it is about a set of numbers. */
+  veri?: number[];
 };
 
 const kucult = (m: string) => m.toLocaleLowerCase("tr");
@@ -340,11 +342,13 @@ export function planDenetle(plan: Plan, konu: string, serbest = false): Uyari[] 
         s.cizim?.tur === "sayi_dagilimi"
           ? [s.cizim.degerler]
           : sayiListeleri(s.maddeler.join("\n"));
-      if (veri.some((v) => v.length >= 4 && v.length % 2 === 0)) {
+      const cift = veri.find((v) => v.length >= 4 && v.length % 2 === 0);
+      if (cift) {
         uyarilar.push({
           blok: slaytKimligi(i),
           kod: "cift-veri",
           kesin: false,
+          veri: cift,
           mesaj:
             "Bu alıştırma için gerekli açıklama eksik olabilir: veri sayısı çift, ama ortancanın çift sayıda veride nasıl bulunduğu anlatılmıyor.",
           istek:

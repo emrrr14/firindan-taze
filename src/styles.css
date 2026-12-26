@@ -687,6 +687,195 @@ a.tepsi-goz:hover .tepsi-ad > svg {
   }
 }
 
+/*
+ * The lesson guide: one sprite, four square poses. Its size is its width, kept before the
+ * picture loads. Only opacity (between two layers) and small transforms ever change.
+ */
+.rehber {
+  position: relative;
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+}
+
+.rehber-golgeli::before {
+  position: absolute;
+  bottom: 5%;
+  left: 17%;
+  width: 62%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(31 41 55 / 0.26), transparent);
+  content: "";
+}
+
+.rehber-govde,
+.rehber-durus,
+.rehber-katman {
+  position: absolute;
+  inset: 0;
+}
+
+.rehber-govde {
+  transform-origin: 50% 90%;
+  transition: transform 160ms ease-out;
+  animation: rehber-gel 220ms ease-out;
+}
+
+.rehber-durus {
+  transition: transform 180ms ease-out;
+}
+
+.rehber-sevinc {
+  transform: translateY(-2px);
+}
+
+.rehber-katman {
+  background-repeat: no-repeat;
+  background-size: 200% 200%;
+  opacity: 0;
+  transition: opacity 170ms ease;
+}
+
+.rehber-katman[data-aktif] {
+  opacity: 1;
+}
+
+.rehber-katman[data-poz="selam"] {
+  background-position: 0% 0%;
+}
+
+.rehber-katman[data-poz="dusun"] {
+  background-position: 100% 0%;
+}
+
+.rehber-katman[data-poz="incele"] {
+  background-position: 0% 100%;
+}
+
+.rehber-katman[data-poz="onay"] {
+  background-position: 100% 100%;
+}
+
+.rehber[data-hareket="yok"] * {
+  animation: none;
+  transition: none;
+}
+
+.rehber[data-hareket="yok"] .rehber-sevinc {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rehber-sevinc {
+    transform: none;
+  }
+}
+
+@keyframes rehber-gel {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Sitting on the tray: its feet hang a little over the rim. */
+.rehber-rafta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: -13px;
+}
+
+.rehber-balonu {
+  position: relative;
+  max-width: 21rem;
+  padding: 10px 16px;
+  border: 1px solid var(--yumusak-cizgi);
+  border-radius: 14px;
+  border-bottom-left-radius: 4px;
+  background: var(--yumusak);
+  font-size: 17px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.ana-bos {
+  display: grid;
+  gap: 24px;
+}
+
+.ana-bos-rehber {
+  margin-bottom: 0;
+}
+
+.ana-dolu {
+  display: grid;
+  align-items: center;
+  gap: 24px;
+}
+
+.ana-dolu-rehber {
+  justify-content: flex-end;
+  margin-top: -20px;
+  padding-right: 24px;
+}
+
+@media (min-width: 800px) {
+  .ana-dolu {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 48px;
+  }
+
+  /* The guide takes the left edge, from the title down to the tray. */
+  .ana-dolu-rehberli {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 28px;
+  }
+
+  .ana-dolu-rehberli > :not(.ana-dolu-rehber) {
+    align-self: center;
+    margin-bottom: 32px;
+  }
+
+  .ana-dolu-rehber {
+    grid-row: 1;
+    grid-column: 1;
+    margin-top: 0;
+    margin-bottom: -19px;
+    padding: 0 0 0 26px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .ana-bos {
+    grid-template: "baslik rehber" auto "form tepsi" 1fr / minmax(0, 4fr) minmax(0, 7fr);
+    gap: 24px 48px;
+  }
+
+  .ana-bos-baslik {
+    grid-area: baslik;
+  }
+
+  .ana-bos-rehber {
+    grid-area: rehber;
+    align-self: end;
+    margin-bottom: -44px;
+    padding-left: 34px;
+  }
+
+  .ana-bos-form {
+    grid-area: form;
+  }
+
+  .ana-bos-tepsi {
+    grid-area: tepsi;
+  }
+}
+
 /* The scalloped edge of a baking case, on the plan's header card. */
 .tarak {
   height: 12px;
