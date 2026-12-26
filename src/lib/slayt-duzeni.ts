@@ -144,6 +144,7 @@ const BASLIKSIZ = new Set<Cizim["tur"]>([
   "gok",
   "hucre",
   "golge",
+  "top_hareketi",
   "devre",
   "diyalog",
 ]);
@@ -181,6 +182,7 @@ const buyukGorsel = (c: Cizim) =>
   // Two cells side by side need the width for the names of their parts.
   (c.tur === "hucre" && c.hucreler !== "ikisi") ||
   c.tur === "golge" ||
+  c.tur === "top_hareketi" ||
   (c.tur === "konum" && c.sahneler.length >= 4) ||
   (c.tur === "kesir" && c.kesirler.length >= 3) ||
   (c.tur === "akis" && suAsamalari(c) !== null);
@@ -701,6 +703,42 @@ function ozetCizimli(
 const DERSSIZ: readonly Slayt[] = [];
 const bellek = new WeakMap<Slayt, Map<number, { ders: readonly Slayt[]; duzen: SlaytDuzeni }>>();
 
+const kesirAdlari = (l: Cizim[]): { pay: number; payda: number }[] => {
+  const c = l.find((x) => x.tur === "kesir_dogrusu" || x.tur === "kesir");
+  return c?.tur === "kesir_dogrusu" || c?.tur === "kesir"
+    ? c.kesirler.filter((x) => x.pay > 0)
+    : [];
+};
+
+/** With the telling lines closed, a slide of fractions asks for what they told. */
+function kalanGorev(maddeler: string[], gizli: string[], cizimler: Cizim[]): string[] {
+  if (gizli.length === 0 || maddeler.some((m) => soruMu(m) && !gizli.includes(m))) return [];
+  const l = kesirAdlari(cizimler);
+  if (l.length < 2) return [];
+  const adlar = l.map((k) => `${k.pay}/${k.payda}`);
+  const dizi = `${adlar.slice(0, -1).join(", ")} ve ${adlar[adlar.length - 1] ?? ""}`;
+  return [
+    cizimler.some((c) => c.tur === "kesir_dogrusu")
+      ? `${dizi} kesirlerini sayı doğrusuna yerleştir.`
+      : `${dizi} kesirlerini karşılaştır.`,
+    l.length === 2 ? "Hangi kesir daha büyüktür? Neden?" : "En büyük kesir hangisidir? Neden?",
+  ];
+}
+
+/** What opens with the answer: the closed lines, and for unit fractions the reason. */
+function acilanCevap(gizli: string[], cizimler: Cizim[]): string[] {
+  const l = kesirAdlari(cizimler);
+  if (gizli.length === 0 || l.length < 2) return gizli;
+  // Further right on the number line is greater: the second line says it in the task's word.
+  const satirlar = gizli.map((m, i) =>
+    i > 0 ? m.replace(/sağda(?:dır|\s+(?:kalır|durur|yer alır|olur))/u, "büyüktür") : m,
+  );
+  const birim = l.every((k) => k.pay === 1);
+  return birim && !satirlar.some((m) => /payda/iu.test(m))
+    ? [...satirlar, "Payda büyüdükçe bütün daha çok parçaya bölünür; her parça küçülür."]
+    : satirlar;
+}
+
 /** `ders`: the lesson's slides; the last slide repeats the pictures the lesson used. */
 export function slaytDuzeni(s: Slayt, sira: number, ders: readonly Slayt[] = DERSSIZ): SlaytDuzeni {
   const baglam = sira === 1 || sira === 2 ? DERSSIZ : ders;
@@ -807,8 +845,9 @@ function duzenle(s: Slayt, sira: number, ders: readonly Slayt[]): SlaytDuzeni {
   const hamCizimler = g.cizimler.map((c) => c.cizim);
   const sorular = [s.baslik, ...s.maddeler].filter(soruMu);
   const gizli = uygulama ? s.maddeler.filter((m) => cevapMaddesi(m, hamCizimler, sorular)) : [];
+  const ekGorev = kalanGorev(s.maddeler, gizli, hamCizimler);
   // Something has to be left to work on: a slide of answers only is shown as it is.
-  const cevaplar = gizli.length < s.maddeler.length ? gizli : [];
+  const cevaplar = gizli.length < s.maddeler.length || ekGorev.length > 0 ? gizli : [];
   /** A worked example that asks first keeps the line that tells until it is opened. */
   const sonucMu = (m: string) => tur === "ornek" && sonucMaddesi(m, sorular);
   let cizimler = g.cizimler.map((c) => adsiz(c.cizim, s));
@@ -871,6 +910,8 @@ function duzenle(s: Slayt, sira: number, ders: readonly Slayt[]): SlaytDuzeni {
     ];
   }
 
+  maddeler.push(...ekGorev.map(yalinMadde));
+
   const ipuclari = uygulama ? [...new Set(cizimler.map(ipucuMetni))] : [];
   // Two sets that differ only in being odd or even get both rules in one sentence.
   const ipucu =
@@ -889,7 +930,7 @@ function duzenle(s: Slayt, sira: number, ders: readonly Slayt[]): SlaytDuzeni {
   const tam = r.sigmadi
     ? govde(
         s,
-        s.maddeler.filter((m) => !cevaplar.includes(m)).map(yalinMadde),
+        [...s.maddeler.filter((m) => !cevaplar.includes(m)), ...ekGorev].map(yalinMadde),
         [],
         [],
         g.secenek,
@@ -912,13 +953,13 @@ function duzenle(s: Slayt, sira: number, ders: readonly Slayt[]): SlaytDuzeni {
     ...baslik,
     bolgeler: tam.bolgeler,
     maddeler: r.sigmadi
-      ? s.maddeler.filter((m) => !cevaplar.includes(m))
+      ? [...s.maddeler.filter((m) => !cevaplar.includes(m)), ...ekGorev]
       : maddeler.map((m) => m.metin),
     maddePunto: tam.punto,
     cizim: gosterilen[0] ?? null,
     cizimler: gosterilen,
     ipucu: r.sigmadi ? null : ipucu,
-    cevaplar,
+    cevaplar: acilanCevap(cevaplar, hamCizimler),
     cevapVar: uygulama && (cizimCevabi || cevaplar.length > 0),
     cizimSigmadi: r.sigmadi || r.ikinciSigmadi === true,
     kucukMetin: tam.punto < RAHAT_PUNTO,

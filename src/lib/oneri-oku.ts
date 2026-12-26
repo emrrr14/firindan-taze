@@ -275,6 +275,10 @@ const FARKLI_BOY =
 const DURUM =
   /(?<!\p{L})(?:hareketli|hareketsiz|hareket (?:ed|hâlinde|halinde)\p{L}*|itilen|çekilen|yuvarlanan|(?<!başına |payına )düşen|fırlat\p{L}+|salınan|zıplayan|sıçrayan|hızlı|hızlanan|yavaş|yavaşlayan|durgun|yerinde duran|yüksekte\p{L}*|havada\p{L}*)(?!\p{L})/u;
 export const durumAnlatir = (oneri: string) => DURUM.test(kucult(oneri));
+/** The suggestion is about a movement: one still picture of the thing does not show it. */
+export const hareketAnlatir = (oneri: string) =>
+  durumAnlatir(oneri) ||
+  /sıçra|zıpla|yuvarlan|(?<!\p{L})hareketi(?!n?\p{L}*\s+kart)/u.test(kucult(oneri));
 
 function nesneler(b: Baglam): Okunan | null {
   if (
@@ -1459,6 +1463,68 @@ function kitapVeSaat(b: Baglam): Okunan | null {
   };
 }
 
+/** "Art arda azalan sıçrama yükseklikleri", "düşen topun enerjisi … ısınma ve ses". */
+function topHareketi(b: Baglam): Okunan | null {
+  if (/tablo|grafi|sütun|kart/u.test(b.o)) return null;
+  const sicrama =
+    /sıçra|zıpla|seken|sekme/u.test(b.o) &&
+    /azal|alçal|küçül|giderek|gittikçe|art arda|her (?:sıçra|zıpla)|yüksekli|hareket/u.test(b.o);
+  const enerji =
+    /enerji/u.test(b.o) &&
+    /(?<!\p{L})top|düş|çarp/u.test(b.o) &&
+    /(?<!\p{L})(?:ısı|ısın)/u.test(b.o) &&
+    /(?<!\p{L})ses(?:e|i|in|le)?(?!\p{L})/u.test(b.o);
+  if (!sicrama && !enerji) return null;
+  return {
+    tur: "top_hareketi",
+    cizim: {
+      tur: "top_hareketi",
+      baslik: "Topun hareketi",
+      sahne: enerji ? "enerji" : "sicrama",
+    },
+  };
+}
+
+/** What the app knows for sure of the lesson's usual examples: event, start, change. */
+const ENERJI_ORNEKLERI: [RegExp, [string, string, string]][] = [
+  [/(?<!\p{L})top/u, ["Düşen top", "Potansiyel enerji", "Kinetik enerji"]],
+  [/sarkaç|sarkac/u, ["Sarkaç", "Potansiyel enerji", "Kinetik enerji ve tersi"]],
+  [/salınca[kğ]/u, ["Salıncak", "Potansiyel enerji", "Kinetik enerji ve tersi"]],
+  [
+    /(?<!\p{L})el(?:leri?|lerin)?(?!\p{L}).{0,24}sürt/u,
+    ["Elleri sürtme", "Mekanik enerji", "Termal enerji"],
+  ],
+];
+
+/** "Top, sarkaç ve elleri sürtme örneklerinin enerji dönüşümlerini karşılaştıran tablo." */
+function enerjiTablosu(b: Baglam): Okunan | null {
+  if (!/enerji/u.test(b.o) || !/tablo|karşılaştır/u.test(b.o) || !/dönüş/u.test(b.o)) return null;
+  const l = ENERJI_ORNEKLERI.filter(([r]) => r.test(b.o)).map(([, x]) => x);
+  if (l.length < 2) return null;
+  const anilan = b.o.split(/örne[kğ]|enerji/u)[0]?.split(/,|\s+ve\s+|\s+ile\s+/u) ?? [];
+  const soruluyor = b.sira === 3;
+  const eksik = [
+    ...(anilan.filter((x) => x.trim()).length > l.length
+      ? ["Önerideki örneklerin bir kısmı tabloda yok; “Düzenle” ile ekleyebilirsiniz."]
+      : []),
+    ...(soruluyor
+      ? [
+          `“Dönüşüm” sütunu sorunun cevabını verdiği için slaytta boş (${l.map((x) => `${x[0]}: ${x[2]}`).join("; ")}).`,
+        ]
+      : []),
+  ].join(" ");
+  return {
+    tur: "tablo",
+    cizim: {
+      tur: "tablo",
+      baslik: "Tablo",
+      basliklar: ["Olay", "Başlangıç", "Dönüşüm"],
+      satirlar: l.map(([olay, bas, son]) => [olay, bas, soruluyor ? "?" : son]),
+    },
+    eksik: eksik || undefined,
+  };
+}
+
 const OKUYUCULAR = [
   desteksiz,
   kesir,
@@ -1497,7 +1563,7 @@ export function oneriyiOku(s: Slayt, sira: number): Okunan[] {
     tum: kucult(s.maddeler.join("\n")),
     ingilizce: ingilizceMi([s.baslik, ...s.maddeler, s.gorsel].join("\n")),
   };
-  const okuma = kitapVeSaat(b);
+  const okuma = kitapVeSaat(b) ?? enerjiTablosu(b) ?? topHareketi(b);
   if (okuma) return [okuma];
   const okunan = OKUYUCULAR.flatMap((oku) => oku(b) ?? []);
   // Two name cards were asked for: no sentence is missing.

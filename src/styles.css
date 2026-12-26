@@ -576,7 +576,7 @@ a.tepsi-goz:hover .tepsi-ad > svg {
   padding: 0 calc(20 * var(--u));
   border-radius: calc(14 * var(--u));
   background: var(--hamur);
-  font-size: calc(23 * var(--u));
+  font-size: calc(var(--sp, 23) * var(--u));
   line-height: 1.2;
 }
 

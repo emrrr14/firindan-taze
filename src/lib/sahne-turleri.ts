@@ -1587,6 +1587,121 @@ function golge(c: Tur<"golge">, a: Alan, d: CizimDurumu): Sekil[] {
 
 // ---- A simple circuit ----
 
+/** Each bounce reaches less high; the times, and so the widths, go with the root of the height. */
+function sicrama(a: Alan): Sekil[] {
+  const boylar = [1, 0.66, 0.43, 0.27];
+  const enler = boylar.map(Math.sqrt);
+  const toplam = enler.reduce((t, x) => t + x, 0);
+  const ara = 14;
+  const zemin = a.y + a.h - 34;
+  const H = Math.min(a.h - 34 - 30, a.w * 0.5);
+  const w = a.w - 2 * ara;
+  const r = Math.max(9, Math.min(15, H * 0.07));
+  let x = a.x + ara;
+  const s: Sekil[] = [cizgi(a.x, zemin, a.x + a.w, zemin, RENK.kabuk, 4)];
+  boylar.forEach((b, i) => {
+    const en = ((enler[i] ?? 0) / toplam) * w;
+    const bas = x;
+    const nokta = (t: number): Nokta => [bas + en * t, zemin - r - 4 * H * b * t * (1 - t)];
+    const [tx, ty] = nokta(0.5);
+    const [x1, y1] = nokta(0.74);
+    const [x2, y2] = nokta(0.86);
+    s.push(
+      egri(
+        Array.from({ length: 33 }, (_, k) => nokta(k / 32)),
+        RENK.cini,
+        3.5,
+      ),
+      cizgi(tx, ty + r + 4, tx, zemin - 4, RENK.ikincil, 1.8, { kesik: true }),
+      cizgi(x1, y1, x2, y2, RENK.cini, 3.5, { ok: true }),
+      daire(tx, ty, r, RENK.cini, RENK.kabuk),
+      yazi(a.dar ? `${i + 1}.` : `${i + 1}. sıçrama`, bas - 6, zemin + 5, en + 12, 28, {
+        buyuk: 20,
+        kucuk: 13,
+        grup: "sicrama",
+      }),
+    );
+    x += en;
+  });
+  return s;
+}
+
+const TOP_ENERJI = {
+  yol: ["Çekim potansiyel enerjisi", "Kinetik enerji", "Çarpışma"],
+  sonuc: ["Hareket", "Isı", "Ses"],
+  korunum: "Toplam enerji korunur; yalnızca türü değişir.",
+};
+
+/** Potential, kinetic, the impact, and the three ways the energy goes on from there. */
+function enerjiYolu(a: Alan, d: CizimDurumu): Sekil[] {
+  const gizli = d.uygulama && kapali(d);
+  const altH = 30;
+  const kutucuk = (ad: string, x: number, y: number, w: number, h: number, son = false) =>
+    gizli && ad !== TOP_ENERJI.yol[0] && ad !== TOP_ENERJI.yol[2]
+      ? soruKutusu(x, y, w, h)
+      : [
+          kutu(x, y, w, h, son ? RENK.hamur : RENK.beyaz, RENK.cizgi),
+          yazi(ad, x + 6, y, w - 12, h, {
+            buyuk: 25,
+            kucuk: 13,
+            kalin: true,
+            grup: son ? "enerji-son" : "enerji",
+          }),
+        ];
+  const ok = (x1: number, y1: number, x2: number, y2: number) =>
+    cizgi(x1, y1, x2, y2, RENK.cini, 3.5, { ok: true });
+  const s: Sekil[] = [];
+  const H = a.h - altH;
+  if (a.w >= 760 && H < 330) {
+    // Low and wide: the way runs to the right and opens out at its end.
+    const ara = 40;
+    const w = (a.w - 3 * ara) / 4;
+    const h = Math.min(84, H * 0.4);
+    const oy = a.y + H / 2;
+    TOP_ENERJI.yol.forEach((ad, i) => {
+      const x = a.x + i * (w + ara);
+      s.push(...kutucuk(ad, x, oy - h / 2, w, h));
+      if (i < 2) s.push(ok(x + w + 5, oy, x + w + ara - 5, oy));
+    });
+    const sh = Math.min(60, (H - 20) / 3);
+    TOP_ENERJI.sonuc.forEach((ad, i) => {
+      const x = a.x + 3 * (w + ara);
+      const y = oy + (i - 1) * (sh + 10);
+      s.push(...kutucuk(ad, x, y - sh / 2, w, sh, true), ok(x - ara + 5, oy, x - 6, y));
+    });
+  } else {
+    const ara = Math.max(18, Math.min(34, H * 0.09));
+    const h = Math.min(58, (H - 3 * ara) / 4);
+    const w = Math.min(a.w, 330);
+    const y0 = a.y + (H - 4 * h - 3 * ara) / 2;
+    const mx = a.x + a.w / 2;
+    TOP_ENERJI.yol.forEach((ad, i) => {
+      const y = y0 + i * (h + ara);
+      s.push(...kutucuk(ad, mx - w / 2, y, w, h));
+      if (i < 2) s.push(ok(mx, y + h + 2, mx, y + h + ara - 3));
+    });
+    const y = y0 + 3 * (h + ara);
+    const aw = Math.min(a.w, 480);
+    const kw = (aw - 24) / 3;
+    TOP_ENERJI.sonuc.forEach((ad, i) => {
+      const x = mx - aw / 2 + i * (kw + 12);
+      s.push(
+        ...kutucuk(ad, x, y, kw, h, true),
+        ok(mx + (i - 1) * 60, y - ara + 2, x + kw / 2, y - 3),
+      );
+    });
+  }
+  if (!gizli)
+    s.push(
+      yazi(TOP_ENERJI.korunum, a.x, a.y + a.h - altH + 4, a.w, altH - 4, {
+        buyuk: 20,
+        kucuk: 13,
+        renk: RENK.ikincil,
+      }),
+    );
+  return s;
+}
+
 function devre(c: Tur<"devre">, a: Alan, d: CizimDurumu): Sekil[] {
   // In a low place the battery's name goes beside it instead of under it.
   const alcak = a.h < 220;
@@ -2605,6 +2720,29 @@ export const SAHNE = {
     },
     enAz: () => 200,
     dar: () => 280,
+  },
+  top_hareketi: {
+    ciz: (c, a, d) => (c.sahne === "sicrama" ? sicrama(a) : enerjiYolu(a, d)),
+    aciklama: (c, d) =>
+      c.sahne === "sicrama"
+        ? "Zeminde art arda dört kez sıçrayan top; her sıçrayışta bir öncekinden daha az yükseliyor."
+        : d.uygulama && kapali(d)
+          ? "Düşen topun enerji yolu: çekim potansiyel enerjisi, soru işareti, çarpışma ve üç soru işareti."
+          : `Düşen topta çekim potansiyel enerjisi kinetik enerjiye dönüşür; çarpışmada enerji harekete, ısıya ve sese aktarılır. ${TOP_ENERJI.korunum}`,
+    ipucu: (c) =>
+      c.sahne === "sicrama"
+        ? "Kesikli çizgilerin boylarını karşılaştır: ne değişiyor?"
+        : "Düşerken ne değişiyor? Çarpışınca ne duyulur, ne ısınır, ne hareket eder?",
+    cevap: (c) =>
+      c.sahne === "sicrama"
+        ? null
+        : "çekim potansiyel enerjisi → kinetik enerji → çarpışma → hareket, ısı ve ses; toplam enerji korunur",
+    sonucAdi: () => null,
+    etiket: "Çizimdeki sahne (sıçrama ya da enerji)",
+    metin: (c) => (c.sahne === "sicrama" ? "sıçrama" : "enerji"),
+    oku: (l) => ({ sahne: anahtari({ sicrama: "sıçrama", enerji: "enerji" }, l[0] ?? "") }),
+    enAz: (c) => (c.sahne === "sicrama" ? 210 : 250),
+    dar: (c) => (c.sahne === "sicrama" ? 230 : 360),
   },
   devre: {
     ciz: devre,

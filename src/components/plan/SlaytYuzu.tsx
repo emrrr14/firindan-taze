@@ -5,6 +5,7 @@ import { CizimSvg } from "@/components/plan/CizimSvg";
 import { SekilSvg } from "@/components/plan/SekilSvg";
 import { Kurabiye } from "@/components/Kurabiye";
 import type { CizimDurumu } from "@/lib/cizim-durum";
+import { sigdir } from "@/lib/metin-olcu";
 import { motifCiz, motifMetni, motifSahnesi } from "@/lib/gorsel-motif";
 import type { Slayt } from "@/lib/plan-schema";
 import {
@@ -149,7 +150,12 @@ export function SlaytYuzu({
           <BolgeCiz key={i} b={b} tur={d.tur} durum={simdi} />
         ))}
         {serit ? (
-          <p className="slayt-bolge slayt-serit" style={yer(KUTULAR.serit)}>
+          <p
+            className="slayt-bolge slayt-serit"
+            style={yer(KUTULAR.serit, {
+              "--sp": sigdir(serit.metin, { en: 670, boy: 58 }, 23, 13, 1.2).punto,
+            })}
+          >
             <span className="slayt-serit-ad">{serit.ad}</span>
             <span>
               {matematikYaz(serit.metin.replace(/^\s*(?:cevap|yanıt|çözüm)\s*[:=]\s*/iu, ""))}
