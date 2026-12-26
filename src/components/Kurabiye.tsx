@@ -29,8 +29,8 @@ export type KurabiyeDurumu = "bos" | "hamur" | "pisti";
 function renkler(durum: KurabiyeDurumu, zemin: "acik" | "tepsi") {
   if (durum === "pisti") return { dolgu: "#E8A020", cizgi: "#B56F08", sirt: "#B56F08" };
   if (durum === "hamur") return { dolgu: "#F6E7C8", cizgi: "#8A4B12", sirt: "#DCC592" };
-  if (zemin === "tepsi") return { dolgu: "#161E2A", cizgi: "#111827", sirt: "#263244" };
-  return { dolgu: "#FAF8F5", cizgi: "#D8CFC4", sirt: "#D8CFC4" };
+  if (zemin === "tepsi") return { dolgu: "#CC8250", cizgi: "#7A3D1E", sirt: "#7A3D1E" };
+  return { dolgu: "#FFFFFF", cizgi: "#9A7350", sirt: "#C4A183" };
 }
 
 /** The app's own mark: a madeleine. Empty mould, raw dough (draft) or baked (approved). */

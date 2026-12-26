@@ -17,6 +17,10 @@ const SIRTLAR = [
 const HAMUR = ["#FFF3D6", "#F3DDB0", "#D3AC68", "#B08542", "#FFFBEF", "#8A4B12"] as const;
 const PISMIS = ["#FBD283", "#E8A020", "#B4690A", "#9A5604", "#FFE3A6", "#6B3A06"] as const;
 
+/** The empty mould is copper, like a real madeleine tin: it has to stand out on the dark tray. */
+const BAKIR = ["#F2C3A0", "#CC8250", "#8C4A26", "#7A3D1E", "#FFE3CC", "#451F0D"] as const;
+const RENKLER = { bos: BAKIR, hamur: HAMUR, pisti: PISMIS };
+
 /** Each cookie lies on baking paper that says what the tool makes. */
 function Kagit({ arac }: { arac: KurabiyeAraci }) {
   if (arac === "sohbet") {
@@ -147,7 +151,7 @@ function Muhur({ arac, renk }: { arac: KurabiyeAraci; renk: string }) {
 
 /**
  * A tool on the home tray: a madeleine on its own sheet of baking paper, seen from above with
- * the light at the top left. Empty mould, raw dough (draft) or baked (approved).
+ * the light at the top left. Empty copper mould, raw dough (draft) or baked (approved).
  */
 export function KurabiyeResmi({
   arac,
@@ -159,88 +163,62 @@ export function KurabiyeResmi({
   className?: string;
 }) {
   const kimlik = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const [isik, orta, kenar, sirt, parlak, muhur] = durum === "pisti" ? PISMIS : HAMUR;
+  const [isik, orta, kenar, sirt, parlak, muhur] = RENKLER[durum];
   const kurabiye = "translate(62 26) scale(1.48)";
   return (
     <svg viewBox="0 0 206 166" className={className} aria-hidden="true" focusable="false">
-      {durum === "bos" ? (
-        <g transform={kurabiye}>
-          <path d={DIS} fill="#141C28" stroke="#0F1621" strokeWidth="1.600" />
+      <defs>
+        <radialGradient id={`${kimlik}d`} cx=".34" cy=".26" r=".86">
+          <stop offset="0" stopColor={isik} />
+          <stop offset=".52" stopColor={orta} />
+          <stop offset="1" stopColor={kenar} />
+        </radialGradient>
+      </defs>
+      <Kagit arac={arac} />
+      <g transform={kurabiye}>
+        <path d={DIS} fill="#1F2937" opacity=".22" transform="translate(2.400 3.600)" />
+        <path
+          className="kurabiye-hamuru"
+          d={DIS}
+          fill={`url(#${kimlik}d)`}
+          stroke={sirt}
+          strokeWidth="1.500"
+        />
+        {/* Each groove is a dark line with a lit edge beside it. */}
+        {SIRTLAR.map((d) => (
           <path
-            d={DIS}
+            key={d}
+            d={d}
             fill="none"
-            stroke="#39465A"
-            strokeWidth=".9"
-            transform="translate(.7 1.100)"
+            stroke={sirt}
+            strokeWidth="1.900"
+            strokeLinecap="round"
+            opacity=".75"
           />
-          {SIRTLAR.map((d) => (
-            <path
-              key={d}
-              d={d}
-              fill="none"
-              stroke="#263244"
-              strokeWidth="2.200"
-              strokeLinecap="round"
-            />
-          ))}
-          <Muhur arac={arac} renk="#8E9BB0" />
-        </g>
-      ) : (
-        <>
-          <defs>
-            <radialGradient id={`${kimlik}d`} cx=".34" cy=".26" r=".86">
-              <stop offset="0" stopColor={isik} />
-              <stop offset=".52" stopColor={orta} />
-              <stop offset="1" stopColor={kenar} />
-            </radialGradient>
-          </defs>
-          <Kagit arac={arac} />
-          <g transform={kurabiye}>
-            <path d={DIS} fill="#1F2937" opacity=".22" transform="translate(2.400 3.600)" />
-            <path
-              className="kurabiye-hamuru"
-              d={DIS}
-              fill={`url(#${kimlik}d)`}
-              stroke={sirt}
-              strokeWidth="1.500"
-            />
-            {/* Each groove is a dark line with a lit edge beside it. */}
-            {SIRTLAR.map((d) => (
-              <path
-                key={d}
-                d={d}
-                fill="none"
-                stroke={sirt}
-                strokeWidth="1.900"
-                strokeLinecap="round"
-                opacity=".75"
-              />
-            ))}
-            {SIRTLAR.map((d) => (
-              <path
-                key={d}
-                d={d}
-                fill="none"
-                stroke={parlak}
-                strokeWidth="1.200"
-                strokeLinecap="round"
-                opacity=".8"
-                transform="translate(-1.700 .3)"
-              />
-            ))}
-            {durum === "pisti" ? (
-              <g fill="#8A4B12" opacity=".35">
-                <circle cx="15.500" cy="40" r=".8" />
-                <circle cx="45.200" cy="45" r=".9" />
-                <circle cx="35.300" cy="32" r=".7" />
-                <circle cx="24.600" cy="30" r=".7" />
-                <circle cx="42" cy="58" r=".7" />
-              </g>
-            ) : null}
-            <Muhur arac={arac} renk={muhur} />
+        ))}
+        {SIRTLAR.map((d) => (
+          <path
+            key={d}
+            d={d}
+            fill="none"
+            stroke={parlak}
+            strokeWidth="1.200"
+            strokeLinecap="round"
+            opacity=".8"
+            transform="translate(-1.700 .3)"
+          />
+        ))}
+        {durum === "pisti" ? (
+          <g fill="#8A4B12" opacity=".35">
+            <circle cx="15.500" cy="40" r=".8" />
+            <circle cx="45.200" cy="45" r=".9" />
+            <circle cx="35.300" cy="32" r=".7" />
+            <circle cx="24.600" cy="30" r=".7" />
+            <circle cx="42" cy="58" r=".7" />
           </g>
-        </>
-      )}
+        ) : null}
+        <Muhur arac={arac} renk={muhur} />
+      </g>
     </svg>
   );
 }
