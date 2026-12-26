@@ -5,7 +5,7 @@ import { CIZIM_ADLARI, type Cizim, type CizimTuru, type Simge } from "./cizim-sc
 import { motifBul, motifMetni, motifSozu, type MotifAdi } from "./gorsel-motif";
 import { sayiGruplari, sayiOku, type SayiGrubu } from "./ifade-denetimi";
 import { durumAnlatir, ingilizceYerler, konumEtiketi, oneriyiOku, type Okunan } from "./oneri-oku";
-import { kesirOku, soylenenSayilar } from "./oneri-sozluk";
+import { kesirOku, soylenenSayilar, nesneOku } from "./oneri-sozluk";
 import type { Slayt } from "./plan-schema";
 
 // One answer to "what does the class see on this slide?", for the preview, the presentation and
@@ -734,6 +734,16 @@ function planCizimi(s: Slayt, ders: readonly Slayt[] = DERSSIZ): Cizim | null {
     );
     if (!c.degerler.some((d) => metinde.has(d))) return null;
   }
+  // A key on the card of "kalan para": the picture is of nothing the slide speaks about.
+  if (c?.tur === "kartlar" && c.kartlar.some((k) => k.nesne)) {
+    const gecen = [...metinleri(s).split(/[^\p{L}]+/u), ...s.gorsel.split(/[^\p{L}]+/u)];
+    const kartta = c.kartlar.flatMap((k) => `${k.ust} ${k.alt ?? ""}`.split(/[^\p{L}]+/u));
+    const adlar = new Set([...gecen, ...kartta].filter(Boolean).map((w) => nesneOku(w)));
+    return {
+      ...c,
+      kartlar: c.kartlar.map((k) => (k.nesne && !adlar.has(k.nesne) ? { ...k, nesne: null } : k)),
+    };
+  }
   // Equal things side by side do not show the motion or the height the suggestion is about.
   if (
     c?.tur === "nesneler" &&
@@ -745,6 +755,19 @@ function planCizimi(s: Slayt, ders: readonly Slayt[] = DERSSIZ): Cizim | null {
   return c;
 }
 const kirpAd = (m: string) => (m.length > 48 ? `${m.slice(0, 47).trimEnd()}…` : m);
+
+const ISLEM = /^\s*\d[\d\s.,]*[+\-−–×x·*÷:/]\s*\d/u;
+/** Cards of a word problem that already say which operation to do leave nothing to find. */
+function islemKartlari(c: Cizim | null, s: Slayt): string | null {
+  if (c?.tur !== "kartlar") return null;
+  const metin = s.maddeler.join("\n").replace(/\s/gu, "");
+  const l = c.kartlar
+    .flatMap((k) => [k.ust, k.alt ?? ""])
+    .filter((x) => ISLEM.test(x) && !metin.includes(x.replace(/\s/gu, "")));
+  return l.length > 0
+    ? `Kartlardaki işlemler sorunun cevabını verdiği için slaytta gösterilmiyor (${l.join("; ")}).`
+    : null;
+}
 
 /** A row of the practice table whose cell says what a question asks about gives it away. */
 function soruSatiriGizle(c: Cizim, s: Slayt): { cizim: Cizim | null; not: string[] } {
@@ -1086,8 +1109,18 @@ function cizimleriCoz(s: Slayt, sira: number, ders: readonly Slayt[]): Ham {
   // The first and the last slide never had a drawing to take off.
   if (s.cizim === null && s.gorselTercihi === undefined && ortaSlayt(sira)) return bos("belirsiz");
 
-  const plandan = planCizimi(s, ders);
-  const { cizilen, eksikler, siralat } = istenenler(s, sira, ders);
+  const gelen = planCizimi(s, ders);
+  const islem = sira === 3 ? islemKartlari(gelen, s) : null;
+  const plandan = islem ? null : gelen;
+  const istenen = istenenler(s, sira, ders);
+  const { cizilen, siralat } = istenen;
+  // The plan brought the map whose branches the lines do not name: nothing is left to ask for.
+  const eksikler = [
+    ...istenen.eksikler.filter(
+      (e) => plandan?.tur !== "kavram_haritasi" || !e.startsWith("Haritanın dalları"),
+    ),
+    ...(islem ? [islem] : []),
+  ];
   if (cizilen.length > 0) {
     let kaynak: GorselKaynagi = "metin";
     let degisen: CizimTuru | null = plandan ? plandan.tur : null;
