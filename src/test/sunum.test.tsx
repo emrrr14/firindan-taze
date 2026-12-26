@@ -44,4 +44,43 @@ describe("Sunumdan klavyeyle çıkış", () => {
     fireEvent(document, new Event("fullscreenchange"));
     expect(kapat).toHaveBeenCalledOnce();
   });
+
+  it("Escape ile tam ekranın kapanması birlikte gelse de bir kez kapanır", () => {
+    const kapat = vi.fn();
+    render(
+      <Sunum
+        plan={matematikPlani()}
+        onay={bosOnay()}
+        acik
+        onKapat={kapat}
+        onOdakDonsun={() => {}}
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    fireEvent(document, new Event("fullscreenchange"));
+    expect(kapat).toHaveBeenCalledOnce();
+  });
+
+  it("son slaytta kapanan “Sonraki” düğmesi klavyeyi beraberinde götürmez", () => {
+    const kapat = vi.fn();
+    render(
+      <Sunum
+        plan={matematikPlani()}
+        onay={bosOnay()}
+        acik
+        onKapat={kapat}
+        onOdakDonsun={() => {}}
+      />,
+    );
+    const sonraki = screen.getByRole("button", { name: "Sonraki" });
+    for (let i = 0; i < 4; i++) {
+      sonraki.focus();
+      fireEvent.click(sonraki);
+    }
+    expect(sonraki).toBeDisabled();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveFocus();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(kapat).toHaveBeenCalledOnce();
+  });
 });
