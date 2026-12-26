@@ -329,6 +329,63 @@ describe("planla gelen çizim denetlenir", () => {
     expect(cizimi(s)).toMatchObject({ birim: "dakika" });
     expect(gorselAciklamasi(s, 2)).toContain("birim sayfa, maddelerde dakika");
   });
+  it("eski kaydın çizimi söylemese de slaytta sorulan ortalama ve ortanca cevapta vardır", () => {
+    const s = slayt(
+      ["Süreler 10, 14, 16, 20 ve 30 dakikadır.", "Aritmetik ortalamayı bul.", "Ortancayı bul."],
+      "Beş kutu.",
+      { cizim: veri({ degerler: [10, 14, 16, 20, 30], ortalama: false, ortanca: false }) },
+    );
+    expect(cevapNotu(s, 3)).toMatch(/= 18 dakika.*16 dakika/);
+    expect(cizimi(s, 3)).toMatchObject({ ortalama: true, ortanca: true });
+  });
+  // The next three come from a real plan of 26 December 2026.
+  it("modelin not alanına yazdığı form cümlesi sınıfa gösterilmez, gerçek not kalır", () => {
+    const s = (not: string) => ({ ...OKUMA, cizim: veri({ not }) });
+    expect(cizimi(s("Bu alan şema şemasına göre kullanılacaktır."))?.not).toBeNull();
+    expect(cizimi(s("Süreler birbirine yakın."))?.not).toBe("Süreler birbirine yakın.");
+  });
+  it("iki grubun toplamını gösteren sütun yerine iki kart sırası çizilir", () => {
+    const s = slayt(
+      [
+        "1. grup: 8, 6, 10, 12, 4 dakikalık okuma süreleri.",
+        "2. grup: 7, 14, 9, 11, 9 dakikalık okuma süreleri.",
+        "Hangi grupta aritmetik ortalama daha büyüktür, hangi grupta ortanca daha büyüktür?",
+      ],
+      "İki ayrı sütunda yazılmış iki veri grubu.",
+      {
+        cizim: {
+          tur: "sutun",
+          baslik: "İki grup",
+          birim: "dakika",
+          ogeler: [
+            { ad: "1. grup", deger: 40 },
+            { ad: "2. grup", deger: 50 },
+          ],
+        },
+      },
+    );
+    expect(degerler(s, 3)).toEqual([
+      [8, 6, 10, 12, 4],
+      [7, 14, 9, 11, 9],
+    ]);
+    expect(slaytDuzeni(s, 3).maddeler).toHaveLength(3);
+    expect(cevapNotu(s, 3)).toMatch(/= 8 dakika[^]*= 10 dakika.*9 dakika/);
+  });
+  it("kart önerisine gelen sayı doğrusu, sorulan ortalama ve ortanca için kart olur", () => {
+    const s = slayt(
+      ["Süreler 12, 18, 15, 27 ve 18 dakikadır.", "Ortalama kaç dakika? Ortanca kaç dakika?"],
+      "Beş kart üzerinde 12, 18, 15, 27 ve 18.",
+      {
+        cizim: {
+          tur: "sayi_dogrusu",
+          baslik: "Okuma süreleri",
+          birim: "dakika",
+          degerler: [12, 15, 18, 18, 27],
+        },
+      },
+    );
+    expect(degerler(s)).toEqual([[12, 18, 15, 27, 18]]);
+  });
   it("tek çizimle gelen uygulamada ikinci grup da çizilir", () => {
     const s = { ...IKI_GRUP, cizim: veri({ degerler: [7, 9, 9, 10, 15] }) };
     expect(degerler(s, 3)).toHaveLength(2);

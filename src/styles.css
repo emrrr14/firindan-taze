@@ -533,6 +533,8 @@ a.tepsi-goz:hover .tepsi-ad > svg {
   display: block;
   width: 100%;
   height: auto;
+  /* An outline on the very edge keeps its full width. */
+  overflow: visible;
 }
 
 .slayt-cizim > .cizim-dar {
