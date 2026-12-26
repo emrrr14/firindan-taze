@@ -37,7 +37,15 @@ export const PlanSema = z.object({
 // A plan saved before teacher notes existed has slides without `ogretmenNotu`; one saved
 // before minutes were stored has none until it is read (see `sureleriTamamla`).
 // One saved before drawings existed has no `cizim`; null means the slide has none.
+// `gorselTercihi` is the teacher's choice about the picture: absent = automatic (made from the
+// content every time), "elle" = the drawing was edited and is kept, "kapali" = taken off. A null
+// `cizim` without it comes from a record older than the choice. `ikinciCizim`: the second set of
+// numbers of a slide, once it was edited.
+const GorselTercihiSema = z.enum(["elle", "kapali"]).optional().catch(undefined);
+export type GorselTercihi = "elle" | "kapali";
 export type Slayt = Omit<z.infer<typeof SlaytSema>, "ogretmenNotu" | "sureDk" | "cizim"> & {
+  gorselTercihi?: GorselTercihi | undefined;
+  ikinciCizim?: Cizim | null | undefined;
   ogretmenNotu?: string | undefined;
   sureDk?: number | undefined;
   cizim?: Cizim | null | undefined;
@@ -58,6 +66,8 @@ export const GevsekPlanSema = z.object({
         ogretmenNotu: gevsek.optional(),
         sureDk: z.number().int().min(1).max(240).optional(),
         cizim: SlaytCizimiSema,
+        gorselTercihi: GorselTercihiSema,
+        ikinciCizim: SlaytCizimiSema,
       }),
     )
     .length(5),

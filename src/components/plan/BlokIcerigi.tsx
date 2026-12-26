@@ -1,9 +1,9 @@
-import { Clock, KeyRound, Lightbulb, NotebookPen } from "lucide-react";
+import { Clock, EyeOff, Image, KeyRound, NotebookPen, Ruler } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { SlaytYuzu } from "@/components/plan/SlaytYuzu";
-import { cevapAnahtari } from "@/lib/cizim-hesap";
-import { slaytAl, slaytSirasi } from "@/lib/plan-blocks";
+import { gorselAciklamasi } from "@/lib/gorsel-cozum";
+import { cevapNotu, slaytAl, slaytSirasi } from "@/lib/plan-blocks";
 import type { BlokId, Plan, Slayt } from "@/lib/plan-schema";
 import { slaytDuzeni } from "@/lib/slayt-duzeni";
 
@@ -21,15 +21,18 @@ function Not({ simge, ad, children }: { simge: ReactNode; ad: string; children: 
 
 /** A slide as the class will see it, with what only the teacher sees beside it. */
 function SlaytIcerigi({ slayt, sira, toplam }: { slayt: Slayt; sira: number; toplam: number }) {
-  const { cizim, cevapsiz } = slaytDuzeni(slayt, sira);
-  const cevap = cizim && cevapsiz ? cevapAnahtari(cizim) : null;
+  const d = slaytDuzeni(slayt, sira);
+  const cevap = cevapNotu(slayt, sira);
+  const aciklama = d.cizimSigmadi
+    ? "Metin uzun olduğu için çizime yer kalmadı. Maddeleri kısaltınca çizim geri gelir."
+    : gorselAciklamasi(slayt, sira);
   return (
     <div className="slayt-ve-notlar grid gap-x-6 gap-y-4 min-[720px]:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
       <SlaytYuzu
         slayt={slayt}
         sira={sira}
         toplam={toplam}
-        className="overflow-hidden rounded-control border border-cizgi"
+        className="self-start overflow-hidden rounded-control border border-cizgi"
       />
       <dl aria-label="Yalnızca öğretmen için" className="flex flex-col gap-3">
         {slayt.sureDk ? (
@@ -44,11 +47,22 @@ function SlaytIcerigi({ slayt, sira, toplam }: { slayt: Slayt; sira: number; top
         ) : null}
         {cevap ? (
           <Not simge={<KeyRound strokeWidth={1.75} aria-hidden />} ad="Cevap anahtarı (hesaplandı)">
-            {cevap}
+            <span className="whitespace-pre-line">{cevap}</span>
           </Not>
         ) : null}
-        <Not simge={<Lightbulb strokeWidth={1.75} aria-hidden />} ad="Görsel önerisi">
-          {slayt.gorsel}
+        {d.cevaplar.length > 0 ? (
+          <Not simge={<EyeOff strokeWidth={1.75} aria-hidden />} ad="Slaytta gizli tutulan cevap">
+            {d.cevaplar.join(" ")}
+          </Not>
+        ) : null}
+        {d.kucukMetin && !d.cizimSigmadi ? (
+          <Not simge={<Ruler strokeWidth={1.75} aria-hidden />} ad="Okunurluk">
+            Bu slaytta metin uzun; yazı arka sıradan küçük kalabilir. Maddeleri kısaltın.
+          </Not>
+        ) : null}
+        <Not simge={<Image strokeWidth={1.75} aria-hidden />} ad="Görsel">
+          {aciklama ? <span className="yazdirma-gizle block">{aciklama}</span> : null}
+          <span className="block text-[15px] text-ikincil">Görsel önerisi: {slayt.gorsel}</span>
         </Not>
       </dl>
     </div>

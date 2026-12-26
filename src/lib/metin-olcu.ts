@@ -24,6 +24,35 @@ for (const [en, harfler] of [
   for (const h of harfler) GENISLIK[h] = en;
 }
 
+// The titles' own font (Baloo 2, weight 600) runs narrower; each letter is the wider of it and
+// the PowerPoint file's bold Calibri at the size used there.
+const BASLIK_GENISLIGI: Record<string, number> = {};
+for (const [en, harfler] of [
+  [0.24, " "],
+  [0.28, "ıilj,’'"],
+  [0.3, "Iİ.;:"],
+  [0.36, "()!"],
+  [0.4, "trJ-"],
+  [0.42, "f"],
+  [0.48, 'szş“”"/'],
+  [0.5, "cç?"],
+  [0.52, "kvxyL"],
+  [0.54, "ea1FETSŞ2357–−=×÷≈"],
+  [0.56, "gğZ69+"],
+  [0.58, "ouüönhbdpqCÇYP48"],
+  [0.6, "KXR0"],
+  [0.62, "B"],
+  [0.66, "AV"],
+  [0.7, "DGĞHÜUN"],
+  [0.74, "OÖQ"],
+  [0.8, "w%"],
+  [0.88, "m"],
+  [0.94, "M"],
+  [0.98, "W"],
+] as const) {
+  for (const h of harfler) BASLIK_GENISLIGI[h] = en;
+}
+
 /** Width in em. */
 export function metinEni(metin: string): number {
   let en = 0;
@@ -31,22 +60,34 @@ export function metinEni(metin: string): number {
   return en;
 }
 
+/** Width in em of a text set as a slide title. */
+export function baslikEni(metin: string): number {
+  let en = 0;
+  for (const h of metin) en += BASLIK_GENISLIGI[h] ?? 0.6;
+  return en;
+}
+
 /** Breaks a text into lines no wider than `en` (in the same unit as `punto`). */
-export function satirlaraBol(metin: string, punto: number, en: number): string[] {
+export function satirlaraBol(
+  metin: string,
+  punto: number,
+  en: number,
+  olc: (m: string) => number = metinEni,
+): string[] {
   const satirlar: string[] = [];
   let satir = "";
   for (const kelime of metin.trim().split(/\s+/)) {
     const aday = satir ? `${satir} ${kelime}` : kelime;
-    if (metinEni(aday) * punto <= en) {
+    if (olc(aday) * punto <= en) {
       satir = aday;
       continue;
     }
     if (satir) satirlar.push(satir);
     // A single word wider than the box is cut into pieces rather than running out of it.
     let kalan = kelime;
-    while (metinEni(kalan) * punto > en && kalan.length > 1) {
+    while (olc(kalan) * punto > en && kalan.length > 1) {
       let k = kalan.length - 1;
-      while (k > 1 && metinEni(`${kalan.slice(0, k)}-`) * punto > en) k--;
+      while (k > 1 && olc(`${kalan.slice(0, k)}-`) * punto > en) k--;
       satirlar.push(`${kalan.slice(0, k)}-`);
       kalan = kalan.slice(k);
     }
@@ -63,13 +104,14 @@ export function sigdir(
   enBuyuk: number,
   enKucuk: number,
   satirBoyu = 1.25,
+  olc: (m: string) => number = metinEni,
 ): { punto: number; satirlar: string[] } {
   for (let punto = enBuyuk; punto > enKucuk; punto--) {
-    const satirlar = satirlaraBol(metin, punto, kutu.en);
+    const satirlar = satirlaraBol(metin, punto, kutu.en, olc);
     const bolundu = satirlar.some((s) => s.endsWith("-") && !metin.includes(s));
     if (!bolundu && satirlar.length * punto * satirBoyu <= kutu.boy) return { punto, satirlar };
   }
-  return { punto: enKucuk, satirlar: satirlaraBol(metin, enKucuk, kutu.en) };
+  return { punto: enKucuk, satirlar: satirlaraBol(metin, enKucuk, kutu.en, olc) };
 }
 
 /** Whether a list of paragraphs fits its box at this size. */

@@ -39,7 +39,7 @@ export function Blok({
   uretimRehberi,
   altNot,
   onCizimKaldir,
-  onCizimEkle,
+  onOtomatikGorsel,
   kisaAd,
   onayli,
   uretiliyor,
@@ -71,9 +71,9 @@ export function Blok({
   uretimRehberi?: ReactNode;
   /** A line after the actions: what the teacher has just finished. */
   altNot?: ReactNode;
-  /** Takes the drawing off a slide, or makes one from the numbers it has. */
+  /** Takes the picture off a slide, or goes back to the one made from its content. */
   onCizimKaldir?: () => void;
-  onCizimEkle?: () => void;
+  onOtomatikGorsel?: () => void;
   /** The block's name without the slide title, for the loading message. */
   kisaAd: string;
   onayli: boolean;
@@ -189,16 +189,16 @@ export function Blok({
                     Yeniden üret
                   </DropdownMenuItem>
                 ) : null}
-                {onCizimEkle ? (
-                  <DropdownMenuItem onSelect={onCizimEkle}>
+                {onOtomatikGorsel ? (
+                  <DropdownMenuItem onSelect={onOtomatikGorsel}>
                     <ChartNoAxesColumn strokeWidth={1.75} aria-hidden />
-                    Sayılardan çizim ekle
+                    Otomatik görsele dön
                   </DropdownMenuItem>
                 ) : null}
                 {onCizimKaldir ? (
                   <DropdownMenuItem onSelect={onCizimKaldir}>
                     <ImageOff strokeWidth={1.75} aria-hidden />
-                    Çizimi kaldır
+                    Görseli kaldır
                   </DropdownMenuItem>
                 ) : null}
                 {onCikar ? (

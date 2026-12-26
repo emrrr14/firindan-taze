@@ -141,4 +141,53 @@ describe("planSunumu", () => {
     expect(await oku("ppt/notesSlides/notesSlide5.xml")).toContain("= 30 dakika");
     expect(await oku("ppt/slides/slide6.xml")).toContain("Çıkış sorusu");
   });
+
+  it("öneriden çizilen kartlar yerel şekildir; uygulamanın cevabı slaytta hiçbir yerde yok", async () => {
+    const { matematikPlani } = await import("./ornek-plan");
+    const p = matematikPlani();
+    const { cizim: _a, ...ornek } = p.slaytlar[2]!;
+    const { cizim: _b, ...uygulama } = p.slaytlar[3]!;
+    p.slaytlar[0] = { ...p.slaytlar[0]!, gorsel: "Kitap ve saat." };
+    p.slaytlar[2] = {
+      ...ornek,
+      maddeler: ["Beş günde 10, 12, 8, 15, 5 dakika okundu.", "Sıralı: 5, 8, 10, 12, 15."],
+      gorsel: "10, 12, 8, 15, 5 yazılı beş renkli kart.",
+      baslik: "Ortalama ve ortanca",
+    };
+    p.slaytlar[3] = {
+      ...uygulama,
+      maddeler: [
+        "1. grup: 7, 9, 9, 10, 15 dakika. Ortalamayı ve ortancayı bul.",
+        "2. grup: 8, 8, 8, 24 dakika. Ortalamayı ve ortancayı bul.",
+        "Cevap: 12 ve 8",
+      ],
+    };
+    const sunum = await planSunumu(p, bosOnay(), { sinif: 7, konu: "Veri", sure: 40 });
+    const zip = await JSZip.loadAsync(
+      (await sunum.write({ outputType: "arraybuffer" })) as ArrayBuffer,
+    );
+    const oku = async (yol: string) => (await zip.file(yol)?.async("string")) ?? "";
+    const metinler = (xml: string) => [...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1]);
+    const tam = (l: (string | undefined)[], d: string) => l.filter((m) => m === d).length;
+
+    // The worked example is finished: five sorted cards and both results.
+    const uc = metinler(await oku("ppt/slides/slide4.xml"));
+    expect(uc.filter((m) => /^\d+$/.test(m ?? ""))).toEqual(["5", "8", "10", "12", "15"]);
+    expect(uc).toContain("50 ÷ 5 = 10 dakika");
+    expect(uc).toContain("Ortanca 10 dakika");
+
+    // The practice slide: nine cards as given, no answer in text, names or descriptions.
+    const dortXml = await oku("ppt/slides/slide5.xml");
+    const dort = metinler(dortXml);
+    expect(dort.filter((m) => /^\d+$/.test(m ?? ""))).toHaveLength(9);
+    expect(tam(dort, "24")).toBe(1);
+    expect(dortXml).not.toMatch(/Cevap|÷|Ortalama 1|Ortanca \d|12 dakika/);
+    const not = await oku("ppt/notesSlides/notesSlide5.xml");
+    expect(not).toContain("= 12 dakika");
+    expect(not).toContain("paylaşacaksanız notları silin");
+
+    // The scene is drawn with shapes as well; no picture file is in the package.
+    expect(await oku("ppt/slides/slide2.xml")).toContain("custGeom");
+    expect(Object.keys(zip.files).some((f) => /media\/.+/.test(f))).toBe(false);
+  });
 });

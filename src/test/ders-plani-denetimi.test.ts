@@ -69,7 +69,10 @@ describe("ders planı: model ile öğretmen arasındaki denetim", () => {
     expect(cagri.mock.calls[1]?.[0].input[0].content).toContain("çıkış sorusu");
     expect(plan.slaytlar[4]?.maddeler[1]).toBe("Ne öğrendin?");
     expect(plan.slaytlar[4]?.sureDk).toBe(8);
-    expect(plan.slaytlar.slice(0, 4)).toEqual(matematikPlani().slaytlar.slice(0, 4));
+    // A new plan leaves "no drawing" out instead of writing null (null is the old, ambiguous form).
+    const yalin = (l: Plan["slaytlar"]) =>
+      l.map(({ cizim, ...s }) => (cizim ? { ...s, cizim } : s));
+    expect(plan.slaytlar.slice(0, 4)).toEqual(yalin(matematikPlani().slaytlar.slice(0, 4)));
   });
 
   it("düzeltme işe yaramazsa döngüye girmez: iki istek, ilk plan durur", async () => {
@@ -98,7 +101,7 @@ describe("ders planı: model ile öğretmen arasındaki denetim", () => {
     };
     cagri.mockResolvedValueOnce(akis(bozuk));
     const plan = await uret({ ...istek, konu: FEN_KONUSU });
-    expect(plan.slaytlar.every((s) => s.cizim === null)).toBe(true);
+    expect(plan.slaytlar.every((s) => !("cizim" in s))).toBe(true);
   });
 
   it("sağlayıcı büyük şemayı kabul etmezse çizimsiz şemayla yeniden ister", async () => {

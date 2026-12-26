@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CizimSvg } from "@/components/plan/CizimSvg";
 import { SlaytYuzu } from "@/components/plan/SlaytYuzu";
+import { COZULMUS, SORULAN, VERILEN, YANITLANMIS } from "@/lib/cizim-durum";
 import {
   cevapAnahtari,
   cizimAciklamasi,
@@ -127,6 +128,41 @@ describe("çizim yerleşimi", () => {
       }
     },
   );
+  it.each(HEPSI.map((c, i) => [`${i} ${c.tur}`, c] as const))(
+    "%s: slaydın geniş alanında her adımda taşmaz",
+    (_, c) => {
+      const adimli = { ...VERILEN, gorunen: 1 };
+      const sirala = { ...SORULAN, siralat: true, boyat: true };
+      for (const tuval of [
+        { en: 888, boy: 376 },
+        { en: 888, boy: 300 },
+        { en: 888, boy: 252 },
+        { en: 528, boy: 376 },
+      ]) {
+        for (const durum of [
+          COZULMUS,
+          VERILEN,
+          YANITLANMIS,
+          adimli,
+          sirala,
+          { ...COZULMUS, daire: true },
+        ]) {
+          const { sekiller } = cizimiYerlestir(c, tuval, durum);
+          expect(JSON.stringify(sekiller)).not.toMatch(/null|NaN/);
+          for (const s of sekiller) {
+            if (s.t !== "yazi" && s.t !== "kutu") continue;
+            expect(s.x).toBeGreaterThanOrEqual(-1);
+            expect(s.x + s.w).toBeLessThanOrEqual(tuval.en + 1);
+            expect(s.y).toBeGreaterThanOrEqual(-1);
+            expect(s.y + s.h).toBeLessThanOrEqual(tuval.boy + 1);
+            if (s.t === "yazi") {
+              expect(s.satirlar.length * s.punto * 1.1).toBeLessThanOrEqual(s.h + 2);
+            }
+          }
+        }
+      }
+    },
+  );
   it("alıştırmada cevap görünmez: sıra, ortalama ve ortanca yok", () => {
     const c: Cizim = { ...OKUMA_CIZIMI, degerler: [15, 70, 10, 25] };
     const yazilar = cizimiYerlestir(c, TUVAL.genis, true).sekiller.flatMap((s) =>
@@ -202,11 +238,13 @@ describe("slayt yüzü", () => {
     expect(d.cikisSorusu).toBe("80 çıkarsa hangisi daha çok değişir?");
     expect(d.maddeler).toHaveLength(1);
   });
-  it("çizimi olmayan eski slayt metin düzeniyle gösterilir", () => {
-    const { cizim: _c, ...eski } = plan.slaytlar[2]!;
+  it("çizilecek verisi olmayan eski slayt metin düzeniyle gösterilir", () => {
+    // A slide with data now gets its drawing by itself (gorsel-cozum.test.tsx).
+    const { cizim: _c, ...ilk } = plan.slaytlar[2]!;
+    const eski = { ...ilk, maddeler: ["Süreler farklı.", "Neden farklı olduğunu konuşalım."] };
     const { container } = render(<SlaytYuzu slayt={eski} sira={2} toplam={5} />);
     expect(container.querySelector(".slayt-cizim")).toBeNull();
-    expect(container.textContent).toContain("Ortanca 20 dakika.");
+    expect(container.textContent).toContain("Neden farklı olduğunu konuşalım.");
   });
   it("ilk ve son slayta konan çizim gösterilmez", () => {
     expect(slaytDuzeni({ ...plan.slaytlar[0]!, cizim: OKUMA_CIZIMI }, 0).cizim).toBeNull();

@@ -1,6 +1,6 @@
 import type PptxGenJS from "pptxgenjs";
 
-import { cizimiYerlestir, RENK, TUVAL, type Sekil } from "./cizim-yerlesim";
+import { cizimiYerlestir, RENK, type Sekil } from "./cizim-yerlesim";
 import { dersSatiri } from "./ders";
 import { matematikYaz } from "./matematik-yazi";
 import { BLOK_IDLERI, type Ek, type Plan } from "./plan-schema";
@@ -12,7 +12,18 @@ import {
   type OnayDurumu,
   type PlanBasligi,
 } from "./plan-blocks";
-import { KUTULAR, SLAYT_EN, slaytDuzeni } from "./slayt-duzeni";
+import { motifCiz, motifSahnesi } from "./gorsel-motif";
+import {
+  KUTULAR,
+  durumla,
+  fikirKutulari,
+  sahneZemini,
+  slaytDuzeni,
+  varsayilanDurum,
+  type Bolge,
+  type Kutu,
+  type SlaytTuru,
+} from "./slayt-duzeni";
 import { ekSuresi, sureEtiketi, sureOzeti } from "./sure";
 
 // Browser-side PowerPoint export. `pptxgenjs` is loaded only when the teacher asks for the
@@ -65,6 +76,10 @@ export function konusmaciNotu(slayt: Plan["slaytlar"][number], onayli: boolean, 
     ...(slayt.ogretmenNotu ? [`Öğretmen notu: ${slayt.ogretmenNotu}`] : []),
     ...cizimNotlari(slayt, sira),
     `Görsel önerisi: ${slayt.gorsel}`,
+    // The file travels: whoever opens it can read the notes.
+    ...(cizimNotlari(slayt, sira).some((n) => n.startsWith("Cevap"))
+      ? ["Dikkat: Cevaplar bu notlarda. Dosyayı öğrencilerle paylaşacaksanız notları silin."]
+      : []),
   ];
   return `${onayli ? "" : "(taslak) "}${satirlar.join("\n")}`;
 }
@@ -175,6 +190,81 @@ function sekilEkle(slayt: SlaytNesnesi, s: Sekil, x0: number, y0: number, o: num
   }
 }
 
+const yerlestir = (k: Kutu) => ({ x: inc(k.x), y: inc(k.y), w: inc(k.w), h: inc(k.h) });
+
+/** One part of a slide's face; the same parts, places and sizes as on the page. */
+function bolgeEkle(slayt: SlaytNesnesi, b: Bolge, tur: SlaytTuru, renk: string) {
+  const o = inc(1);
+  const yazi = { fontFace: YAZI_TIPI, margin: 0 } as const;
+  switch (b.t) {
+    case "metin": {
+      const pay = b.panelli ? 36 : 0;
+      if (b.panelli) {
+        slayt.addShape("roundRect", {
+          ...yerlestir(b.kutu),
+          rectRadius: 0.18,
+          fill: { color: hex(RENK.beyaz) },
+          line: { color: hex(RENK.cizgi), width: 1.4 },
+        });
+      }
+      slayt.addText(
+        b.maddeler.map((m, i) => ({
+          text: matematikYaz(m.metin),
+          options: {
+            ...(b.isaretli ? { bullet: { indent: Math.round(nokta(b.punto) * 0.95) } } : {}),
+            breakLine: i < b.maddeler.length - 1,
+            paraSpaceAfter: i < b.maddeler.length - 1 ? Math.round(nokta(b.punto) * 0.45) : 0,
+          },
+        })),
+        {
+          ...yazi,
+          ...yerlestir({ ...b.kutu, x: b.kutu.x + pay, w: b.kutu.w - 2 * pay }),
+          fontSize: nokta(b.punto),
+          color: renk,
+          align: b.ortali ? "center" : "left",
+          valign: b.panelli ? "middle" : "top",
+          fit: "shrink",
+        },
+      );
+      return;
+    }
+    case "cizim": {
+      const durum = durumla(varsayilanDurum({ tur }), b.secenek);
+      const c = cizimiYerlestir(b.cizim, { en: b.kutu.w, boy: b.kutu.h }, durum);
+      for (const s of c.sekiller) sekilEkle(slayt, s, inc(b.kutu.x), inc(b.kutu.y), o);
+      return;
+    }
+    case "motif":
+      for (const s of motifSahnesi(b.adlar, b.kutu.w, b.kutu.h, sahneZemini(tur))) {
+        sekilEkle(slayt, s, inc(b.kutu.x), inc(b.kutu.y), o);
+      }
+      return;
+    case "fikir": {
+      const ic = fikirKutulari(b.kutu, b.simge !== null);
+      slayt.addShape("roundRect", {
+        ...yerlestir(b.kutu),
+        rectRadius: 0.18,
+        fill: { color: hex(RENK.beyaz) },
+        line: { color: hex(RENK.cizgi), width: 1.4 },
+      });
+      if (ic.simge && b.simge) {
+        for (const s of motifCiz(b.simge, ic.simge.w)) {
+          sekilEkle(slayt, s, inc(b.kutu.x + ic.simge.x), inc(b.kutu.y + ic.simge.y), o);
+        }
+      }
+      slayt.addText(matematikYaz(b.metin), {
+        ...yazi,
+        ...yerlestir({ ...ic.metin, x: b.kutu.x + ic.metin.x, y: b.kutu.y + ic.metin.y }),
+        fontSize: nokta(b.punto),
+        color: renk,
+        valign: "middle",
+        fit: "shrink",
+      });
+      return;
+    }
+  }
+}
+
 /** "Taslak: 3/10 bölüm onaylandı", or that the teacher approved all of it. */
 function durumSatiri(onay: OnayDurumu, ekler: Ek[]): string {
   const onayli = onayliSayisi(onay, ekler);
@@ -250,76 +340,35 @@ export async function planSunumu(
     const on = giris ? ZEMIN : METIN;
     const slayt = sunum.addSlide();
     slayt.background = { color: giris ? METIN : ZEMIN };
-    const tamEn = SLAYT_EN - 2 * KUTULAR.kenar;
 
     slayt.addText(matematikYaz(d.baslik), {
       ...yazi,
-      x: inc(KUTULAR.kenar),
-      y: inc(giris ? KUTULAR.giris.baslikY : KUTULAR.baslik.y),
-      w: inc(tamEn),
-      h: inc(giris ? KUTULAR.giris.baslikH : KUTULAR.baslik.h),
+      ...yerlestir(d.baslikKutusu),
       fontSize: nokta(d.baslikPunto),
       bold: true,
       color: on,
+      align: d.baslikOrtali ? "center" : "left",
       valign: "middle",
       fit: "shrink",
     });
-    slayt.addText(
-      d.maddeler.map((m) => ({
-        text: matematikYaz(m),
-        options: {
-          bullet: { indent: Math.round(nokta(d.maddePunto) * 1.05) },
-          breakLine: true,
-          paraSpaceAfter: Math.round(nokta(d.maddePunto) * 0.45),
-        },
-      })),
-      {
-        ...yazi,
-        x: inc(KUTULAR.kenar),
-        y: inc(giris ? KUTULAR.giris.maddeY : KUTULAR.govde.y),
-        w: inc(d.cizim ? KUTULAR.metinEni : tamEn),
-        h: inc(
-          giris ? KUTULAR.giris.maddeH : d.cikisSorusu ? KUTULAR.cikis.govdeH : KUTULAR.govde.h,
-        ),
-        fontSize: nokta(d.maddePunto),
-        color: on,
-        valign: "top",
-        fit: "shrink",
-      },
-    );
-    if (d.cizim) {
-      const c = cizimiYerlestir(d.cizim, TUVAL.genis, d.cevapsiz);
-      const o = inc(KUTULAR.cizim.w) / c.en;
-      for (const sekil of c.sekiller) {
-        sekilEkle(slayt, sekil, inc(KUTULAR.cizim.x), inc(KUTULAR.cizim.y), o);
-      }
-    }
+    for (const b of d.bolgeler) bolgeEkle(slayt, b, d.tur, on);
     if (d.cikisSorusu) {
-      const { panelY, panelH } = KUTULAR.cikis;
+      const p = KUTULAR.panel;
       slayt.addShape("roundRect", {
-        x: inc(KUTULAR.kenar),
-        y: inc(panelY),
-        w: inc(tamEn),
-        h: inc(panelH),
+        ...yerlestir(p),
         rectRadius: 0.18,
         fill: { color: hex(RENK.hamur) },
       });
       slayt.addText("Çıkış sorusu", {
         ...yazi,
-        x: inc(KUTULAR.kenar + 30),
-        y: inc(panelY + 14),
-        w: inc(tamEn - 60),
-        h: 0.28,
+        ...yerlestir({ x: p.x + 30, y: p.y + 14, w: p.w - 60, h: 28 }),
         fontSize: 15,
         bold: true,
         color: hex(RENK.karamel),
       });
       slayt.addText(matematikYaz(d.cikisSorusu), {
         ...yazi,
-        x: inc(KUTULAR.kenar + 30),
-        y: inc(panelY + 44),
-        w: inc(tamEn - 60),
-        h: inc(panelH - 56),
+        ...yerlestir({ x: p.x + 30, y: p.y + 44, w: p.w - 60, h: p.h - 56 }),
         fontSize: nokta(d.cikisPunto),
         bold: true,
         color: METIN,

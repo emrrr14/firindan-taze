@@ -65,7 +65,6 @@ import {
   blokKisaAdi,
   bolumSayisi,
   bosOnay,
-  cizimDegistir,
   duzenlemeyiKaydet,
   ekAlanlari,
   ekBasligi,
@@ -82,8 +81,11 @@ import {
   tumEkleriOnayla,
   tumunuOnayla,
   yamaUygula,
+  cevapNotu,
+  gorselSecenekleri,
+  gorseliAyarla,
 } from "@/lib/plan-blocks";
-import { cizimTuret, planDenetle, type Uyari } from "@/lib/plan-denetim";
+import { planDenetle, type Uyari } from "@/lib/plan-denetim";
 import {
   PLAN_SINIRI,
   dersinPlanlari,
@@ -114,7 +116,6 @@ import { planlariDegistir, planlariOku, usePlanlar } from "@/lib/use-planlar";
 import { cevrimici } from "@/lib/use-istek";
 import { rehberiDegistir, useGecikmeli, useKutlama, useRehber } from "@/lib/use-rehber";
 import { resmiDayanak } from "@/lib/mufredat";
-import { slaytCizimi } from "@/lib/slayt-duzeni";
 import { pptxIndir } from "@/lib/pptx";
 import { useProgramBilgisi } from "@/lib/use-program";
 
@@ -819,11 +820,13 @@ function HazirlaSayfasi() {
     const slayt = slaytAl(plan, id);
     const sira = slaytSirasi(id);
     if (!slayt || sira === null) return {};
-    const koy = (cizim: Parameters<typeof cizimDegistir>[3]) => () =>
-      degistir((k) => ({ ...k, ...cizimDegistir(k.plan, k.onay, id, cizim) }));
-    if (slaytCizimi(slayt, sira)) return { onCizimKaldir: koy(null) };
-    const turetilen = cizimTuret(slayt, sira, girdi.konu);
-    return turetilen ? { onCizimEkle: koy(turetilen) } : {};
+    const ayarla = (tercih: "kapali" | "otomatik") => () =>
+      degistir((k) => ({ ...k, ...gorseliAyarla(k.plan, k.onay, id, tercih) }));
+    const { kaldirilabilir, otomatigeDonebilir } = gorselSecenekleri(slayt, sira);
+    return {
+      ...(kaldirilabilir ? { onCizimKaldir: ayarla("kapali") } : {}),
+      ...(otomatigeDonebilir ? { onOtomatikGorsel: ayarla("otomatik") } : {}),
+    };
   };
 
   const bolumler: Bolum[] = [
@@ -1090,6 +1093,12 @@ function HazirlaSayfasi() {
               {kopyalandi ? "Plan panoya kopyalandı." : ""}
             </span>
           </div>
+          {plan.slaytlar.some((s, i) => cevapNotu(s, i) !== null) ? (
+            <p className="yazdirma-gizle mt-2 text-[15px] text-ikincil">
+              PPTX slaytlarında cevaplar görünmez, ama konuşmacı notlarında yazar. Dosyayı
+              öğrencilerle paylaşacaksanız önce notları silin.
+            </p>
+          ) : null}
           {pptx === "hata" ? (
             <p
               role="alert"
