@@ -1489,12 +1489,17 @@ export function sonucMaddesi(madde: string, sorular: string[]): boolean {
   });
 }
 
+/** What the class is told to do, at the end of a line. */
+const YONERGE =
+  /(?<!\p{L})(?:yaz|açıkla|söyle|anlat|göster|bul|tartış|çiz|işaretle|eşleştir|karşılaştır|düşün|hesapla|sırala|paylaş|seç|belirt|konuş|say|ölç|incele|dene|bak|oku|dinle|tahmin et|cevap ver|örnek ver|cümle kur)(?:y?[ıiuü]n(?:[ıiuü]z)?|al[ıi]m|el[ıi]m|yal[ıi]m|yel[ıi]m)?[.!]?$|^(?:write|say|explain|look|tell|show|draw|find|choose|talk|ask|discuss|circle|match|use|give)(?!\p{L})/iu;
+
 /** A line of a practice slide that holds the answer. */
 export function cevapMaddesi(madde: string, cizimler: Cizim[], sorular: string[] = []): boolean {
   if (sonucMaddesi(madde, sorular)) return true;
   if (/^\s*(?:cevap|çözüm|yanıt)(?:ı|lar|lar[ıi])?\s*[:=]/iu.test(madde)) return true;
-  // "Kim öttü? Mavi kuş." asks and answers in one breath.
-  if (/^[^?]{2,60}\?\s+[^?]{2,50}$/u.test(madde.trim())) return true;
+  // "Kim öttü? Mavi kuş." asks and answers in one breath; "Yanar mı? Nedenini yaz." only asks.
+  const devam = /^[^?]{2,60}\?\s+([^?]{2,50})$/u.exec(madde.trim())?.[1];
+  if (devam !== undefined && !YONERGE.test(devam)) return true;
   return cizimler.some((c) => {
     if (c.tur === "cumle") return kapsananMaddeler([madde], c).length > 0;
     const k = maddeKosulu(madde, c);

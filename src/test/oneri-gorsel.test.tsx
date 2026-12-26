@@ -479,6 +479,14 @@ describe("cevap erken görünmez", () => {
     expect(d?.cevaplar).toEqual(["Kim öttü? Mavi kuş.", "Ne yaptı? Öttü."]);
     expect(d?.maddeler).toEqual(["Mavi kuş sabah öttü."]);
   });
+  it.each(["Ampul yanar mı? Nedenini yaz.", "Kaç elma var? Söyleyin.", "Where is it? Write it."])(
+    "yönerge cevap sayılmaz, slaytta kalır: %s",
+    (m) => {
+      const d = slaytDuzeni(slayt("Pil, anahtar ve ampulden oluşan devre.", ["Bir bilgi.", m]), 3);
+      expect(d.cevaplar).toEqual([]);
+      expect(d.maddeler).toContain(m);
+    },
+  );
   it("çıkış sorusu net kuvveti soruyorsa son slaytta net kuvvet yazmaz", () => {
     const s = slayt("İki kuvvet: sağa 5 N, sola 5 N.", ["Bilgi.", "Net kuvvet kaçtır?"]);
     const g = slaytGorseli(s, 4);
