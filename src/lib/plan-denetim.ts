@@ -2,7 +2,8 @@ import { istatistik, sayiYaz } from "./cizim-hesap";
 import type { Cizim } from "./cizim-schema";
 import { hesapHatalari, sayiListeleri, sayiOku } from "./ifade-denetimi";
 import type { BlokId, Plan, Slayt } from "./plan-schema";
-import { cizimYeri, soruMu } from "./slayt-duzeni";
+import { celiskiCumlesi, cizimYeri, slaytGorseli } from "./gorsel-cozum";
+import { soruMu } from "./slayt-duzeni";
 
 // The check between the model's answer and the teacher. Two kinds of rule:
 // - certain ("kesin"): counting, arithmetic, a missing exit question. These are right or wrong.
@@ -98,7 +99,9 @@ function slaytDenetle(s: Slayt, i: number, konu: string): Uyari[] {
   const blok = slaytKimligi(i);
   const uyarilar: Uyari[] = [];
   const metin = slaytMetni(s);
-  const cizim = cizimYeri(i) ? s.cizim : null;
+  const gorsel = slaytGorseli(s, i);
+  // The data the plan holds is checked as it is, also when the class sees the text's own.
+  const cizim = cizimYeri(i) && s.gorselTercihi !== "kapali" ? s.cizim : null;
 
   for (const h of hesapHatalari(`${metin}\n${cizim?.not ?? ""}`).slice(0, 1)) {
     uyarilar.push({
@@ -112,18 +115,20 @@ function slaytDenetle(s: Slayt, i: number, konu: string): Uyari[] {
 
   // The slide's numbers: from its drawing, or the longest list in its text.
   const listeler = sayiListeleri(s.maddeler.join("\n"));
-  if (cizim?.tur === "sayi_dagilimi") {
-    const imza = (l: number[]) => [...l].sort((a, b) => a - b).join(";");
-    const uygun = listeler.filter((l) => l.length >= 4 || l.length === cizim.degerler.length);
-    if (uygun.length > 0 && !uygun.some((l) => imza(l) === imza(cizim.degerler))) {
-      uyarilar.push({
-        blok,
-        kod: "cizim-veri",
-        kesin: true,
-        mesaj: "Çizimdeki sayılar maddelerdeki sayılarla aynı değil. İkisini karşılaştırın.",
-        istek: "Çizimdeki sayılar maddelerdeki sayılarla birebir aynı olsun.",
-      });
-    }
+  if (gorsel.celiski) {
+    uyarilar.push({
+      blok,
+      kod: "cizim-veri",
+      kesin: true,
+      mesaj: `Çizimin verisi maddelerle aynı değil. ${celiskiCumlesi(gorsel.celiski)} ${
+        gorsel.kaynak === "elle"
+          ? "Hangisi doğruysa ötekini ona göre düzeltin."
+          : gorsel.cizimler.length > 0
+            ? "Slaytta maddelerdeki değerler gösteriliyor; onlar yanlışsa maddeleri düzeltin."
+            : "Çizim gösterilmiyor; maddeleri düzeltin ya da bölümü yeniden üretin."
+      }`,
+      istek: "Çizimdeki sayılar ve birim maddelerdekilerle birebir aynı olsun.",
+    });
   }
   const veri =
     cizim?.tur === "sayi_dagilimi"
@@ -338,10 +343,10 @@ export function planDenetle(plan: Plan, konu: string, serbest = false): Uyari[] 
     const ciftAnlatildi = /çift|ortadaki iki|iki (?:sayının|değerin) ortalama/u.test(anlatim);
     plan.slaytlar.forEach((s, i) => {
       if (ciftAnlatildi || i < 1) return;
-      const veri =
-        s.cizim?.tur === "sayi_dagilimi"
-          ? [s.cizim.degerler]
-          : sayiListeleri(s.maddeler.join("\n"));
+      const cizilen = slaytGorseli(s, i).cizimler.flatMap((c) =>
+        c.cizim.tur === "sayi_dagilimi" ? [c.cizim.degerler] : [],
+      );
+      const veri = cizilen.length > 0 ? cizilen : sayiListeleri(s.maddeler.join("\n"));
       const cift = veri.find((v) => v.length >= 4 && v.length % 2 === 0);
       if (cift) {
         uyarilar.push({
@@ -509,11 +514,14 @@ export function slaytOnar(s: Slayt, sira: number, konu: string): Slayt {
     cizim = g.cizim;
     if (g.not) ogretmenNotu = [ogretmenNotu, g.not].filter(Boolean).join(" ").slice(0, 600);
   }
+  // "No drawing" is left out rather than written as null: null in a saved plan can also mean
+  // that the teacher took the drawing off, and a new plan must not carry that doubt.
+  const { cizim: _eski, ...kalan } = s;
   return {
-    ...s,
+    ...kalan,
     maddeler,
     ...(ogretmenNotu !== undefined ? { ogretmenNotu } : {}),
-    cizim,
+    ...(cizim ? { cizim } : {}),
   };
 }
 

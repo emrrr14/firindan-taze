@@ -468,17 +468,20 @@ a.tepsi-goz:hover .tepsi-ad > svg {
   overflow: hidden;
   background: var(--krem);
   color: var(--kabuk);
-  font-size: calc(var(--mp) * var(--u));
   line-height: 1.3;
 }
 
-.slayt-baslik {
+/* Every part's place comes from slayt-duzeni.ts, in thousandths of the slide's width. */
+.slayt-bolge {
   position: absolute;
-  top: calc(34 * var(--u));
-  right: calc(56 * var(--u));
-  left: calc(56 * var(--u));
+  top: calc(var(--y) * var(--u));
+  left: calc(var(--x) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+
+.slayt-baslik {
   display: flex;
-  height: calc(100 * var(--u));
   align-items: center;
   font-family: var(--font-display);
   font-size: calc(var(--bp) * var(--u));
@@ -488,46 +491,45 @@ a.tepsi-goz:hover .tepsi-ad > svg {
 }
 
 .slayt-maddeler {
-  position: absolute;
-  top: calc(156 * var(--u));
-  right: calc(56 * var(--u));
-  left: calc(56 * var(--u));
   display: flex;
-  max-height: calc(350 * var(--u));
   flex-direction: column;
   gap: 0.5em;
+  font-size: calc(var(--mp) * var(--u));
   overflow-wrap: anywhere;
 }
 
-.slayt-maddeler > li {
+.slayt-isaretli > li {
   position: relative;
   padding-left: 1.1em;
 }
 
-.slayt-maddeler > li::before {
+.slayt-isaretli > li::before {
   position: absolute;
-  top: 0.42em;
+  top: 0.47em;
   left: 0.1em;
-  width: 0.46em;
-  height: 0.46em;
+  width: 0.36em;
+  height: 0.36em;
   border-radius: 50%;
   background: var(--cini);
   content: "";
 }
 
-.slayt-cizimli .slayt-maddeler {
-  right: auto;
-  width: calc(322 * var(--u));
+.slayt-ortali {
+  justify-content: center;
+  text-align: center;
 }
 
-.slayt-cizim {
-  position: absolute;
-  top: calc(134 * var(--u));
-  left: calc(404 * var(--u));
-  width: calc(544 * var(--u));
+.slayt-panelli {
+  justify-content: center;
+  padding: 0 calc(36 * var(--u));
+  border: calc(2 * var(--u)) solid var(--cizgi);
+  border-radius: calc(18 * var(--u));
+  background: var(--beyaz);
 }
 
-.slayt-cizim > svg {
+.slayt-cizim > svg,
+.slayt-motif > svg,
+.slayt-fikir-simge > svg {
   display: block;
   width: 100%;
   height: auto;
@@ -537,10 +539,45 @@ a.tepsi-goz:hover .tepsi-ad > svg {
   display: none;
 }
 
+.slayt-fikir {
+  border: calc(2 * var(--u)) solid var(--cizgi);
+  border-radius: calc(18 * var(--u));
+  background: var(--beyaz);
+  font-size: calc(var(--mp) * var(--u));
+  line-height: 1.25;
+}
+
+.slayt-ic {
+  position: absolute;
+  top: calc(var(--y) * var(--u));
+  left: calc(var(--x) * var(--u));
+  display: flex;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  align-items: center;
+}
+
+/* The hint and the answer of a practice slide, opened by the teacher. */
+.slayt-serit {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: var(--hamur);
+  font-size: calc(23 * var(--u));
+  line-height: 1.2;
+}
+
+.slayt-serit-ad {
+  color: var(--karamel);
+  font-weight: 600;
+}
+
 .slayt-no {
   position: absolute;
   right: calc(30 * var(--u));
-  bottom: calc(18 * var(--u));
+  bottom: calc(14 * var(--u));
   color: var(--ikincil);
   font-size: calc(17 * var(--u));
   font-variant-numeric: tabular-nums;
@@ -554,24 +591,14 @@ a.tepsi-goz:hover .tepsi-ad > svg {
 
 .slayt-marka {
   position: absolute;
-  top: calc(44 * var(--u));
+  top: calc(40 * var(--u));
   left: calc(56 * var(--u));
-  width: calc(42 * var(--u));
-  height: calc(56 * var(--u));
-}
-
-.slayt-giris .slayt-baslik {
-  top: calc(120 * var(--u));
-  height: calc(190 * var(--u));
+  width: calc(36 * var(--u));
+  height: calc(48 * var(--u));
 }
 
 .slayt-giris .slayt-maddeler {
-  top: calc(336 * var(--u));
-  max-height: calc(170 * var(--u));
-}
-
-.slayt-giris .slayt-maddeler > li::before {
-  background: var(--bal);
+  color: #dfe5ee;
 }
 
 .slayt-giris .slayt-no {
@@ -579,11 +606,6 @@ a.tepsi-goz:hover .tepsi-ad > svg {
 }
 
 .slayt-cikis-paneli {
-  position: absolute;
-  top: calc(352 * var(--u));
-  right: calc(56 * var(--u));
-  left: calc(56 * var(--u));
-  height: calc(156 * var(--u));
   padding: calc(16 * var(--u)) calc(30 * var(--u));
   border-radius: calc(18 * var(--u));
   background: var(--hamur);
@@ -602,6 +624,16 @@ a.tepsi-goz:hover .tepsi-ad > svg {
   line-height: 1.25;
 }
 
+/* In the presentation a step answers the teacher's click: cards move, what opens fades in. */
+.sahne .cizim-kart {
+  transition: transform 220ms ease-out;
+}
+
+.sahne .cizim-parca,
+.sahne .slayt-serit {
+  animation: belir 180ms ease-out;
+}
+
 @container (max-width: 479.98px) {
   .slayt-yuz {
     display: flex;
@@ -613,15 +645,12 @@ a.tepsi-goz:hover .tepsi-ad > svg {
     line-height: 1.4;
   }
 
-  .slayt-yuz > .slayt-baslik,
-  .slayt-yuz > .slayt-maddeler,
-  .slayt-yuz > .slayt-cizim,
-  .slayt-yuz > .slayt-cikis-paneli,
-  .slayt-yuz > .slayt-marka {
+  .slayt-yuz > .slayt-bolge,
+  .slayt-yuz > .slayt-marka,
+  .slayt-fikir > .slayt-ic {
     position: static;
     width: 100%;
     height: auto;
-    max-height: none;
   }
 
   .slayt-yuz > .slayt-marka {
@@ -633,12 +662,59 @@ a.tepsi-goz:hover .tepsi-ad > svg {
     font-size: 24px;
   }
 
+  .slayt-yuz > .slayt-ortali {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .slayt-yuz > .slayt-maddeler,
+  .slayt-yuz > .slayt-fikir {
+    font-size: 17px;
+  }
+
+  .slayt-yuz > .slayt-panelli {
+    padding: 14px;
+    border-width: 1px;
+    border-radius: 12px;
+  }
+
+  .slayt-yuz > .slayt-motif {
+    width: 62%;
+    align-self: center;
+  }
+
+  .slayt-yuz > .slayt-fikir {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-width: 1px;
+    border-radius: 12px;
+  }
+
+  .slayt-fikir > .slayt-fikir-simge {
+    width: 52px;
+    flex: none;
+  }
+
   .slayt-cizim > .cizim-genis {
     display: none;
   }
 
   .slayt-cizim > .cizim-dar {
     display: block;
+  }
+
+  .slayt-yuz > .slayt-serit {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .slayt-serit-ad {
+    margin-right: 8px;
   }
 
   .slayt-yuz > .slayt-cikis-paneli {

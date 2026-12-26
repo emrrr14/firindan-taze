@@ -122,13 +122,49 @@ export function hesapHatalari(metin: string): HesapHatasi[] {
   return hatalar;
 }
 
-/** Lists of at least `enAz` numbers written one after another ("10, 15, 20 ve 25"). */
+const BIRIM = String.raw`(?:dakika|dk|saniye|sn|saat|sayfa|puan|kitap|kilogram|kg|gram|santimetre|cm|kilometre|km|metre|lira|litre|derece|°C|TL)`;
+const BIRIM_KISA: Record<string, string> = {
+  dk: "dakika",
+  sn: "saniye",
+  kilogram: "kg",
+  santimetre: "cm",
+  kilometre: "km",
+  TL: "lira",
+};
+// A number of a list: "−3", "7,5" or "10 dakika"; never a part of a fraction or of a date.
+const OGE = String.raw`(?:(?<![\d\p{L}.,/−–-])[-−–])?(?<![\d/])(?:${SAYI})(?![\d/]|\.\p{L}|,\d)(?:\s*${BIRIM}(?![\p{L}]))?`;
+const LISTE = `(?:${OGE})(?:\\s*(?:;|,\\s|\\s-\\s|\\sve\\s|\\sile\\s)\\s*(?:${OGE}))+`;
+
+export type SayiGrubu = {
+  degerler: number[];
+  /** The unit written with the numbers, or nothing. */
+  birim: string;
+  /** Where the list starts in the text. */
+  bas: number;
+};
+
+/** Lists of at least `enAz` numbers written one after another ("10, 15, 20 ve 25 dakika"). */
+export function sayiGruplari(metin: string, enAz = 3): SayiGrubu[] {
+  const gruplar: SayiGrubu[] = [];
+  for (const m of metin.matchAll(new RegExp(LISTE, "gu"))) {
+    // "3, 4 ve 5. sınıf", "1, 2 ve 3 numaralı": names of things, not data.
+    const sonra = metin.slice((m.index ?? 0) + m[0].length);
+    if (/^\s*(?:\.\s*(?:sınıf|soru|slayt|grup|gün|adım|madde)|numaralı)/u.test(sonra)) continue;
+    const degerler = [...m[0].matchAll(new RegExp(OGE, "gu"))].map((x) => {
+      const ham = x[0].replace(new RegExp(`\\s*${BIRIM}$`, "u"), "");
+      return /^[-−–]/.test(ham) ? -sayiOku(ham.slice(1)) : sayiOku(ham);
+    });
+    if (degerler.length < enAz) continue;
+    const birim =
+      new RegExp(`${BIRIM}$`, "u").exec(m[0])?.[0] ??
+      new RegExp(`^\\s*(${BIRIM})`, "u").exec(sonra)?.[1] ??
+      "";
+    gruplar.push({ degerler, birim: BIRIM_KISA[birim] ?? birim, bas: m.index ?? 0 });
+  }
+  return gruplar;
+}
+
+/** The numbers of those lists only. */
 export function sayiListeleri(metin: string, enAz = 3): number[][] {
-  const re = new RegExp(
-    `(?:${SAYI})(?:\\s*(?:;|,\\s|\\s-\\s|\\sve\\s|\\sile\\s)\\s*(?:${SAYI}))+`,
-    "g",
-  );
-  return [...metin.matchAll(re)]
-    .map((m) => [...m[0].matchAll(new RegExp(SAYI, "g"))].map((x) => sayiOku(x[0])))
-    .filter((l) => l.length >= enAz);
+  return sayiGruplari(metin, enAz).map((g) => g.degerler);
 }

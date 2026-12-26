@@ -5,9 +5,19 @@ import type { KeyboardEvent } from "react";
 
 import { Kurabiye } from "@/components/Kurabiye";
 import { SlaytYuzu } from "@/components/plan/SlaytYuzu";
+import { AdimAraclari, UygulamaAraclari } from "@/components/plan/SunumAraclari";
+import { RehberGorseli } from "@/components/RehberGorseli";
 import { Button } from "@/components/ui/button";
 import { cizimNotlari, type OnayDurumu } from "@/lib/plan-blocks";
+import { COZULMUS, type CizimDurumu } from "@/lib/cizim-durum";
+import { cizimAciklamasi } from "@/lib/cizim-hesap";
 import { BLOK_IDLERI, type Plan } from "@/lib/plan-schema";
+import { slaytDuzeni } from "@/lib/slayt-duzeni";
+import { cevapDurumu, sunumAdimlari, sunumBaslangici } from "@/lib/sunum-adimlari";
+import { useRehber } from "@/lib/use-rehber";
+
+/** What is open on the slide in front of the class. Never saved. */
+type Ekran = { durum: CizimDurumu; gecmis: CizimDurumu[]; ipucu: boolean; cevap: boolean };
 
 /**
  * The plan's slides, one at a time, for the classroom screen. A layer over the whole
@@ -29,12 +39,18 @@ export function Sunum({
 }) {
   const [sira, setSira] = useState(0);
   const [notlar, setNotlar] = useState(false);
+  // Null: as the slide opens. Going to another slide or starting again closes everything.
+  const [ekran, setEkran] = useState<Ekran | null>(null);
+  const [rehberde, setRehberde] = useState(false);
+  const rehber = useRehber();
   const toplam = plan.slaytlar.length;
 
   useEffect(() => {
     if (acik) {
       setSira(0);
       setNotlar(false);
+      setEkran(null);
+      setRehberde(false);
     }
   }, [acik]);
 
@@ -51,7 +67,23 @@ export function Sunum({
   const slayt = plan.slaytlar[sira];
   const blokId = BLOK_IDLERI[sira + 2];
   const onayli = blokId ? onay[blokId] : false;
-  const git = (n: number) => setSira(Math.min(toplam - 1, Math.max(0, n)));
+  const git = (n: number) => {
+    const yeni = Math.min(toplam - 1, Math.max(0, n));
+    if (yeni === sira) return;
+    setSira(yeni);
+    setEkran(null);
+  };
+
+  const duzen = slayt ? slaytDuzeni(slayt, sira) : null;
+  const ilk: Ekran = {
+    durum: duzen ? sunumBaslangici(duzen) : COZULMUS,
+    gecmis: [],
+    ipucu: false,
+    cevap: false,
+  };
+  const simdi = ekran ?? ilk;
+  const adimlar = duzen ? sunumAdimlari(duzen, simdi.durum) : [];
+  const uygulama = duzen?.tur === "uygulama";
 
   function tus(e: KeyboardEvent) {
     const dugmede = (e.target as HTMLElement).closest("button") !== null;
@@ -94,7 +126,7 @@ export function Sunum({
             {slayt ? `Slayt ${sira + 1} / ${toplam}: ${slayt.baslik}` : ""}
           </p>
 
-          <div className="flex items-center justify-between gap-3 bg-beyaz px-4 py-1.5 sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-beyaz px-4 py-1.5 sm:px-8">
             <p className="flex items-center gap-3 text-[17px] font-medium tabular-nums">
               <span className="flex items-center gap-1" aria-hidden="true">
                 {plan.slaytlar.map((_, i) => (
@@ -108,6 +140,60 @@ export function Sunum({
                 </span>
               )}
             </p>
+            {adimlar.length > 0 || uygulama ? (
+              <div
+                role="group"
+                aria-label={uygulama ? "Uygulama araçları" : "Örnek adımları"}
+                className="order-last flex w-full flex-wrap items-center justify-center gap-1.5 lg:order-none lg:w-auto"
+              >
+                {uygulama && duzen ? (
+                  <UygulamaAraclari
+                    key={sira}
+                    ipucuVar={duzen.ipucu !== null}
+                    cevapVar={duzen.cevapVar}
+                    ipucuAcik={simdi.ipucu}
+                    cevapAcik={simdi.cevap}
+                    onIpucu={() => setEkran({ ...simdi, ipucu: !simdi.ipucu })}
+                    onCevap={() =>
+                      setEkran({
+                        ...simdi,
+                        cevap: !simdi.cevap,
+                        durum: cevapDurumu(!simdi.cevap),
+                      })
+                    }
+                  />
+                ) : (
+                  <AdimAraclari
+                    adimlar={adimlar}
+                    gecmisVar={simdi.gecmis.length > 0}
+                    onAdim={(a) =>
+                      setEkran({
+                        ...simdi,
+                        durum: a.uygula(simdi.durum),
+                        gecmis: [...simdi.gecmis, simdi.durum],
+                      })
+                    }
+                    onGeriAl={() => {
+                      const once = simdi.gecmis[simdi.gecmis.length - 1];
+                      if (once) {
+                        setEkran({ ...simdi, durum: once, gecmis: simdi.gecmis.slice(0, -1) });
+                      }
+                    }}
+                    onSifirla={() => setEkran(null)}
+                  />
+                )}
+              </div>
+            ) : null}
+            {/* What a click opened, said once for those who do not see it. */}
+            <p aria-live="polite" className="sr-only">
+              {ekran && duzen
+                ? [
+                    ...duzen.cizimler.map((c) => cizimAciklamasi(c, simdi.durum)),
+                    simdi.ipucu ? (duzen.ipucu ?? "") : "",
+                    simdi.cevap ? duzen.cevaplar.join(" ") : "",
+                  ].join(" ")
+                : ""}
+            </p>
             <Dialog.Close asChild>
               <Button variant="outline" className="min-h-11">
                 <X strokeWidth={1.75} aria-hidden />
@@ -118,7 +204,16 @@ export function Sunum({
 
           <div className="sahne">
             {slayt ? (
-              <SlaytYuzu key={sira} slayt={slayt} sira={sira} toplam={toplam} sunumda />
+              <SlaytYuzu
+                key={sira}
+                slayt={slayt}
+                sira={sira}
+                toplam={toplam}
+                sunumda
+                durum={simdi.durum}
+                ipucuAcik={simdi.ipucu}
+                cevapAcik={simdi.cevap}
+              />
             ) : null}
           </div>
 
@@ -180,6 +275,20 @@ export function Sunum({
               >
                 {notlar ? "Notları gizle" : "Notları göster"}
               </Button>
+              {/* Off at every start, and not offered to a teacher who hid the guide. */}
+              {rehber.gorunur ? (
+                <Button
+                  variant="ghost"
+                  className="min-h-11 whitespace-nowrap px-2"
+                  aria-pressed={rehberde}
+                  onClick={() => setRehberde((r) => !r)}
+                >
+                  {rehberde ? "Rehberi gizle" : "Rehberi göster"}
+                </Button>
+              ) : null}
+              {rehberde && rehber.gorunur ? (
+                <RehberGorseli durgun poz="selam" className="ml-2 w-9 max-sm:hidden" />
+              ) : null}
             </div>
             <div aria-hidden="true" className="hidden sm:order-3 sm:block" />
           </div>

@@ -12,7 +12,8 @@ import {
   sureEtiketi,
   sureOzeti,
 } from "./sure";
-import { slaytCizimi, slaytDuzeni } from "./slayt-duzeni";
+import { otomatikGorsel, slaytGorseli } from "./gorsel-cozum";
+import { slaytDuzeni, varsayilanDurum } from "./slayt-duzeni";
 
 export type OnayDurumu = Record<BlokId, boolean>;
 
@@ -171,11 +172,26 @@ export function yamaUygula(plan: Plan, id: BlokId, yama: Yama): Plan {
     const yeni = yama.slayt;
     if (!yeni) return plan;
     // A rewritten slide keeps the minutes the plan had given it: the lesson's total stays put.
+    // It also keeps the teacher's decision about the picture: one taken off does not come back,
+    // one drawn by hand stays (and is checked against the new text).
     return {
       ...plan,
-      slaytlar: plan.slaytlar.map((s, n) =>
-        n === i ? { ...yeni, sureDk: s.sureDk ?? yeni.sureDk } : s,
-      ),
+      slaytlar: plan.slaytlar.map((s, n) => {
+        if (n !== i) return s;
+        const { cizim, ...metin } = yeni;
+        const elde = s.gorselTercihi === "elle" && s.cizim;
+        return {
+          ...metin,
+          sureDk: s.sureDk ?? yeni.sureDk,
+          // "No drawing" from the model is no decision: the key is left out.
+          ...(elde
+            ? { cizim: s.cizim, ...(s.ikinciCizim ? { ikinciCizim: s.ikinciCizim } : {}) }
+            : cizim
+              ? { cizim }
+              : {}),
+          ...(s.gorselTercihi ? { gorselTercihi: s.gorselTercihi } : {}),
+        };
+      }),
     };
   }
   if (id === "hedefler" && yama.hedefler) return { ...plan, hedefler: yama.hedefler };
@@ -197,7 +213,7 @@ export const SURE_ETIKETI = "Süre (dk)";
 export function blokAlanlari(plan: Plan, id: BlokId): Alan[] {
   const slayt = slaytAl(plan, id);
   if (slayt) {
-    const cizim = slaytCizimi(slayt, slaytSirasi(id) ?? 0);
+    const cizimler = slaytGorseli(slayt, slaytSirasi(id) ?? 0).cizimler.map((c) => c.cizim);
     return [
       { etiket: "Başlık", deger: slayt.baslik },
       ...slayt.maddeler.map((m, i) => ({ etiket: `${i + 1}. madde`, deger: m })),
@@ -209,7 +225,11 @@ export function blokAlanlari(plan: Plan, id: BlokId): Alan[] {
       ...(slayt.sureDk !== undefined
         ? [{ etiket: SURE_ETIKETI, deger: String(slayt.sureDk), dakika: EN_COK_SLAYT_SURESI }]
         : []),
-      ...(cizim ? [{ etiket: cizimAlanEtiketi(cizim), deger: cizimMetni(cizim), cizim }] : []),
+      ...cizimler.map((cizim, k) => ({
+        etiket: `${cizimler.length > 1 ? `${k + 1}. ` : ""}${cizimAlanEtiketi(cizim)}`,
+        deger: cizimMetni(cizim),
+        cizim,
+      })),
     ];
   }
   if (id === "hedefler") {
@@ -246,18 +266,26 @@ export function alanlariUygula(plan: Plan, id: BlokId, degerler: string[]): Plan
       eski.sureDk !== undefined
         ? (dakikaOku(degerler[n + 2 + (notVar ? 1 : 0)] ?? "", EN_COK_SLAYT_SURESI) ?? eski.sureDk)
         : undefined;
-    // Unreadable drawing data keeps the drawing the slide had (the form checks it as well).
-    const cizim = slaytCizimi(eski, i);
-    const cizimYeri = n + 2 + (notVar ? 1 : 0) + (sureDk !== undefined ? 1 : 0);
-    const yeni: Slayt = {
+    const metin: Slayt = {
       baslik: d(0),
       maddeler: eski.maddeler.map((_, k) => d(k + 1)),
       gorsel: d(n + 1),
       ...(notVar ? { ogretmenNotu: d(n + 2) } : {}),
       ...(sureDk !== undefined ? { sureDk } : {}),
-      ...(eski.cizim !== undefined ? { cizim: eski.cizim } : {}),
-      ...(cizim ? { cizim: cizimOku(degerler[cizimYeri] ?? "", cizim) ?? cizim } : {}),
     };
+    // Unreadable drawing data keeps the drawing the slide had (the form checks it as well).
+    const cizimler = slaytGorseli(eski, i).cizimler.map((c) => c.cizim);
+    const cizimYeri = n + 2 + (notVar ? 1 : 0) + (sureDk !== undefined ? 1 : 0);
+    const yazilan = cizimler.map((c, k) => cizimOku(degerler[cizimYeri + k] ?? "", c) ?? c);
+    const elle = yazilan.some((c, k) => cizimMetni(c) !== cizimMetni(cizimler[k] ?? c));
+    const yeni: Slayt = elle
+      ? {
+          ...metin,
+          gorselTercihi: "elle",
+          cizim: yazilan[0] ?? null,
+          ...(yazilan[1] ? { ikinciCizim: yazilan[1] } : {}),
+        }
+      : metniDegisen(eski, metin, i);
     return { ...plan, slaytlar: plan.slaytlar.map((s, k) => (k === i ? yeni : s)) };
   }
   if (id === "hedefler") return { ...plan, hedefler: plan.hedefler.map((_, k) => d(k)) };
@@ -276,30 +304,82 @@ export function alanlariUygula(plan: Plan, id: BlokId, degerler: string[]): Plan
   return { ...plan, yanilgi: { yanilgi: d(0), cozum: d(1) } };
 }
 
-/** Puts a drawing on a slide or takes it off; the slide goes back to draft. */
-export function cizimDegistir(
+/**
+ * The slide after its text was edited and its drawing was not. A drawing of the teacher's own
+ * stays as it is. An automatic one follows the text: the plan's data that no longer agrees with
+ * it gives way to what the new text says.
+ */
+function metniDegisen(eski: Slayt, metin: Slayt, sira: number): Slayt {
+  const yeni: Slayt = {
+    ...metin,
+    ...(eski.cizim !== undefined ? { cizim: eski.cizim } : {}),
+    ...(eski.gorselTercihi ? { gorselTercihi: eski.gorselTercihi } : {}),
+    ...(eski.ikinciCizim ? { ikinciCizim: eski.ikinciCizim } : {}),
+  };
+  if (!eski.cizim || eski.gorselTercihi) return yeni;
+  const { cizim: _eskiCizim, ...cizimsiz } = yeni;
+  const g = slaytGorseli(yeni, sira);
+  const kopuk = g.celiski !== null && slaytGorseli(eski, sira).celiski === null;
+  return kopuk && slaytGorseli(cizimsiz, sira).cizimler.length > 0 ? cizimsiz : yeni;
+}
+
+/** Takes the picture off a slide, or brings the automatic one back; the slide is a draft again. */
+export function gorseliAyarla(
   plan: Plan,
   onay: OnayDurumu,
   id: BlokId,
-  cizim: Cizim | null,
+  tercih: "kapali" | "otomatik",
 ): { plan: Plan; onay: OnayDurumu } {
   const i = slaytSirasi(id);
   if (i === null) return { plan, onay };
+  const uygula = (s: Slayt): Slayt => {
+    if (tercih === "kapali") return { ...s, gorselTercihi: "kapali" };
+    const { gorselTercihi, ikinciCizim: _ikinci, cizim, ...kalan } = s;
+    // The edited data goes with the choice; the plan's own data may stay.
+    return cizim && gorselTercihi !== "elle" ? { ...kalan, cizim } : kalan;
+  };
   return {
-    plan: { ...plan, slaytlar: plan.slaytlar.map((s, k) => (k === i ? { ...s, cizim } : s)) },
+    plan: { ...plan, slaytlar: plan.slaytlar.map((s, k) => (k === i ? uygula(s) : s)) },
     onay: { ...onay, [id]: false },
   };
 }
 
-/** A slide's drawing in words for the teacher, with the answers of a practice slide. */
+/** What the teacher can do about a slide's picture. */
+export function gorselSecenekleri(
+  s: Slayt,
+  sira: number,
+): { kaldirilabilir: boolean; otomatigeDonebilir: boolean } {
+  const g = slaytGorseli(s, sira);
+  const duzen = slaytDuzeni(s, sira);
+  const gorunen = g.cizimler.length > 0 || duzen.bolgeler.some((b) => b.t === "motif");
+  const elle = g.kaynak === "elle" || g.kaynak === "kapali" || g.kaynak === "belirsiz";
+  const oto = otomatikGorsel(s, sira);
+  return {
+    kaldirilabilir: gorunen,
+    otomatigeDonebilir: elle && (oto.cizimler.length > 0 || oto.motifler.length > 0),
+  };
+}
+
+/** A slide's drawings in words for the teacher, with the answers of a practice slide. */
 export function cizimNotlari(slayt: Slayt, sira: number): string[] {
-  const { cizim, cevapsiz } = slaytDuzeni(slayt, sira);
-  if (!cizim) return [];
-  const cevap = cevapsiz ? cevapAnahtari(cizim) : null;
+  const d = slaytDuzeni(slayt, sira);
+  const cevap = cevapNotu(slayt, sira);
   return [
-    `Çizim: ${cizimAciklamasi(cizim, cevapsiz)}`,
+    ...d.cizimler.map((c) => `Çizim: ${cizimAciklamasi(c, varsayilanDurum(d))}`),
     ...(cevap ? [`Cevap anahtarı (hesaplandı): ${cevap}`] : []),
+    ...(d.cevaplar.length > 0 ? [`Cevap (slaytta gizli): ${d.cevaplar.join(" ")}`] : []),
   ];
+}
+
+/** The calculated answers of a practice slide; with two sets, each under its own name. */
+export function cevapNotu(slayt: Slayt, sira: number): string | null {
+  const d = slaytDuzeni(slayt, sira);
+  if (!d.cevapsiz) return null;
+  const cevaplar = d.cizimler.flatMap((c) => {
+    const a = cevapAnahtari(c);
+    return a ? [d.cizimler.length > 1 && c.baslik ? `${c.baslik}: ${a}` : a] : [];
+  });
+  return cevaplar.length > 0 ? cevaplar.join("\n") : null;
 }
 
 export type PlanBasligi = { sinif: number; konu: string; ders?: string | undefined; sure: number };

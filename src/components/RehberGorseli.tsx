@@ -46,14 +46,18 @@ export function RehberGorseli({
   poz,
   className,
   golge = true,
+  durgun = false,
 }: {
   poz: Poz;
   /** The size, as a width: "w-14 sm:w-20". */
   className?: string;
   /** The soft shadow it sits on. */
   golge?: boolean;
+  /** Still whatever the preference says: in front of a class nothing moves by itself. */
+  durgun?: boolean;
 }) {
-  const { okundu, gorunur, hareketli } = useRehber();
+  const { okundu, gorunur, hareketli: tercihen } = useRehber();
+  const hareketli = tercihen && !durgun;
   const durum = useSyncExternalStore(
     abone,
     () => yukleme,
