@@ -112,29 +112,34 @@ function AnaSayfa() {
   if (gorunum === "ogrenci") {
     // The student preview: the lesson and the one tool a student uses.
     return (
-      <div className={hazir ? "max-w-[640px]" : "invisible max-w-[640px]"}>
-        <RehberGorseli poz="selam" className="mb-2 w-24 sm:w-32" />
+      <div
+        className={`mx-auto flex w-full max-w-[640px] flex-col items-center py-2 text-center sm:py-8 ${
+          hazir ? "" : "invisible"
+        }`}
+      >
+        <RehberGorseli poz="selam" className="mb-4 w-28 sm:w-40" />
         <p className="text-[15px] font-medium text-baglanti">Bugünün dersi</p>
         {ders ? (
           <>
-            <h1 className={BASLIK_SINIFI}>
+            <h1 className={`mt-1 w-full text-balance ${BASLIK_SINIFI}`}>{ders.konu}</h1>
+            <p className="mt-2 font-display text-[20px] font-medium leading-snug text-ikincil">
               {ders.sinif}. sınıf{meb ? ` ${meb.ders}` : ""}
-            </h1>
-            <p className="mt-2 break-words font-display text-[24px] font-medium leading-snug">
-              {ders.konu}
             </p>
-            <p className="mt-4 max-w-[60ch]">
+            <p className="mt-4 max-w-[46ch] text-pretty">
               Takıldığın yeri sor. Düşünme ortağın cevabı söylemez; ipuçlarıyla senin bulmana yardım
               eder.
             </p>
-            <Button asChild className="mt-6">
-              <Link to="/sor">Soru sormaya başla</Link>
+            <Button asChild className="mt-7 min-h-12 px-7 text-[18px] max-sm:w-full">
+              <Link to="/sor">
+                Soru sormaya başla
+                <ArrowRight strokeWidth={1.75} aria-hidden />
+              </Link>
             </Button>
           </>
         ) : (
           <>
-            <h1 className={BASLIK_SINIFI}>Ders bekleniyor</h1>
-            <p className="mt-4 max-w-[60ch]">Öğretmenin bir ders seçince burada görünür.</p>
+            <h1 className={`mt-1 ${BASLIK_SINIFI}`}>Ders bekleniyor</h1>
+            <p className="mt-4 max-w-[46ch]">Öğretmenin bir ders seçince burada görünür.</p>
           </>
         )}
       </div>

@@ -52,7 +52,9 @@ const SEMALAR = {
       "Kısa slayt başlığı, yalnızca ilk harfi büyük. Sıra numarası, slayt türü ya da süre yazma.",
     ),
     maddeler: dizi(yazi("Kısa bir madde."), "2 ile 4 arasında madde."),
-    gorsel: yazi("Sınıfta gösterilebilecek tek bir somut görsel ya da diyagram fikri."),
+    gorsel: yazi(
+      "Sınıfta gösterilecek tek görsel, tek cümle: nesne, sayı, özellik ve yer. Örnek: Farklı uzunluklarda 5 kalem.",
+    ),
     ogretmenNotu: yazi(
       "Yalnızca öğretmen için tek-iki cümlelik not: öğretmenin bu slaytta yapacakları. Süre yazma. Örnek: Tabloyu birlikte okuyun; A ile B durumlarını karşılaştırmalarını isteyin.",
     ),
@@ -115,14 +117,15 @@ function ortakKurallar(sinif: number, sure: number): string {
 - Türkiye'deki öğretim programının bu sınıf düzeyindeki kapsamının dışına çıkma. Kazanım kodu ya da resmî belge numarası uydurma.
 - Hedefler gözlenebilir bir fiille bitsin (… açıklar, … karşılaştırır, … hesaplar). Hedefin başına fiil ya da iki nokta koyma.
 - Üç hedefin de her biri slaytlarda gerçekten işlensin. Tema bir derse sığmayacak kadar genişse bir bölümünü seç; hedefleri, kavramları ve slaytları yalnızca o bölüme göre yaz.
-- Tam 5 slayt yaz: merak uyandıran giriş, kavram, örnek, uygulama, özet ve çıkış. Her slayt için tek bir somut görsel öner: maddelerdeki bilgiyi gösteren, şekillerle çizilebilen bir şey olsun (kart, sayı doğrusu, kesir modeli, sütun, akış, zaman çizelgesi, iki kavramın karşılaştırması ya da adıyla söylenen bir nesne). Fotoğraf, logo ya da internetten bulunacak bir görsel isteme; önerdiğin görselin sayıları maddelerdekilerle aynı olsun.
+- Tam 5 slayt yaz: merak uyandıran giriş, kavram, örnek, uygulama, özet ve çıkış. Her slayt için tek bir somut görsel öner: maddelerdeki bilgiyi gösteren, şekillerle çizilebilen bir şey olsun. Öneriyi tek cümleyle ve eksiksiz yaz: hangi nesne, kaç tane, hangi özellikle, neyin yanında (doğru örnek: "Aynı büyüklükte iki pizza; biri 3, diğeri 4 eş parçaya bölünmüş.", yanlış örnek: "Dikkat çekici bir pizza görseli."). Fotoğraf, logo, harita, portre ya da internetten bulunacak bir görsel isteme; önerdiğin görselin sayıları maddelerdekilerle aynı olsun.
 - Giriş slaytının başlığı tam ve merak uyandıran tek bir soru olsun ve soru işaretiyle bitsin (doğru örnek: "Aynı kitabı okuyan iki kişi neden farklı sürede bitirir?", yanlış örnek: "Neden farklıdır."); açıklamayı öğretmen notuna yaz. Giriş slaytının soruları bu dersin kavramlarına götürsün; dersin kapsamında olmayan bir kavramı sorma. Örnek slaytında sayılarla ya da somut bir durumla gerçek bir örnek ver. Uygulama slaytında öğrencinin üzerinde çalışacağı veriyi ya da durumu maddelerin içine yaz; elde olmayan bir listeye, tabloya ya da çalışma kâğıdına gönderme yapma. Uygulamada iki veri grubu varsa her grubu kendi sorusuyla ayrı bir maddeye yaz ("1. grup: …"). Beşinci slaytta iki kısa ana fikir ver; son maddesi, öğrencinin tek cümleyle yanıtlayacağı ve soru işaretiyle biten bir çıkış sorusu olsun: yalnızca sonucu değil nedenini de açıklatsın, tek başına anlaşılsın, sorulan kavramı adıyla yaz ve cevabını slaytta verme.
 - Metinde bir adet söylersen (üç gün, beş öğrenci) verdiğin sayıların adedi onunla aynı olsun. Ortalama ile ortancayı birlikte işliyorsan örnekte ikisi farklı çıksın. Öğrenciden sıralamasını istediğin sayıları karışık sırada ver.
 - Slayt maddeleri sınıfa yansıtılır ve öğrenci okur: öğrenciye doğrudan seslenen kısa bilgi ya da sorular yaz (doğru örnek: "Top her sıçrayışta neden daha az yükseliyor?"). Maddelerde süre, "öğrenciler", "öğrencilerden" ya da öğretmene yönerge geçmesin (yanlış örnek: "Öğrenciler tahminlerini bir cümleyle yazsın."). Her slaytta tek bir ana düşünce olsun; uzun paragraf yazma.
 - Öğretmenin yapacaklarını yalnızca ogretmenNotu alanına yaz. Her slaytın süresini sureDk alanına tam dakika olarak yaz: beş slaytın sureDk toplamı ${sure} dakika olsun ve hiçbir slayt ${EN_AZ_SLAYT_SURESI} dakikadan kısa olmasın.
-- Çizim (cizim alanı) yalnızca 2., 3. ve 4. slaytta kullanılabilir; 1. ve 5. slaytta null yaz. Bu üç slaytta maddelerde aşağıdaki türlerden birine uyan bilgi varsa çizimi doldur; örnek slaytında çizim olması beklenir. Bilgi hiçbirine uymuyorsa null yaz, zorlama. Çizim ile görsel önerisi aynı şeyi anlatsın.
-- Çizim türünü içeriğe göre seç: veri grubu, ortalama ya da ortanca için sayi_dagilimi; sayıları sıralamak için sayi_dogrusu; miktarları karşılaştırmak için sutun; kesirler için kesir; dönüşüm, süreç ya da neden-sonuç için akis; iki kavramın benzerlik ve farkları için karsilastirma; tarih ya da olay sırası için zaman.
-- Çizimdeki sayılar ve birim, aynı slaytın maddelerindekilerle birebir aynı olsun. Çizime hesap sonucu yazma; toplamı, ortalamayı ve ortancayı uygulama hesaplar. Uygulama slaytının çiziminde öğrencinin bulacağı değeri verme (iş soruluyorsa kuvveti ve yolu yaz, joule değerini yazma).
+- Çizim (cizim alanı) görsel önerisinin veri hâlidir: önerideki nesneler, sayılar, özellikler ve ilişkiler çizimde de aynı olsun. Beş slaytta da kullanılabilir. Öneri aşağıdaki türlerden birine uyuyorsa çizimi doldur; hiçbirine uymuyorsa null yaz, zorlama ve başka bir şey çizme.
+- Çizim türünü içeriğe göre seç: veri grubu, ortalama ya da ortanca için sayi_dagilimi; sayıları sıralamak için sayi_dogrusu; miktarları karşılaştırmak için sutun; eş parçalara bölünmüş bütünler için kesir (pizza, daire, şerit ya da dilim); 0 ile 1 arasındaki kesirler için kesir_dogrusu; dönüşüm, süreç, döngü ya da neden-sonuç için akis; iki kavramın benzerlik ve farkları için karsilastirma; tarih ya da olay sırası için zaman; sayılan ya da uzunlukları farklı nesneler için nesneler; bir nesnenin ötekine göre yeri (yer edatları) için konum; cümlenin ögeleri için cumle; Güneş, Dünya ve Ay, tutulmalar, Ay'ın evreleri için gok; bitki ve hayvan hücresi için hucre; gölge için golge; pil, anahtar ve ampul için devre; kuvvet okları için kuvvet; listedeki moleküller için molekul; bir kavramın dalları için kavram_haritasi; karşılıklı konuşma için diyalog; satır ve sütunlu bilgi için tablo; sözcük ya da kavram kartları için kartlar; ölçülü şekil ve açılar için geometri.
+- Çizimdeki sayılar ve birim, aynı slaytın maddelerindekilerle birebir aynı olsun. Çizime hesap sonucu yazma; toplamı, ortalamayı, ortancayı ve net kuvveti uygulama hesaplar. Giriş ve uygulama slaytının çiziminde ya da maddelerinde öğrencinin bulacağı sonucu verme (iş soruluyorsa kuvveti ve yolu yaz, joule değerini yazma).
+- Bölünen şey bütündür, elde edilen parçadır: "bütün 4 eş parçaya bölünür", "parçalardan biri 1/4'tür" de; "parça dörde bölünür" deme. Giriş slaytının maddeleri başlıktaki soruyu yinelemesin.
 - Bir kavramı nasıl hesaplandığını ya da nasıl anlaşıldığını söyleyerek açık tanımla (doğru örnek: "Aritmetik ortalama, sayıların toplamının sayı adedine bölünmesiyle bulunur."). Alıştırmanın gerektirdiği her kural önceki slaytlarda anlatılmış olsun; örneğin veri sayısı çift olacaksa ortadaki iki değerin ortalamasının alındığını önce söyle.
 - Örneklerdeki durum ve birim dersin konusundan gelsin ve ders boyunca değişmesin (konu okuma süresiyse sayfa sayısına geçme). Maddelere yazdığın her işlemin sonucunu doğru yaz.
 - Enerjinin yok olduğunu ya da bittiğini söyleme; hangi türe dönüştüğünü ve çevreye yayıldığını anlat.
@@ -235,7 +238,7 @@ function mebHedefi(istek: DersPlaniIstek, sorun?: string): Hedef {
   const eskiSure = sira !== null ? plan.slaytlar[sira]?.sureDk : undefined;
   const bolum =
     sira !== null
-      ? `${sira + 1}. slayt (başlık, 2 ile 4 madde, tek görsel önerisi, çizim ya da null, öğretmen notu${
+      ? `${sira + 1}. slayt (başlık, 2 ile 4 madde, tek görsel önerisi, önerinin çizim verisi ya da null, öğretmen notu${
           eskiSure ? `; sureDk ${eskiSure} olarak kalsın` : ""
         })`
       : BOLUM_ADLARI[anahtar as keyof typeof BOLUM_ADLARI];

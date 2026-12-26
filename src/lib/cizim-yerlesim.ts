@@ -1,5 +1,7 @@
+import type { Kesir } from "./sayi";
 import {
   istatistik,
+  karsilastirilir,
   kesirIsareti,
   kesirKarsilastir,
   ortalamaAdimi,
@@ -9,43 +11,17 @@ import {
   ucDegerCumlesi,
 } from "./cizim-hesap";
 import { COZULMUS, SORULAN, type CizimDurumu } from "./cizim-durum";
+import { cerceve, kesirYazisi, simgeSec } from "./cizim-ortak";
 import type { Cizim } from "./cizim-schema";
 import { metinEni, sigdir } from "./metin-olcu";
+import { hucreCiz, sahneCiz, sahneMi, sahneTanimi } from "./sahne-turleri";
+import { suAsamalari, suSahnesi } from "./su-dongusu";
 import { esitle, RENK, simgeCiz, yay, yazi, type Cizimler, type Sekil } from "./sekiller";
 
 export { RENK, type Cizimler, type Sekil } from "./sekiller";
 
 // Lays a drawing out as a flat list of simple shapes. The page turns the list into SVG
 // (`CizimSvg`) and the PowerPoint export into native shapes (`pptx.ts`), so both show the same.
-
-// ---- Shared parts ----
-
-const BASLIK_BOYU = 40;
-
-/** Title on top, the one-line note at the bottom; what is between them is the drawing's. */
-function cerceve(c: Cizim, en: number, boy: number, ekNot?: string | null) {
-  // Without a title (the slide already says it) the drawing gets the room.
-  const baslikBoyu = c.baslik ? BASLIK_BOYU : 0;
-  const not = [ekNot, c.not].filter(Boolean).join(" ");
-  const notBoyu = not ? (en < 450 ? 68 : 50) : 0;
-  return {
-    ust: baslikBoyu,
-    alt: boy - notBoyu,
-    sekiller: [
-      ...(c.baslik
-        ? [yazi(c.baslik, 0, 0, en, BASLIK_BOYU - 6, { buyuk: 30, kucuk: 15, kalin: true })]
-        : []),
-      ...(not
-        ? [
-            yazi(not, 0, boy - notBoyu + 4, en, notBoyu - 4, {
-              buyuk: en >= 700 ? 27 : 20,
-              kucuk: 13,
-            }),
-          ]
-        : []),
-    ] as Sekil[],
-  };
-}
 
 /** A round step for an axis: 1, 2 or 5 times a power of ten. */
 function adimSec(aralik: number, hedef: number): number {
@@ -526,33 +502,24 @@ function sutun(
   return sekiller;
 }
 
-/** A fraction written the way it is on the board: numerator, bar, denominator. */
-function kesirYazisi(pay: number, payda: number, x: number, y: number, w: number, h: number) {
-  const orta = y + h / 2;
-  const yari = Math.min(w * 0.36, h * 0.32);
-  return [
-    yazi(String(pay), x, y, w, h / 2 - 2, {
-      buyuk: h * 0.42,
-      kucuk: 12,
-      kalin: true,
-      dikey: "alt",
-    }),
-    {
-      t: "cizgi",
-      x1: x + w / 2 - yari,
-      y1: orta,
-      x2: x + w / 2 + yari,
-      y2: orta,
-      renk: RENK.kabuk,
-      kalinlik: 3,
-    },
-    yazi(String(payda), x, orta + 2, w, h / 2 - 2, {
-      buyuk: h * 0.42,
-      kucuk: 12,
-      kalin: true,
-      dikey: "ust",
-    }),
-  ] satisfies Sekil[];
+/** Two toppings on each piece, in the same places: the pieces stay easy to count. */
+function malzeme(k: { payda: number }, adet: number, mx: number, my: number, r: number): Sekil[] {
+  const aci = (2 * Math.PI) / k.payda;
+  const b = Math.min(r * 0.085, r * 0.26 * aci);
+  return Array.from({ length: adet }, (_, p) => {
+    const orta = -Math.PI / 2 + (p + 0.5) * aci;
+    return [
+      [orta - aci * 0.16, 0.72],
+      [orta + aci * 0.14, 0.48],
+    ].map(([t = 0, u = 0]): Sekil => ({
+      t: "elips",
+      x: mx + r * u * Math.cos(t) - b,
+      y: my + r * u * Math.sin(t) - b,
+      w: 2 * b,
+      h: 2 * b,
+      dolgu: RENK.cini,
+    }));
+  }).flat();
 }
 
 function kesir(
@@ -563,43 +530,108 @@ function kesir(
 ): Sekil[] {
   const { ust, alt, sekiller } = cerceve(c, en, boy);
   const n = c.kesirler.length;
-  const sonuc = kesirKarsilastir(c.kesirler);
+  const sonuc = karsilastirilir(c) ? kesirKarsilastir(c.kesirler) : null;
   const boyali = !(d.boyat && !d.sonuc);
+  const yuvarlak = c.bicim ? c.bicim !== "serit" : d.daire;
+  const pizza = c.bicim === "pizza" || c.bicim === "dilim";
+  // "Hangi kesir?": the picture shows the parts, the students say the fraction.
+  const kesri = (k: Kesir, x: number, y: number, w: number, h: number): Sekil[] => {
+    // A whole that is only cut has no fraction beside it.
+    if (k.pay === 0) return [];
+    if (!d.adSor || d.sonuc) return kesirYazisi(k.pay, k.payda, x, y, w, h);
+    const b = Math.min(w, h, 64);
+    return [
+      {
+        t: "kutu",
+        x: x + (w - b) / 2,
+        y: y + (h - b) / 2,
+        w: b,
+        h: b,
+        r: 10,
+        dolgu: RENK.beyaz,
+        cizgi: RENK.ikincil,
+        kesik: true,
+      },
+      yazi("?", x + (w - b) / 2, y + (h - b) / 2, b, b, {
+        buyuk: 36,
+        kucuk: 16,
+        kalin: true,
+        renk: RENK.ikincil,
+      }),
+    ];
+  };
 
-  if (d.daire && n <= 3 && en / n >= 150) {
-    const isaretEni = n > 1 ? (en < 450 ? 34 : 90) : 0;
+  if (yuvarlak && n <= 3 && en / n >= 150) {
+    const isaretEni = n > 1 ? (en < 450 ? 40 : 90) : 0;
     const dilim = (en - isaretEni * (n - 1)) / n;
     const yaziH = en < 450 ? 74 : 96;
     // Every whole has the same size: that is what makes the pieces comparable.
     // On the wide slide the fraction stands beside its whole, so the whole can be large.
-    const yanda = en >= 600;
-    const cap = yanda
-      ? Math.min(dilim - 104, alt - ust - 8, 320)
-      : Math.min(dilim - 8, alt - ust - yaziH - 14, 300);
+    // In a low, narrow place it stands there too, smaller, when that leaves a larger whole.
+    const adEni = en >= 600 ? 100 : 56;
+    const yandaCap = Math.min(dilim - adEni - 4, alt - ust - 8, 320);
+    const altCap = Math.min(dilim - 8, alt - ust - yaziH - 14, 300);
+    const yanda = en >= 600 || yandaCap > altCap;
+    const cap = yanda ? yandaCap : altCap;
     const y0 = ust + (alt - ust - cap - (yanda ? 0 : yaziH + 10)) / 2;
     c.kesirler.forEach((k, i) => {
       const x0 = i * (dilim + isaretEni);
-      const mx = x0 + (yanda ? (dilim + 100) / 2 : dilim / 2);
+      // A whole that is only cut has no fraction beside it.
+      const mx = x0 + (yanda && k.pay > 0 ? (dilim + adEni) / 2 : dilim / 2);
       const my = y0 + cap / 2;
       const aci = 360 / k.payda;
-      for (let p = 0; p < k.payda; p++) {
+      const tekDilim = c.bicim === "dilim" && k.pay > 0;
+      if (pizza && !tekDilim) {
+        sekiller.push({ t: "elips", x: mx - cap / 2, y: y0, w: cap, h: cap, dolgu: "#B98A5A" });
+      }
+      if (tekDilim) {
+        // The whole the piece was cut from: faint, and the same size for every piece.
+        sekiller.push({
+          t: "yol",
+          kapali: true,
+          noktalar: yay(mx, my, cap / 2 - 2, 0, 360, 60),
+          ...(d.sonuc || d.sirali ? { dolgu: RENK.beyaz } : {}),
+          cizgi: d.sonuc || d.sirali ? RENK.ikincil : RENK.cizgi,
+          kalinlik: d.sonuc || d.sirali ? 2.5 : 1.5,
+        });
+      }
+      for (let p = 0; p < (tekDilim ? k.pay : k.payda); p++) {
         const bas = -90 + p * aci;
         sekiller.push({
           t: "yol",
           kapali: true,
-          noktalar: [[mx, my], ...yay(mx, my, cap / 2 - 2, bas, bas + aci, Math.ceil(aci / 6))],
-          dolgu: boyali && p < k.pay ? RENK.bal : RENK.beyaz,
+          noktalar: [
+            [mx, my],
+            ...yay(
+              mx,
+              my,
+              pizza && !tekDilim ? cap / 2 - Math.max(6, cap * 0.045) : cap / 2 - 2,
+              bas,
+              bas + aci,
+              Math.ceil(aci / 6),
+            ),
+          ],
+          dolgu: boyali && p < k.pay ? RENK.bal : pizza ? "#FBE6BF" : "#FBEBCB",
           cizgi: RENK.kabuk,
           kalinlik: 2.5,
         });
       }
+      if (pizza) sekiller.push(...malzeme(k, tekDilim ? k.pay : k.payda, mx, my, cap / 2));
       sekiller.push(
-        ...(yanda
-          ? kesirYazisi(k.pay, k.payda, mx - cap / 2 - 100, my - 62, 90, 124)
-          : kesirYazisi(k.pay, k.payda, mx - 50, y0 + cap + 10, 100, yaziH)),
+        ...(k.pay === 0
+          ? []
+          : yanda
+            ? kesri(
+                k,
+                mx - cap / 2 - adEni,
+                my - Math.min(62, cap / 2),
+                adEni - 10,
+                Math.min(124, cap),
+              )
+            : kesri(k, mx - 50, y0 + cap + 10, 100, yaziH)),
       );
       const onceki = c.kesirler[i - 1];
-      if (onceki) {
+      if (onceki && sonuc) {
         const b = Math.min(isaretEni - 4, 64);
         const ix = x0 - isaretEni / 2 - b / 2;
         const iy = my - b / 2;
@@ -620,11 +652,11 @@ function kesir(
   const sonucH = d.sonuc && sonuc ? (en < 450 ? 44 : 56) : 0;
   const dilim = (alt - ust - sonucH) / n;
   const h = Math.min(84, dilim * 0.72);
-  const x0 = en < 450 ? 74 : 104;
+  const x0 = c.kesirler.every((k) => k.pay === 0) ? 2 : en < 450 ? 74 : 104;
   c.kesirler.forEach((k, i) => {
     const y = ust + i * dilim + (dilim - h) / 2;
     const w = (en - x0 - 2) / k.payda;
-    sekiller.push(...kesirYazisi(k.pay, k.payda, 4, y - 4, x0 - 26, h + 8));
+    sekiller.push(...kesri(k, 4, y - 4, x0 - 26, h + 8));
     for (let p = 0; p < k.payda; p++) {
       sekiller.push({
         t: "kutu",
@@ -632,7 +664,7 @@ function kesir(
         y,
         w,
         h,
-        dolgu: boyali && p < k.pay ? RENK.bal : RENK.beyaz,
+        dolgu: boyali && p < k.pay ? RENK.bal : "#FBEBCB",
         cizgi: RENK.kabuk,
         kalinlik: 2,
       });
@@ -675,7 +707,7 @@ function adimIsareti(a: Adim, sira: number, x: number, y: number, s: number): Se
             renk: RENK.karamel,
           }),
         ]
-      : simgeCiz(a.simge, x + s * 0.2, y + s * 0.2, s * 0.6, RENK.karamel)),
+      : simgeCiz(simgeSec(a.ad, a.simge), x + s * 0.2, y + s * 0.2, s * 0.6, RENK.karamel)),
   ];
 }
 
@@ -785,8 +817,10 @@ function akis(
 ): Sekil[] {
   const { ust, alt, sekiller } = cerceve(c, en, boy);
   const n = c.adimlar.length;
+  const su = en >= 300 && alt - ust >= 190 ? suAsamalari(c) : null;
+  if (su) return [...sekiller, ...suSahnesi(c, su, { x: 0, y: ust, w: en, h: alt - ust }, d)];
   if (d.uygulama && d.siralat && !d.sonuc) {
-    const sutunlar = en < 450 ? 1 : Math.min(n, 3);
+    const sutunlar = en < 450 ? 1 : n === 4 && en < 900 ? 2 : Math.min(n, 3);
     const adlar = alfabetik(c.adimlar.map((a) => a.ad));
     return [...sekiller, ...kartDizisi(adlar, 0, ust + 2, en, alt - ust - 4, sutunlar)];
   }
@@ -874,13 +908,16 @@ function akis(
   }
 
   const donus = c.dongu ? 34 : 0;
-  const ok = 22;
+  const ok = (alt - ust) / n < 50 ? 14 : 22;
   const h = Math.min(84, (alt - ust - ok * (n - 1)) / n);
   const y0 = ust + (alt - ust - n * h - (n - 1) * ok) / 2;
   const w = en - donus;
   const s = Math.min(50, h - 10);
-  c.adimlar.forEach((a, i) => {
+  // In a low place the names alone, large enough to read.
+  const aciklamali = h >= 46;
+  c.adimlar.forEach((ham, i) => {
     if (i >= d.gorunen) return;
+    const a = aciklamali ? ham : { ...ham, aciklama: null };
     const y = y0 + i * (h + ok);
     const tx = s + 26;
     sekiller.push(
@@ -1113,17 +1150,24 @@ function karsilastirma(
   const n = c.satirlar.length;
   const satirH = Math.min(130, (alt - ust - basH - 6) / n);
   const ozH = Math.min(30, satirH * 0.34);
+  const hucreler = [c.sol, c.sag].map((ad) =>
+    /bitki hücre/iu.test(ad) ? "bitki" : /hayvan hücre/iu.test(ad) ? "hayvan" : null,
+  );
+  // The two cells beside their names: the table is about something one has seen.
+  const resimli = w >= 220 && hucreler.every((x) => x !== null);
   [c.sol, c.sag].forEach((ad, i) => {
     const x = i * (w + ara);
+    const hucre = resimli ? hucreler[i] : null;
     sekiller.push(
       { t: "kutu", x, y: ust, w, h: basH, r: 14, dolgu: i ? RENK.hamur : RENK.kabuk },
-      yazi(ad, x + 8, ust, w - 16, basH, {
+      yazi(ad, x + (hucre ? 66 : 8), ust, w - (hucre ? 74 : 16), basH, {
         buyuk: 32,
         kucuk: 13,
         kalin: true,
         renk: i ? RENK.kabuk : RENK.krem,
         grup: "alan-ad",
       }),
+      ...(hucre ? hucreCiz(hucre, x + 10, ust + 6, 54, basH - 12).sekiller : []),
     );
   });
   c.satirlar.forEach((s, i) => {
@@ -1135,20 +1179,21 @@ function karsilastirma(
       const x = k * (w + ara);
       const h = satirH - ozH - 6;
       sekiller.push(
-        {
-          t: "kutu",
-          x,
-          y: y + ozH,
-          w,
-          h,
-          r: 10,
-          dolgu: RENK.beyaz,
-          cizgi: RENK.cizgi,
-          kalinlik: 1.5,
-        },
-        yazi(m, x + 8, y + ozH, w - 16, h, { buyuk: 29, kucuk: 10, grup: "hucre" }),
+        yazi(m, x + 8, y + ozH, w - 16, h, { buyuk: 29, kucuk: 10, kalin: true, grup: "hucre" }),
       );
     });
+    // A hairline between the rows does what a box round every cell did.
+    if (i < n - 1 && i + 1 < d.gorunen) {
+      sekiller.push({
+        t: "cizgi",
+        x1: 0,
+        y1: y + satirH - 2,
+        x2: en,
+        y2: y + satirH - 2,
+        renk: RENK.cizgi,
+        kalinlik: 2,
+      });
+    }
   });
   return sekiller;
 }
@@ -1168,12 +1213,27 @@ function zaman(
     return [...sekiller, ...kartDizisi(adlar, 0, ust + 2, en, alt - ust - 4, sutunlar)];
   }
 
+  // Known years stand on the line in the ratio of the time between them. When two of them would
+  // touch, the line shows only the order, and says so.
+  const yillar = c.olaylar.map((o) => Number(/^\s*(\d{3,4})\s*$/u.exec(o.zaman)?.[1] ?? NaN));
+  const araliklar = yillar.slice(1).map((y, i) => y - (yillar[i] ?? NaN));
+  const olculur = araliklar.length > 1 && araliklar.every((f) => f > 0);
+  const esit = araliklar.every((f) => f === araliklar[0]);
+  const SIRA_NOTU = "Aralıklar ölçekli değildir; çizelge yalnızca oluş sırasını gösterir.";
+  const siraNotu = (y: number) =>
+    yazi(SIRA_NOTU, 0, y, en, 24, { buyuk: 18, kucuk: 12, renk: RENK.ikincil });
+
   if (en >= 700) {
     const ara = 16;
     const w = (en - ara * (n - 1)) / n;
-    const kartH = Math.min(190, alt - ust - 116);
-    const y0 = ust + (alt - ust - kartH - 112) / 2;
+    const top = (yillar[n - 1] ?? 0) - (yillar[0] ?? 0);
+    const uzunluk = en - w;
+    const oranli = olculur && !esit && (Math.min(...araliklar) / top) * uzunluk >= 104;
+    const notlu = olculur && !esit && !oranli;
+    const kartH = Math.min(190, alt - ust - 116 - (notlu ? 28 : 0));
+    const y0 = ust + (alt - ust - kartH - 112 - (notlu ? 28 : 0)) / 2;
     const cizgiY = y0 + 74;
+    if (notlu) sekiller.push(siraNotu(cizgiY + 38 + kartH + 6));
     sekiller.push({
       t: "cizgi",
       x1: 0,
@@ -1187,9 +1247,12 @@ function zaman(
     c.olaylar.forEach((o, i) => {
       if (i >= d.gorunen) return;
       const x = i * (w + ara);
-      const mx = x + w / 2;
+      const mx = oranli
+        ? w / 2 + (((yillar[i] ?? 0) - (yillar[0] ?? 0)) / top) * uzunluk
+        : x + w / 2;
+      const tw = oranli ? 100 : w;
       sekiller.push(
-        yazi(o.zaman, x, y0, w, 54, {
+        yazi(o.zaman, mx - tw / 2, y0, tw, 54, {
           buyuk: 44,
           kucuk: 14,
           kalin: true,
@@ -1201,7 +1264,7 @@ function zaman(
           t: "cizgi",
           x1: mx,
           y1: cizgiY,
-          x2: mx,
+          x2: x + w / 2,
           y2: cizgiY + 38,
           renk: RENK.karamel,
           kalinlik: 2.5,
@@ -1237,9 +1300,11 @@ function zaman(
     return sekiller;
   }
 
-  const h = Math.min(86, (alt - ust) / n);
-  const y0 = ust + (alt - ust - n * h) / 2;
+  const notH = olculur && !esit ? 24 : 0;
+  const h = Math.min(86, (alt - ust - notH) / n);
+  const y0 = ust + (alt - ust - notH - n * h) / 2;
   const x = en < 450 ? 96 : 130;
+  if (notH) sekiller.push(siraNotu(y0 + n * h));
   sekiller.push({
     t: "cizgi",
     x1: x,
@@ -1287,6 +1352,8 @@ export const TUVAL = { genis: { en: 500, boy: 360 }, dar: { en: 340, boy: 420 } 
 /** The phone's canvas follows the content: the page scrolls, the labels stay readable. */
 export function darTuval(c: Cizim): { en: number; boy: number } {
   const { en, boy } = TUVAL.dar;
+  if (sahneMi(c))
+    return { en, boy: sahneTanimi(c).dar(c) + (c.baslik ? 40 : 0) + (c.not ? 68 : 0) };
   switch (c.tur) {
     case "sayi_dagilimi": {
       const satir = c.degerler.length > 5 ? 2 : 1;
@@ -1313,6 +1380,7 @@ export function cizimiYerlestir(
   const { en, boy } = tuval;
   const d = typeof durum === "boolean" ? (durum ? SORULAN : COZULMUS) : durum;
   const sekiller = (() => {
+    if (sahneMi(c)) return sahneCiz(c, en, boy, d);
     switch (c.tur) {
       case "sayi_dagilimi":
         return sayiDagilimi(c, en, boy, d);

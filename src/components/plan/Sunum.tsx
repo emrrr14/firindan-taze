@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, Pencil, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
 import { Kurabiye } from "@/components/Kurabiye";
@@ -44,9 +44,24 @@ export function Sunum({
   const [rehberde, setRehberde] = useState(false);
   const rehber = useRehber();
   const toplam = plan.slaytlar.length;
+  const icerik = useRef<HTMLDivElement>(null);
+
+  // Escape, the button and the end of native fullscreen all come here, often two of them for
+  // one key press: the first closes, the rest find it closed.
+  const kapandi = useRef(false);
+  const onKapatSon = useRef(onKapat);
+  useEffect(() => {
+    onKapatSon.current = onKapat;
+  });
+  const kapat = useCallback(() => {
+    if (kapandi.current) return;
+    kapandi.current = true;
+    onKapatSon.current();
+  }, []);
 
   useEffect(() => {
     if (acik) {
+      kapandi.current = false;
       setSira(0);
       setNotlar(false);
       setEkran(null);
@@ -58,11 +73,21 @@ export function Sunum({
     if (!acik) return;
     // Browsers can consume Escape when leaving native fullscreen, before Radix sees it.
     const tamEkranDegisti = () => {
-      if (!document.fullscreenElement) onKapat();
+      if (!document.fullscreenElement) kapat();
     };
     document.addEventListener("fullscreenchange", tamEkranDegisti);
     return () => document.removeEventListener("fullscreenchange", tamEkranDegisti);
-  }, [acik, onKapat]);
+  }, [acik, kapat]);
+
+  // A button that switches itself off ("Sonraki" on the last slide) or leaves with its slide
+  // takes the focus along, and the browser then drops the keys: they go back to the show.
+  useEffect(() => {
+    if (!acik) return;
+    const odak = document.activeElement;
+    if (!odak || odak === document.body || odak.matches(":disabled")) {
+      icerik.current?.focus({ preventScroll: true });
+    }
+  }, [acik, sira, ekran]);
 
   const slayt = plan.slaytlar[sira];
   const blokId = BLOK_IDLERI[sira + 2];
@@ -74,7 +99,7 @@ export function Sunum({
     setEkran(null);
   };
 
-  const duzen = slayt ? slaytDuzeni(slayt, sira) : null;
+  const duzen = slayt ? slaytDuzeni(slayt, sira, plan.slaytlar) : null;
   const ilk: Ekran = {
     durum: duzen ? sunumBaslangici(duzen) : COZULMUS,
     gecmis: [],
@@ -106,15 +131,21 @@ export function Sunum({
     <Dialog.Root
       open={acik}
       onOpenChange={(a) => {
-        if (!a) onKapat();
+        if (!a) kapat();
       }}
     >
       <Dialog.Portal>
         {/* The overlay is what locks the page behind: no scrolling, no page scrollbar. */}
         <Dialog.Overlay className="yazdirma-gizle fixed inset-0 z-50 bg-krem" />
         <Dialog.Content
+          ref={icerik}
           aria-describedby={undefined}
           onKeyDown={tus}
+          onEscapeKeyDown={(e) => {
+            // Closed here once; without this Radix would report the same key a second time.
+            e.preventDefault();
+            kapat();
+          }}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
             onOdakDonsun();
@@ -209,6 +240,7 @@ export function Sunum({
                 slayt={slayt}
                 sira={sira}
                 toplam={toplam}
+                ders={plan.slaytlar}
                 sunumda
                 durum={simdi.durum}
                 ipucuAcik={simdi.ipucu}
@@ -225,7 +257,7 @@ export function Sunum({
                   {slayt.sureDk} dk
                 </p>
               ) : null}
-              {cizimNotlari(slayt, sira)
+              {cizimNotlari(slayt, sira, plan.slaytlar)
                 .filter((n) => !n.startsWith("Çizim:"))
                 .map((n) => (
                   <p key={n} className="mt-1">

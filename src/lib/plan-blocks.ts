@@ -213,7 +213,9 @@ export const SURE_ETIKETI = "Süre (dk)";
 export function blokAlanlari(plan: Plan, id: BlokId): Alan[] {
   const slayt = slaytAl(plan, id);
   if (slayt) {
-    const cizimler = slaytGorseli(slayt, slaytSirasi(id) ?? 0).cizimler.map((c) => c.cizim);
+    const cizimler = slaytGorseli(slayt, slaytSirasi(id) ?? 0, plan.slaytlar).cizimler.map(
+      (c) => c.cizim,
+    );
     return [
       { etiket: "Başlık", deger: slayt.baslik },
       ...slayt.maddeler.map((m, i) => ({ etiket: `${i + 1}. madde`, deger: m })),
@@ -274,7 +276,7 @@ export function alanlariUygula(plan: Plan, id: BlokId, degerler: string[]): Plan
       ...(sureDk !== undefined ? { sureDk } : {}),
     };
     // Unreadable drawing data keeps the drawing the slide had (the form checks it as well).
-    const cizimler = slaytGorseli(eski, i).cizimler.map((c) => c.cizim);
+    const cizimler = slaytGorseli(eski, i, plan.slaytlar).cizimler.map((c) => c.cizim);
     const cizimYeri = n + 2 + (notVar ? 1 : 0) + (sureDk !== undefined ? 1 : 0);
     const yazilan = cizimler.map((c, k) => cizimOku(degerler[cizimYeri + k] ?? "", c) ?? c);
     const elle = yazilan.some((c, k) => cizimMetni(c) !== cizimMetni(cizimler[k] ?? c));
@@ -348,12 +350,13 @@ export function gorseliAyarla(
 export function gorselSecenekleri(
   s: Slayt,
   sira: number,
+  ders?: readonly Slayt[],
 ): { kaldirilabilir: boolean; otomatigeDonebilir: boolean } {
-  const g = slaytGorseli(s, sira);
-  const duzen = slaytDuzeni(s, sira);
+  const g = slaytGorseli(s, sira, ders);
+  const duzen = slaytDuzeni(s, sira, ders);
   const gorunen = g.cizimler.length > 0 || duzen.bolgeler.some((b) => b.t === "motif");
   const elle = g.kaynak === "elle" || g.kaynak === "kapali" || g.kaynak === "belirsiz";
-  const oto = otomatikGorsel(s, sira);
+  const oto = otomatikGorsel(s, sira, ders);
   return {
     kaldirilabilir: gorunen,
     otomatigeDonebilir: elle && (oto.cizimler.length > 0 || oto.motifler.length > 0),
@@ -361,22 +364,35 @@ export function gorselSecenekleri(
 }
 
 /** A slide's drawings in words for the teacher, with the answers of a practice slide. */
-export function cizimNotlari(slayt: Slayt, sira: number): string[] {
-  const d = slaytDuzeni(slayt, sira);
-  const cevap = cevapNotu(slayt, sira);
+export function cizimNotlari(slayt: Slayt, sira: number, ders?: readonly Slayt[]): string[] {
+  const d = slaytDuzeni(slayt, sira, ders);
+  const cevap = cevapNotu(slayt, sira, ders);
   return [
     ...d.cizimler.map((c) => `Çizim: ${cizimAciklamasi(c, varsayilanDurum(d))}`),
     ...(cevap ? [`Cevap anahtarı (hesaplandı): ${cevap}`] : []),
+    // A row left out of the table because it answers the question.
+    ...slaytGorseli(slayt, sira, ders)
+      .eksikler.filter((e) => e.includes("sorunun cevabını verdiği"))
+      .map((e) => `Cevap: ${e}`),
     ...(d.cevaplar.length > 0 ? [`Cevap (slaytta gizli): ${d.cevaplar.join(" ")}`] : []),
   ];
 }
 
+/** The order the class is asked to find. */
+function dogruSira(c: Cizim): string | null {
+  if (c.tur === "akis") return `doğru sıra: ${c.adimlar.map((a) => a.ad).join(" → ")}`;
+  if (c.tur === "zaman")
+    return `doğru sıra: ${c.olaylar.map((o) => `${o.zaman} ${o.olay}`).join(" → ")}`;
+  return null;
+}
+
 /** The calculated answers of a practice slide; with two sets, each under its own name. */
-export function cevapNotu(slayt: Slayt, sira: number): string | null {
-  const d = slaytDuzeni(slayt, sira);
+export function cevapNotu(slayt: Slayt, sira: number, ders?: readonly Slayt[]): string | null {
+  const d = slaytDuzeni(slayt, sira, ders);
   if (!d.cevapsiz) return null;
+  const { siralat, adSor } = slaytGorseli(slayt, sira, ders).secenek;
   const cevaplar = d.cizimler.flatMap((c) => {
-    const a = cevapAnahtari(c);
+    const a = cevapAnahtari(c, siralat, adSor) ?? (siralat ? dogruSira(c) : null);
     return a ? [d.cizimler.length > 1 && c.baslik ? `${c.baslik}: ${a}` : a] : [];
   });
   return cevaplar.length > 0 ? cevaplar.join("\n") : null;
@@ -414,7 +430,7 @@ export function planMetni(
       "",
       `${i + 1}. slayt: ${s.baslik}${id ? isaret(id) : ""}`,
       ...s.maddeler.map((m) => `- ${m}`),
-      ...cizimNotlari(s, i),
+      ...cizimNotlari(s, i, plan.slaytlar),
       `Görsel önerisi: ${s.gorsel}`,
       ...(s.sureDk ? [`Süre: ${s.sureDk} dk`] : []),
       ...(s.ogretmenNotu ? [`Öğretmen notu: ${s.ogretmenNotu}`] : []),

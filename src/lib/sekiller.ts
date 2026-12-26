@@ -283,6 +283,50 @@ const SIMGE_YOLLARI: Record<Exclude<Simge, "yok">, SimgeParcasi[]> = {
       };
     }),
   ],
+  buhar: [
+    ...[6, 12, 18].map((x): SimgeParcasi => ({
+      n: Array.from({ length: 13 }, (_, i): [number, number] => [
+        x + 1.5 * Math.sin((i * Math.PI) / 4),
+        17 - i,
+      ]),
+    })),
+    ...[6, 12, 18].map((x): SimgeParcasi => ({
+      n: [
+        [x - 2.2, 6.4],
+        [x, 3.4],
+        [x + 2.2, 6.4],
+      ],
+    })),
+    {
+      n: Array.from({ length: 19 }, (_, i): [number, number] => [
+        3 + i,
+        21 - Math.sin((i * Math.PI) / 3) * 0.9,
+      ]),
+    },
+  ],
+  yagmur: [
+    {
+      n: [
+        ...yay(7.5, 10.5, 4, 90, 250, 10),
+        ...yay(12, 7, 5, 200, 350, 12),
+        ...yay(17, 11, 3.5, 280, 450, 10),
+      ],
+      kapali: true,
+      dolu: true,
+    },
+    ...[7.5, 12, 16.5].map((x): SimgeParcasi => ({
+      n: [
+        [x, 17.4],
+        [x - 1.4, 21.4],
+      ],
+    })),
+  ],
+  deniz: [8, 13, 18].map((y): SimgeParcasi => ({
+    n: Array.from({ length: 21 }, (_, i): [number, number] => [
+      2 + i,
+      y - Math.sin((i * Math.PI) / 3.3) * 1.7,
+    ]),
+  })),
   su: [{ n: [[12, 2], [6.6, 11], ...yay(12, 14.5, 6.6, 212, -32, 20)], kapali: true, dolu: true }],
   bulut: [
     {

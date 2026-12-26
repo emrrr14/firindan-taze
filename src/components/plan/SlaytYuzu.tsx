@@ -28,7 +28,10 @@ const yer = (k: Kutu, ek: Record<string, number> = {}) =>
 function CizimBolgesi({ b, durum }: { b: Extract<Bolge, { t: "cizim" }>; durum: CizimDurumu }) {
   const d = useMemo(() => durumla(durum, b.secenek), [durum, b.secenek]);
   return (
-    <div className="slayt-bolge slayt-cizim" style={yer(b.kutu)}>
+    <div
+      className={cn("slayt-bolge slayt-cizim", b.koyu && "slayt-cizim-koyu")}
+      style={yer(b.kutu)}
+    >
       <CizimSvg cizim={b.cizim} durum={d} tuval={{ en: b.kutu.w, boy: b.kutu.h }} />
     </div>
   );
@@ -57,6 +60,8 @@ function BolgeCiz({ b, tur, durum }: { b: Bolge; tur: SlaytTuru; durum: CizimDur
     }
     case "cizim":
       return <CizimBolgesi b={b} durum={durum} />;
+    case "panel":
+      return <div className="slayt-bolge slayt-cizim-paneli" style={yer(b.kutu)} aria-hidden />;
     case "motif":
       return (
         <div className="slayt-bolge slayt-motif" style={yer(b.kutu)}>
@@ -94,6 +99,7 @@ export function SlaytYuzu({
   slayt,
   sira,
   toplam,
+  ders,
   className,
   sunumda = false,
   durum,
@@ -103,6 +109,8 @@ export function SlaytYuzu({
   slayt: Slayt;
   sira: number;
   toplam: number;
+  /** The lesson's slides, for the last one: it repeats their pictures. */
+  ders?: readonly Slayt[];
   className?: string;
   /** In the presentation the title is the page's heading. */
   sunumda?: boolean;
@@ -111,7 +119,7 @@ export function SlaytYuzu({
   ipucuAcik?: boolean;
   cevapAcik?: boolean;
 }) {
-  const d = slaytDuzeni(slayt, sira);
+  const d = slaytDuzeni(slayt, sira, ders);
   const simdi = durum ?? varsayilanDurum(d);
   const Baslik = sunumda ? "h2" : "p";
   const cevaplar = cevapAcik ? d.cevaplar : [];
@@ -123,7 +131,13 @@ export function SlaytYuzu({
         : null;
   return (
     <div className={cn("slayt", className)}>
-      <div className={cn("slayt-yuz", `slayt-${d.tur}`)}>
+      <div
+        className={cn(
+          "slayt-yuz",
+          `slayt-${d.tur}`,
+          d.bolgeler.some((b) => b.t === "panel") && "slayt-iki-renk",
+        )}
+      >
         {d.tur === "giris" ? <Kurabiye ince durum="pisti" className="slayt-marka" /> : null}
         <Baslik
           className={cn("slayt-bolge slayt-baslik", d.baslikOrtali && "slayt-ortali")}
@@ -145,7 +159,7 @@ export function SlaytYuzu({
         {d.cikisSorusu ? (
           <div
             className="slayt-bolge slayt-cikis-paneli"
-            style={yer(KUTULAR.panel, { "--cp": d.cikisPunto })}
+            style={yer(d.cikisKutusu, { "--cp": d.cikisPunto })}
           >
             <p className="slayt-cikis-ad">Çıkış sorusu</p>
             <p className="slayt-cikis-soru">{matematikYaz(d.cikisSorusu)}</p>

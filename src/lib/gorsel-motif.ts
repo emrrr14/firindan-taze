@@ -85,13 +85,16 @@ type Motif = {
   sozcuk: RegExp;
   /** It belongs to the sky: drawn above the others. */
   gok?: boolean;
+  /** The colour that changes when the lesson names one ("üç yeşil elma"). */
+  ana?: string;
   sekiller: () => Sekil[];
 };
 
 const MOTIFLER = {
   kitap: {
     ad: "kitap",
-    sozcuk: /kitap|kitab|okuma|hikâye|hikaye|roman|sayfa|defter|sözlük/u,
+    ana: C.turuncu,
+    sozcuk: /kitap|kitab|okuma|hikâye|hikaye|roman|sayfa|defter|sözlük|book/u,
     sekiller: () => [
       alan(
         [
@@ -133,6 +136,34 @@ const MOTIFLER = {
       ]),
     ],
   },
+  takvim: {
+    ad: "takvim",
+    sozcuk: /takvim|calendar/u,
+    sekiller: () => [
+      { t: "kutu", x: 10, y: 14, w: 80, h: 78, r: 7, dolgu: C.krem },
+      { t: "kutu", x: 10, y: 14, w: 80, h: 22, r: 7, dolgu: C.turuncu },
+      ...[30, 70].map((x): Sekil => ({
+        t: "kutu",
+        x: x - 3,
+        y: 7,
+        w: 6,
+        h: 15,
+        r: 3,
+        dolgu: C.altin,
+      })),
+      ...[0, 1, 2].flatMap((r) =>
+        [0, 1, 2, 3].map((k): Sekil => ({
+          t: "kutu",
+          x: 19 + k * 17,
+          y: 44 + r * 15,
+          w: 11,
+          h: 9,
+          r: 2,
+          dolgu: r === 1 && k === 2 ? C.altin : C.acikMavi,
+        })),
+      ),
+    ],
+  },
   saat: {
     ad: "saat",
     sozcuk: /saat|süre(?![çk])|dakika|kronometre/u,
@@ -156,7 +187,7 @@ const MOTIFLER = {
   },
   pizza: {
     ad: "pizza",
-    sozcuk: /pizza|turta|pasta|börek|kek\b|dilim/u,
+    sozcuk: /pizza|turta|pasta|börek|kek(?!\p{L})/u,
     sekiller: () => [
       daire(50, 50, 48, C.toprak),
       daire(50, 50, 41, C.altin),
@@ -167,12 +198,7 @@ const MOTIFLER = {
         [44, 68],
         [27, 54],
       ].map(([x, y]) => daire(x ?? 0, y ?? 0, 6.5, C.turuncu)),
-      ...[0, 45, 90, 135].map((a) => {
-        const r = (a * Math.PI) / 180;
-        const dx = 48 * Math.cos(r);
-        const dy = 48 * Math.sin(r);
-        return cizgi(50 - dx, 50 - dy, 50 + dx, 50 + dy, C.krem, 3);
-      }),
+      // No cuts: how many pieces a pizza has is data, and a motif never carries data.
     ],
   },
   gunes: {
@@ -209,7 +235,7 @@ const MOTIFLER = {
   },
   deniz: {
     ad: "deniz",
-    sozcuk: /deniz|göl|okyanus|ırmak|nehir|akarsu/u,
+    sozcuk: /deniz(?!alt)|göl(?!g)|okyanus|ırmak|nehir|akarsu/u,
     sekiller: () => [
       alan(
         [
@@ -257,7 +283,7 @@ const MOTIFLER = {
   },
   harita: {
     ad: "harita",
-    sozcuk: /harita/u,
+    sozcuk: /harita(?!s|d)/u,
     sekiller: () => [
       alan(
         [
@@ -323,7 +349,7 @@ const MOTIFLER = {
   },
   konusma: {
     ad: "konuşma balonları",
-    sozcuk: /konuş|diyalog|balon|cümle|tartış|söz(?:cük|\b)/u,
+    sozcuk: /konuş|diyalog|balon|tartış/u,
     sekiller: () => [
       alan(
         [
@@ -349,7 +375,8 @@ const MOTIFLER = {
   },
   kalem: {
     ad: "kalem",
-    sozcuk: /kalem|yazı yaz/u,
+    sozcuk: /kalem|yazı yaz|pencil/u,
+    ana: C.altin,
     sekiller: () => [
       alan(
         [
@@ -389,7 +416,7 @@ const MOTIFLER = {
   },
   rampa: {
     ad: "eğik düzlem ve top",
-    sozcuk: /rampa|yokuş|eğik|\btop\b|topu/u,
+    sozcuk: /rampa|yokuş|eğik/u,
     sekiller: () => [
       alan(
         [
@@ -451,7 +478,7 @@ const MOTIFLER = {
   },
   bitki: {
     ad: "filizlenen bitki",
-    sozcuk: /bitki|filiz|tohum|yaprak|fidan|çiçek|fotosentez/u,
+    sozcuk: /bitki|filiz|tohum|yaprak|fidan|fotosentez/u,
     sekiller: () => [
       cizgi(50, 74, 50, 30, C.koyuYesil, 5),
       alan([...yay(33, 42, 18, 20, 200, 14), [48, 50]], C.yesil),
@@ -470,7 +497,7 @@ const MOTIFLER = {
   },
   agac: {
     ad: "ağaç",
-    sozcuk: /ağaç|orman/u,
+    sozcuk: /ağaç|ağac|orman|tree/u,
     sekiller: () => [
       kutu(44, 56, 12, 36, C.toprak),
       daire(32, 46, 21, C.koyuYesil),
@@ -480,7 +507,7 @@ const MOTIFLER = {
   },
   ampul: {
     ad: "ampul",
-    sozcuk: /ampul|lamba|\bfikir/u,
+    sozcuk: /ampul|lamba|fikir/u,
     sekiller: () => [
       alan([...yay(50, 38, 31, 125, 415, 28), [62, 76], [38, 76]], C.altin),
       egri(
@@ -500,7 +527,7 @@ const MOTIFLER = {
   },
   devre: {
     ad: "pil",
-    sozcuk: /\bpil|batarya|elektrik devre/u,
+    sozcuk: /pil(?:i|in|ler|le)?(?!\p{L})|batarya|elektrik devre/u,
     sekiller: () => [
       kutu(6, 34, 78, 36, C.lacivert, 6),
       kutu(6, 34, 28, 36, C.altin, 6),
@@ -592,7 +619,7 @@ const MOTIFLER = {
   },
   ev: {
     ad: "ev",
-    sozcuk: /\bev(?:i|in|de|ler)?\b/u,
+    sozcuk: /ev(?:i|in|de|den|e|ler|leri)?(?!\p{L})|house/u,
     sekiller: () => [
       kutu(18, 44, 64, 46, C.krem),
       alan(
@@ -610,12 +637,443 @@ const MOTIFLER = {
   },
   para: {
     ad: "madenî paralar",
-    sozcuk: /\bpara\b|harçlık|bütçe|kumbara/u,
+    sozcuk: /para(?:lar|nın|yı)?(?!\p{L})|harçlık|bütçe|kumbara/u,
     sekiller: () => [
       ...[82, 70, 58].map((y): Sekil => kutu(8, y, 46, 10, C.altin, 5)),
       ...[82, 70].map((y): Sekil => kutu(58, y, 36, 10, C.altin, 5)),
       daire(62, 34, 24, C.altin, C.toprak, 4),
       daire(62, 34, 14, C.krem),
+    ],
+  },
+  elma: {
+    ad: "elma",
+    sozcuk: /elma|apple/u,
+    ana: "#B8402E",
+    sekiller: () => [
+      // Two shoulders over one round body: the dip between them is what makes it an apple.
+      daire(35, 54, 24, "#B8402E"),
+      daire(65, 54, 24, "#B8402E"),
+      daire(42, 68, 24, "#B8402E"),
+      daire(58, 68, 24, "#B8402E"),
+      kutu(38, 44, 24, 30, "#B8402E"),
+      egri(yay(34, 53, 15, 165, 235, 8), "#FFFFFF", 3.5),
+      cizgi(50, 40, 54, 14, C.toprak, 4.5),
+      alan([[54, 22], ...yay(66, 18, 10, 150, 330, 8), [70, 24]], C.koyuYesil),
+    ],
+  },
+  top: {
+    ad: "top",
+    sozcuk: /top(?:u|un|a|lar|ları|unu|unun)?(?!\p{L})|ball(?!oon)/u,
+    ana: C.turuncu,
+    sekiller: () => [
+      daire(50, 54, 38, C.turuncu),
+      egri(yay(6, 54, 28, -46, 46, 12), C.krem, 3.5),
+      egri(yay(94, 54, 28, 134, 226, 12), C.krem, 3.5),
+      cizgi(50, 16, 50, 92, C.krem, 3.5),
+      cizgi(12, 54, 88, 54, C.krem, 3.5),
+    ],
+  },
+  kutu: {
+    ad: "kutu",
+    sozcuk: /kutu(?:nun|yu|lar|ya|da|dan|su)?(?!\p{L})|box/u,
+    ana: "#C99A66",
+    sekiller: () => [
+      alan(
+        [
+          [14, 40],
+          [30, 24],
+          [94, 24],
+          [80, 40],
+        ],
+        "#A87B4B",
+      ),
+      alan(
+        [
+          [80, 40],
+          [94, 24],
+          [94, 76],
+          [80, 92],
+        ],
+        "#A87B4B",
+      ),
+      kutu(14, 40, 66, 52, "#C99A66"),
+      kutu(40, 40, 14, 20, "#E7CFA8"),
+    ],
+  },
+  masa: {
+    ad: "masa",
+    sozcuk: /masa(?:nın|da|ya|lar|sı|yı)?(?!\p{L})|table|desk/u,
+    ana: C.toprak,
+    sekiller: () => [
+      kutu(10, 50, 8, 42, "#8F663C"),
+      kutu(82, 50, 8, 42, "#8F663C"),
+      kutu(2, 42, 96, 10, C.toprak, 2),
+    ],
+  },
+  sandalye: {
+    ad: "sandalye",
+    sozcuk: /sandalye|chair/u,
+    ana: C.toprak,
+    sekiller: () => [
+      kutu(22, 8, 8, 84, "#8F663C"),
+      kutu(70, 56, 8, 36, "#8F663C"),
+      kutu(22, 10, 8, 40, C.toprak),
+      kutu(22, 50, 58, 9, C.toprak, 2),
+      kutu(24, 14, 10, 30, C.toprak, 2),
+    ],
+  },
+  kopek: {
+    ad: "köpek",
+    sozcuk: /köpe[kğ]|(?<!\p{L})dog(?:s|'s)?(?!\p{L})/u,
+    ana: "#C08A52",
+    sekiller: () => [
+      egri([[78, 82], ...yay(84, 62, 14, 100, 10, 8)], "#C08A52", 7),
+      alan([...yay(54, 76, 25, 180, 360, 16), [79, 92], [29, 92]], "#C08A52"),
+      daire(46, 40, 21, "#C08A52"),
+      { t: "elips", x: 18, y: 22, w: 15, h: 34, dolgu: "#7A5230" },
+      { t: "elips", x: 59, y: 22, w: 15, h: 34, dolgu: "#7A5230" },
+      { t: "elips", x: 34, y: 42, w: 24, h: 17, dolgu: C.krem },
+      daire(39, 36, 3, C.lacivert),
+      daire(53, 36, 3, C.lacivert),
+      { t: "elips", x: 41, y: 43, w: 10, h: 7, dolgu: C.lacivert },
+    ],
+  },
+  kedi: {
+    ad: "kedi",
+    sozcuk: /kedi|(?<!\p{L})cat(?:s|'s)?(?!\p{L})/u,
+    ana: "#8C7A6B",
+    sekiller: () => [
+      egri([[78, 84], ...yay(84, 70, 12, 90, -60, 10)], "#8C7A6B", 7),
+      alan([...yay(52, 74, 26, 180, 360, 16), [78, 92], [26, 92]], "#8C7A6B"),
+      daire(44, 40, 21, "#8C7A6B"),
+      alan(
+        [
+          [26, 32],
+          [26, 10],
+          [42, 22],
+        ],
+        "#8C7A6B",
+      ),
+      alan(
+        [
+          [62, 32],
+          [62, 10],
+          [46, 22],
+        ],
+        "#8C7A6B",
+      ),
+      daire(37, 38, 3, C.lacivert),
+      daire(51, 38, 3, C.lacivert),
+      alan(
+        [
+          [41, 46],
+          [47, 46],
+          [44, 50],
+        ],
+        "#E3A79A",
+      ),
+    ],
+  },
+  kus: {
+    ad: "kuş",
+    sozcuk: /kuş(?:un|u|lar|ları)?(?!\p{L})|bird/u,
+    ana: C.mavi,
+    sekiller: () => [
+      alan(
+        [
+          [22, 60],
+          [2, 44],
+          [6, 66],
+        ],
+        "#5F86A9",
+      ),
+      alan([...yay(46, 60, 28, 0, 360, 28)], C.mavi),
+      daire(70, 38, 17, C.mavi),
+      alan(
+        [
+          [85, 34],
+          [99, 40],
+          [85, 44],
+        ],
+        C.altin,
+      ),
+      daire(74, 35, 3, C.lacivert),
+      alan([[28, 56], ...yay(42, 58, 15, 0, 170, 12)], "#5F86A9"),
+      cizgi(42, 86, 42, 95, C.altin, 3.5),
+      cizgi(54, 86, 54, 95, C.altin, 3.5),
+    ],
+  },
+  balik: {
+    ad: "balık",
+    sozcuk: /balık|balığ|fish/u,
+    ana: "#D08A3E",
+    sekiller: () => [
+      alan(
+        [
+          [74, 54],
+          [98, 34],
+          [98, 74],
+        ],
+        "#B06F2A",
+      ),
+      alan(
+        yay(42, 54, 38, 0, 360, 32).map(([x, y]): [number, number] => [x, 54 + (y - 54) * 0.62]),
+        "#D08A3E",
+      ),
+      daire(20, 48, 3.5, C.lacivert),
+      egri(yay(28, 54, 14, -50, 50, 8), "#B06F2A", 3),
+    ],
+  },
+  canta: {
+    ad: "çanta",
+    sozcuk: /çanta|(?<!\p{L})(?:school)?bags?(?!\p{L})/u,
+    ana: "#4F7FB0",
+    sekiller: () => [
+      egri(yay(50, 26, 15, 180, 360, 12), "#3B638C", 6),
+      kutu(16, 24, 68, 68, "#4F7FB0", 12),
+      kutu(26, 56, 48, 28, "#3B638C", 6),
+      kutu(45, 52, 10, 12, C.altin, 2),
+    ],
+  },
+  araba: {
+    ad: "araba",
+    sozcuk: /araba|otomobil|(?<!\p{L})cars?(?!\p{L})/u,
+    ana: C.turuncu,
+    sekiller: () => [
+      alan(
+        [
+          [22, 50],
+          [34, 28],
+          [68, 28],
+          [82, 50],
+        ],
+        C.turuncu,
+      ),
+      kutu(4, 48, 92, 28, C.turuncu, 8),
+      alan(
+        [
+          [31, 48],
+          [38, 34],
+          [49, 34],
+          [49, 48],
+        ],
+        C.acikMavi,
+      ),
+      alan(
+        [
+          [54, 48],
+          [54, 34],
+          [65, 34],
+          [73, 48],
+        ],
+        C.acikMavi,
+      ),
+      daire(26, 78, 13, C.lacivert),
+      daire(74, 78, 13, C.lacivert),
+      daire(26, 78, 5, C.gri),
+      daire(74, 78, 5, C.gri),
+    ],
+  },
+  cicek: {
+    ad: "çiçek",
+    sozcuk: /çiçek|çiçeğ|flower/u,
+    ana: "#D98AA5",
+    sekiller: () => [
+      cizgi(50, 44, 50, 94, C.koyuYesil, 5),
+      alan([[50, 78], ...yay(64, 72, 11, 150, 330, 8)], C.yesil),
+      ...[0, 72, 144, 216, 288].map((a) => {
+        const r = ((a - 90) * Math.PI) / 180;
+        return daire(50 + 19 * Math.cos(r), 34 + 19 * Math.sin(r), 13, "#D98AA5");
+      }),
+      daire(50, 34, 11, C.altin),
+    ],
+  },
+  // Named by the lesson's own pairs ("anahtar kutu"), never found by a word in a suggestion:
+  // the "anahtar" of a circuit is a switch.
+  anahtar: {
+    ad: "anahtar",
+    sozcuk: /(?!)/u,
+    sekiller: () => [
+      kutu(44, 60, 48, 9, C.altin, 3),
+      kutu(74, 66, 7, 17, C.altin, 2),
+      kutu(85, 66, 7, 22, C.altin, 2),
+      daire(27, 64, 22, C.altin, RENK.karamel, 2),
+      daire(27, 64, 9, C.krem, RENK.karamel, 2),
+    ],
+  },
+  defter: {
+    ad: "defter",
+    sozcuk: /(?!)/u,
+    sekiller: () => [
+      kutu(20, 14, 62, 78, C.yesil, 5),
+      kutu(34, 28, 38, 22, C.krem, 3),
+      cizgi(40, 36, 66, 36, C.gri, 3),
+      cizgi(40, 43, 60, 43, C.gri, 3),
+      ...[24, 38, 52, 66, 80].map((y) => kutu(14, y, 13, 4, C.lacivert, 2)),
+    ],
+  },
+  raf: {
+    ad: "raf",
+    sozcuk: /(?!)/u,
+    sekiller: () => [
+      kutu(6, 40, 88, 52, "#8F6238", 2),
+      kutu(12, 47, 76, 17, "#5F3F22"),
+      kutu(12, 70, 76, 17, "#5F3F22"),
+      kutu(2, 34, 96, 8, C.toprak, 2),
+    ],
+  },
+  oyuncak: {
+    ad: "oyuncak",
+    sozcuk: /(?!)/u,
+    sekiller: () => [
+      daire(27, 22, 12, C.toprak),
+      daire(73, 22, 12, C.toprak),
+      daire(30, 84, 13, C.toprak),
+      daire(70, 84, 13, C.toprak),
+      daire(50, 68, 25, C.toprak),
+      daire(50, 36, 26, "#C99A66"),
+      daire(50, 45, 11, C.krem),
+      daire(41, 32, 3.4, C.lacivert),
+      daire(59, 32, 3.4, C.lacivert),
+      daire(50, 42, 4, C.lacivert),
+    ],
+  },
+  buharlasma: {
+    ad: "bardaktaki sudan yükselen buhar okları ve bulut",
+    sozcuk: /(?!)/u,
+    gok: true,
+    sekiller: () => [
+      daire(27, 15, 10, C.altin),
+      alan(bulutYolu(27, 3, 0.68), "#E3ECF4"),
+      ...[36, 50, 64].flatMap((x, i) => {
+        const ust = 36 + (i % 2) * 3;
+        return [
+          egri(
+            Array.from({ length: 15 }, (_, n): [number, number] => [
+              x + Math.sin(n * 0.85) * 1.8,
+              60 - (n / 14) * (60 - ust - 6),
+            ]),
+            C.mavi,
+            2.2,
+          ),
+          {
+            t: "cizgi",
+            x1: x,
+            y1: ust + 7,
+            x2: x,
+            y2: ust,
+            renk: C.mavi,
+            kalinlik: 2.2,
+            ok: true,
+          } satisfies Sekil,
+        ];
+      }),
+      alan(
+        [
+          [31, 62],
+          [69, 62],
+          [64, 98],
+          [36, 98],
+        ],
+        C.acikMavi,
+        C.gri,
+        1.6,
+      ),
+      alan(
+        [
+          [32.2, 71],
+          [67.8, 71],
+          [64, 97],
+          [36, 97],
+        ],
+        C.mavi,
+      ),
+    ],
+  },
+  bardak: {
+    ad: "bardak",
+    sozcuk: /bardak|bardağ|(?<!\p{L})(?:glass|cup)(?!\p{L})/u,
+    ana: C.acikMavi,
+    sekiller: () => [
+      alan(
+        [
+          [22, 12],
+          [78, 12],
+          [70, 92],
+          [30, 92],
+        ],
+        C.acikMavi,
+        C.gri,
+        3,
+      ),
+      alan(
+        [
+          [26, 46],
+          [74, 46],
+          [69, 88],
+          [31, 88],
+        ],
+        C.mavi,
+      ),
+    ],
+  },
+  yildiz: {
+    ad: "yıldız",
+    sozcuk: /yıldız|(?<!\p{L})stars?(?!\p{L})/u,
+    ana: C.altin,
+    sekiller: () => [
+      alan(
+        Array.from({ length: 10 }, (_, i): [number, number] => {
+          const a = ((i * 36 - 90) * Math.PI) / 180;
+          const b = i % 2 ? 19 : 46;
+          return [50 + b * Math.cos(a), 52 + b * Math.sin(a)];
+        }),
+        C.altin,
+      ),
+    ],
+  },
+  cocuk: {
+    ad: "çocuk",
+    sozcuk: /çocuk|çocuğ|(?<!\p{L})(?:child|boy|girl)(?!\p{L})/u,
+    ana: C.turuncu,
+    sekiller: () => [
+      kutu(38, 66, 9, 28, C.lacivert, 3),
+      kutu(53, 66, 9, 28, C.lacivert, 3),
+      cizgi(36, 46, 22, 62, "#E8B98F", 7),
+      cizgi(64, 46, 78, 62, "#E8B98F", 7),
+      kutu(33, 38, 34, 34, C.turuncu, 8),
+      daire(50, 22, 16, "#E8B98F"),
+      alan([...yay(50, 20, 17, 180, 360, 16)], "#5A3E2B"),
+      daire(44, 24, 2, C.lacivert),
+      daire(56, 24, 2, C.lacivert),
+    ],
+  },
+  elfeneri: {
+    ad: "el feneri",
+    sozcuk: /fener|flashlight/u,
+    sekiller: () => [
+      kutu(4, 40, 52, 22, C.lacivert, 5),
+      alan(
+        [
+          [54, 40],
+          [78, 26],
+          [78, 76],
+          [54, 62],
+        ],
+        "#3B4E6B",
+      ),
+      kutu(78, 26, 7, 50, C.altin, 2),
+      kutu(24, 34, 14, 7, C.turuncu, 2),
+    ],
+  },
+  cetvel: {
+    ad: "cetvel",
+    sozcuk: /cetvel|ruler/u,
+    sekiller: () => [
+      kutu(2, 38, 96, 26, C.altin, 3),
+      ...Array.from({ length: 11 }, (_, i) =>
+        cizgi(8 + i * 8.4, 38, 8 + i * 8.4, i % 5 === 0 ? 54 : 47, C.lacivert, 2),
+      ),
     ],
   },
   // Two ideas the summary can point at; no word brings them, the composer asks for them.
@@ -647,11 +1105,23 @@ const MOTIFLER = {
 
 export type MotifAdi = keyof typeof MOTIFLER;
 const HEPSI = Object.entries(MOTIFLER) as [MotifAdi, Motif][];
+// A name counts only from the start of a word: "gölge" is not a lake, "zaman dilimi" no pizza.
+const SOZ_BASI = Object.fromEntries(
+  HEPSI.map(([ad, x]) => [ad, new RegExp(`(?<!\\p{L})(?:${x.sozcuk.source})`, "u")]),
+) as Record<MotifAdi, RegExp>;
+export const motifSozu = (ad: MotifAdi): RegExp => SOZ_BASI[ad];
 
 /** The things named in a text, in the order they are named; at most `enCok`. */
 export function motifBul(metin: string, enCok = 2): MotifAdi[] {
   const m = metin.toLocaleLowerCase("tr");
-  return HEPSI.map(([ad, x]) => ({ ad, yer: m.search(x.sozcuk) }))
+  // Rising from the glass to the cloud is one picture, not a glass and a cloud.
+  if (
+    /barda[kğ]|kap(?:tan|ta)/u.test(m) &&
+    /bulut|gökyüz/u.test(m) &&
+    /yüksel|buhar|ok(?:lar|larla)?(?!\p{L})/u.test(m)
+  )
+    return ["buharlasma"];
+  return HEPSI.map(([ad, x]) => ({ ad, yer: m.search(SOZ_BASI[ad]) }))
     .filter((x) => x.yer !== -1)
     .sort((a, b) => a.yer - b.yer)
     .slice(0, enCok)
@@ -702,6 +1172,62 @@ function tasi(s: Sekil, dx: number, dy: number, o: number): Sekil {
 export const motifCiz = (ad: MotifAdi, boy: number): Sekil[] =>
   MOTIFLER[ad].sekiller().map((s) => tasi(s, 0, 0, boy / 100));
 
+/** A thing at a place of a drawing, in the lesson's colour when it names one. */
+export function motifKoy(
+  ad: MotifAdi,
+  x: number,
+  y: number,
+  boy: number,
+  renk?: string | null,
+): Sekil[] {
+  const m: Motif = MOTIFLER[ad];
+  return m.sekiller().map((s) => {
+    const t = tasi(s, x, y, boy / 100);
+    return renk && m.ana && "dolgu" in t && t.dolgu === m.ana ? { ...t, dolgu: renk } : t;
+  });
+}
+
+const YERDE = new Set<MotifAdi>([
+  "kedi",
+  "kopek",
+  "agac",
+  "ev",
+  "araba",
+  "masa",
+  "sandalye",
+  "kutu",
+  "canta",
+  "bitki",
+  "cicek",
+  "bisiklet",
+]);
+
+/** The lowest point of a thing in its square of 100. */
+const altUcu = (ad: MotifAdi) =>
+  Math.max(
+    ...MOTIFLER[ad]
+      .sekiller()
+      .map((s) =>
+        s.t === "yol"
+          ? Math.max(...s.noktalar.map((n) => n[1]))
+          : s.t === "cizgi"
+            ? Math.max(s.y1, s.y2)
+            : s.y + s.h,
+      ),
+  );
+const ustUcu = (ad: MotifAdi) =>
+  Math.min(
+    ...MOTIFLER[ad]
+      .sekiller()
+      .map((s) =>
+        s.t === "yol"
+          ? Math.min(...s.noktalar.map((n) => n[1]))
+          : s.t === "cizgi"
+            ? Math.min(s.y1, s.y2)
+            : s.y,
+      ),
+  );
+
 /** One to three things on a round field that ties them together. */
 export function motifSahnesi(adlar: MotifAdi[], en: number, boy: number, zemin: string): Sekil[] {
   const cap = Math.min(en, boy);
@@ -713,7 +1239,33 @@ export function motifSahnesi(adlar: MotifAdi[], en: number, boy: number, zemin: 
   const alanDairesi: Sekil = { t: "elips", x: x0, y: y0, w: cap, h: cap, dolgu: zemin };
   const [a, b, c] = [...adlar].sort((x, y) => Number(gok(x)) - Number(gok(y)));
   if (!a) return [];
-  if (!b) return [alanDairesi, ...koy(a, 0.19, 0.19, 0.62)];
+  if (a === "buharlasma") return [alanDairesi, ...koy(a, 0.1, 0.09, 0.82)];
+  if (!b) return [alanDairesi, ...koy(a, 0.16, 0.16, 0.68)];
+  // Someone and what they hold stand on the same ground.
+  if (!c && (a === "cocuk" || b === "cocuk")) {
+    return [
+      alanDairesi,
+      ...koy("cocuk", 0.12, 0.2, 0.58),
+      ...koy(a === "cocuk" ? b : a, 0.5, gok(b) ? 0.12 : 0.44, 0.36),
+    ];
+  }
+  // Things on a table stand on it.
+  if (adlar.includes("masa") && !adlar.some((m) => m !== "masa" && YERDE.has(m))) {
+    const ust = adlar.filter((m) => m !== "masa");
+    const o = ust.length === 1 ? 0.36 : 0.28;
+    const yuzey = 0.24 + (0.64 * ustUcu("masa")) / 100;
+    return [
+      alanDairesi,
+      ...koy("masa", 0.18, 0.24, 0.64),
+      ...ust.flatMap((m, i) =>
+        koy(m, ust.length === 1 ? 0.32 : 0.21 + i * 0.3, yuzey - (o * altUcu(m)) / 100, o),
+      ),
+    ];
+  }
+  // What stands on the ground does not float beside a tree.
+  if (!c && YERDE.has(b)) {
+    return [alanDairesi, ...koy(a, 0.08, 0.28, 0.5), ...koy(b, 0.55, 0.42, 0.36)];
+  }
   if (!c) return [alanDairesi, ...koy(a, 0.1, 0.38, 0.54), ...koy(b, 0.55, 0.12, 0.34)];
   return [
     alanDairesi,

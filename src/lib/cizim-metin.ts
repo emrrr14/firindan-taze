@@ -1,10 +1,12 @@
 import { sayiOku } from "./ifade-denetimi";
 import { CizimSema, type Cizim } from "./cizim-schema";
+import { sahneMi, sahneTanimi } from "./sahne-turleri";
 
 // A drawing as plain text the teacher can edit in one field, and back. Titles, units and
 // symbols keep their old values; what cannot be read is refused, never guessed.
 
 export function cizimAlanEtiketi(c: Cizim): string {
+  if (sahneMi(c)) return sahneTanimi(c).etiket;
   switch (c.tur) {
     case "sayi_dagilimi":
     case "sayi_dogrusu":
@@ -25,6 +27,7 @@ export function cizimAlanEtiketi(c: Cizim): string {
 const sayiMetni = (n: number) => String(n).replace(".", ",");
 
 export function cizimMetni(c: Cizim): string {
+  if (sahneMi(c)) return sahneTanimi(c).metin(c);
   switch (c.tur) {
     case "sayi_dagilimi":
     case "sayi_dogrusu":
@@ -61,6 +64,7 @@ export function cizimOku(metin: string, eski: Cizim): Cizim | null {
     .map((s) => s.trim())
     .filter(Boolean);
   const aday = (() => {
+    if (sahneMi(eski)) return { ...eski, ...(sahneTanimi(eski).oku(satirlar, eski) as object) };
     switch (eski.tur) {
       case "sayi_dagilimi":
       case "sayi_dogrusu":

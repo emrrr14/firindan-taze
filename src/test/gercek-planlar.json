@@ -1,0 +1,897 @@
+{
+ "kesir": [
+  {
+   "baslik": "Bütün aynı kalınca neden bazı parçalar daha büyük olur?",
+   "maddeler": [
+    "Bir çikolata 2 eş parçaya bölünürse her parça daha mı büyüktür?",
+    "Aynı çikolata 4 eş parçaya bölünürse her parça nasıl değişir?",
+    "Birim kesirlerde pay hep 1 midir?"
+   ],
+   "gorsel": "İki eşit çikolata modeli: biri 2 parçaya, biri 4 parçaya bölünmüş."
+  },
+  {
+   "baslik": "Birim kesir nedir?",
+   "maddeler": [
+    "Birim kesirde pay 1 olur.",
+    "Payda, bütünün kaç eş parçaya bölündüğünü söyler.",
+    "Payda büyüdükçe bir parça küçülür."
+   ],
+   "gorsel": "1 bütünün 2, 3 ve 4 eş parçaya ayrıldığı kesir modeli.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "Birim kesir karşılaştırma",
+    "sol": "1/2",
+    "sag": "1/4",
+    "satirlar": [
+     {
+      "ozellik": "Parça sayısı",
+      "sol": "2 eş parça",
+      "sag": "4 eş parça"
+     },
+     {
+      "ozellik": "Parça büyüklüğü",
+      "sol": "Daha büyük",
+      "sag": "Daha küçük"
+     },
+     {
+      "ozellik": "Bütünün durumu",
+      "sol": "Aynı bütün",
+      "sag": "Aynı bütün"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Hangi parça daha büyük?",
+   "maddeler": [
+    "1/2 ve 1/4 aynı bütünün parçalarıdır.",
+    "1/2, 1/4'ten büyüktür.",
+    "1/3, 1/5'ten büyüktür."
+   ],
+   "gorsel": "Yan yana iki kesir modeli: yarım ve çeyrek.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "İki birim kesir",
+    "sol": "1/2",
+    "sag": "1/4",
+    "satirlar": [
+     {
+      "ozellik": "Payda",
+      "sol": "2",
+      "sag": "4"
+     },
+     {
+      "ozellik": "Parça",
+      "sol": "Yarım",
+      "sag": "Çeyrek"
+     },
+     {
+      "ozellik": "Büyüklük",
+      "sol": "Daha büyük",
+      "sag": "Daha küçük"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Sıra nasıl olmalı?",
+   "maddeler": [
+    "1/2, 1/3, 1/4, 1/5 sayılarını küçükten büyüğe sırala.",
+    "Aynı bütün için hangi kesir en küçüktür?",
+    "Aynı bütün için hangi kesir en büyüktür?"
+   ],
+   "gorsel": "1/2, 1/3, 1/4, 1/5 kesirlerini gösteren dört eş parça modeli.",
+   "cizim": {
+    "tur": "sayi_dogrusu",
+    "baslik": "Birim kesir sıralama",
+    "not": null,
+    "birim": "",
+    "degerler": [
+     0.5,
+     0.33,
+     0.25,
+     0.2
+    ]
+   }
+  },
+  {
+   "baslik": "Bugün ne öğrendik?",
+   "maddeler": [
+    "Payı 1 olan kesre birim kesir denir.",
+    "Payda büyüdükçe birim kesir küçülür.",
+    "1/3, 1/4'ten büyüktür; neden?"
+   ],
+   "gorsel": "Birim kesirlerin büyüklüğünü gösteren basit karşılaştırma şeması."
+  }
+ ],
+ "ortalama": [
+  {
+   "baslik": "Aynı kitaplar neden farklı sürede okunur?",
+   "maddeler": [
+    "Aynı kitap için herkesin okuma süresi neden aynı olmayabilir?",
+    "Bu süreleri tek bir sayı ile anlatmak mümkün mü?",
+    "Aritmetik ortalama ve ortanca bize ne gösterir?"
+   ],
+   "gorsel": "İki kitap kartı ve altında farklı süre yazan iki saat simgesi."
+  },
+  {
+   "baslik": "Aritmetik ortalama ve ortanca",
+   "maddeler": [
+    "Aritmetik ortalama, sayıların toplamının sayı adedine bölünmesiyle bulunur.",
+    "Ortanca, sıralanmış sayılar arasında ortada kalan değerdir.",
+    "Sayılar çiftse ortadaki iki değerin ortancası, bu iki sayının ortalamasıdır."
+   ],
+   "gorsel": "Ortada yer alan sayı ile iki uçta kalan sayıları gösteren sayı grubu şeması.",
+   "cizim": {
+    "tur": "sayi_dagilimi",
+    "baslik": "Okuma süresi dağılımı",
+    "not": null,
+    "birim": "dakika",
+    "degerler": [
+     12,
+     18,
+     15,
+     27,
+     18
+    ],
+    "ortalama": true,
+    "ortanca": true
+   }
+  },
+  {
+   "baslik": "Bir örneği birlikte inceleyelim",
+   "maddeler": [
+    "Bir öğrencinin beş kitabı okuma süreleri 12, 18, 15, 27 ve 18 dakikadır.",
+    "Bu sayıları küçükten büyüğe sırala.",
+    "Aritmetik ortalama kaç dakika olur? Ortanca kaç dakikadır?"
+   ],
+   "gorsel": "Beş kart üzerinde 12, 18, 15, 27 ve 18 yazan sayı dizisi.",
+   "cizim": {
+    "tur": "sayi_dagilimi",
+    "baslik": "Okuma süreleri",
+    "not": null,
+    "birim": "dakika",
+    "degerler": [
+     12,
+     18,
+     15,
+     27,
+     18
+    ],
+    "ortalama": true,
+    "ortanca": true
+   }
+  },
+  {
+   "baslik": "Sen de hesapla",
+   "maddeler": [
+    "7, 9, 9, 10, 15 sayılarının ortalaması kaçtır?",
+    "Aynı sayıların ortancası hangisidir?",
+    "8, 8, 8, 20 sayılarında ortalama ile ortanca nasıl değişir?"
+   ],
+   "gorsel": "İki ayrı sütunda yazılmış iki veri grubu.",
+   "cizim": {
+    "tur": "sutun",
+    "baslik": "Toplamlar",
+    "not": null,
+    "birim": "",
+    "ogeler": [
+     {
+      "ad": "1. grup",
+      "deger": 50
+     },
+     {
+      "ad": "2. grup",
+      "deger": 40
+     }
+    ]
+   }
+  },
+  {
+   "baslik": "Bugün ne öğrendik?",
+   "maddeler": [
+    "Aritmetik ortalama, tüm değerleri birlikte düşünmemizi sağlar.",
+    "Ortanca, sıralamanın ortasındaki tipik değeri gösterir.",
+    "Aritmetik ortalama ile ortanca her zaman aynı olmayabilir.",
+    "Kitap okuma sürelerinde aritmetik ortalama ile ortanca neden farklı çıkabilir?"
+   ],
+   "gorsel": "İki kavramı yan yana gösteren basit karşılaştırma kartı."
+  }
+ ],
+ "su": [
+  {
+   "baslik": "Su hiç kaybolmadan nasıl yer değiştirir?",
+   "maddeler": [
+    "Bir bardaktaki su nereye gider?",
+    "Güneş ısısı suyu nasıl değiştirir?",
+    "Su gökyüzüne nasıl çıkar?"
+   ],
+   "gorsel": "Su dolu bir bardaktan gökyüzüne yükselen oklar ve buluta dönen çizim."
+  },
+  {
+   "baslik": "Su döngüsü nedir?",
+   "maddeler": [
+    "Su döngüsü, suyun yeryüzü ile gökyüzü arasında sürekli dolaşmasıdır.",
+    "Buharlaşma, sıvı suyun su buharına dönüşmesidir.",
+    "Yoğunlaşma, su buharının damlacıklara dönüşmesidir."
+   ],
+   "gorsel": "Oklarla birbirine bağlı deniz, bulut ve yağmur çizimi.",
+   "cizim": {
+    "tur": "akis",
+    "baslik": "Su döngüsü akışı",
+    "dongu": true,
+    "adimlar": [
+     {
+      "ad": "Isınma",
+      "aciklama": "Güneş suyu ısıtır.",
+      "simge": "isi"
+     },
+     {
+      "ad": "Buharlaşma",
+      "aciklama": "Su buhar olur.",
+      "simge": "su"
+     },
+     {
+      "ad": "Yoğunlaşma",
+      "aciklama": "Bulutta damlacık olur.",
+      "simge": "bulut"
+     },
+     {
+      "ad": "Yağış",
+      "aciklama": "Su yere düşer.",
+      "simge": "su"
+     },
+     {
+      "ad": "Birikme",
+      "aciklama": "Sular toplanır.",
+      "simge": "su"
+     }
+    ],
+    "not": "Yok"
+   }
+  },
+  {
+   "baslik": "Yağmur nasıl oluşur?",
+   "maddeler": [
+    "Bir gölde ısınan su buharlaşır.",
+    "Yükselen su buharı soğuyunca bulut oluşur.",
+    "Buluttaki damlacıklar birleşince yağmur düşer."
+   ],
+   "gorsel": "Göl, güneş, bulut ve yağmur damlaları olan sıra çizimi.",
+   "cizim": {
+    "tur": "zaman",
+    "baslik": "Yağmur oluşumu sırası",
+    "olaylar": [
+     {
+      "zaman": "1",
+      "olay": "Göl ısınır"
+     },
+     {
+      "zaman": "2",
+      "olay": "Buhar yükselir"
+     },
+     {
+      "zaman": "3",
+      "olay": "Bulut oluşur"
+     },
+     {
+      "zaman": "4",
+      "olay": "Yağmur yağar"
+     }
+    ],
+    "not": "Yok"
+   }
+  },
+  {
+   "baslik": "Bu adımlar doğru sırada mı?",
+   "maddeler": [
+    "Güneş, buluttan önce suyu ısıtır.",
+    "Yağmurdan sonra su tekrar deniz ve göllere döner.",
+    "Buharlaşma ile yoğunlaşma hangi sırada gelir?"
+   ],
+   "gorsel": "Su döngüsünün boş oklarla sıralandığı akış şeması.",
+   "cizim": {
+    "tur": "sayi_dogrusu",
+    "baslik": "Su döngüsü sırası",
+    "not": "Yok",
+    "birim": "",
+    "degerler": [
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "baslik": "Su döngüsü neden önemlidir?",
+   "maddeler": [
+    "Su döngüsü yeryüzündeki suyun sürekli yenilenmesini sağlar.",
+    "Buharlaşma, yoğunlaşma ve yağış birlikte çalışır.",
+    "Su döngüsü doğada suyun dolaşmasını nasıl sağlar?"
+   ],
+   "gorsel": "Deniz, bulut ve yağmur oklarıyla döngü içinde çizilmiş bir şema."
+  }
+ ],
+ "gok": [
+  {
+   "baslik": "Güneş, Dünya ve Ay nasıl birlikte görünür?",
+   "maddeler": [
+    "Güneş en büyük ve ışık kaynağıdır.",
+    "Dünya, Güneş’in çevresinde dolanır.",
+    "Ay, Dünya’nın çevresinde dolanır."
+   ],
+   "gorsel": "Ortada Güneş, çevresinde Dünya ve Dünya’nın çevresinde Ay olan basit bir dairesel şema."
+  },
+  {
+   "baslik": "Dolanma ne demektir?",
+   "maddeler": [
+    "Dolanma, bir cismin başka bir cismin çevresinde hareket etmesidir.",
+    "Dünya, Güneş’in çevresinde dolanır.",
+    "Ay, Dünya’nın çevresinde dolanır."
+   ],
+   "gorsel": "İki daireli karşılaştırma şeması; bir tarafta Dünya’nın Güneş çevresindeki yolu, diğer tarafta Ay’ın Dünya çevresindeki yolu.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "Dolanma yolları",
+    "sol": "Dünya",
+    "sag": "Ay",
+    "satirlar": [
+     {
+      "ozellik": "Çevresinde",
+      "sol": "Güneş",
+      "sag": "Dünya"
+     },
+     {
+      "ozellik": "Hareket türü",
+      "sol": "Dolanma",
+      "sag": "Dolanma"
+     },
+     {
+      "ozellik": "Merkez cisim",
+      "sol": "Güneş",
+      "sag": "Dünya"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Bir gün içinde ne olur?",
+   "maddeler": [
+    "Dünya kendi ekseni çevresinde döner.",
+    "Bir tam dönüş, bir günün oluşmasına neden olur.",
+    "Ay, Dünya çevresindeki hareketini sürdürür."
+   ],
+   "gorsel": "Dünya üzerinde dönme oku ve yanında gece ile gündüzü gösteren basit bir model.",
+   "cizim": {
+    "tur": "akis",
+    "baslik": "Gece gündüz oluşumu",
+    "dongu": false,
+    "adimlar": [
+     {
+      "ad": "Dünya döner",
+      "aciklama": "Kendi ekseni çevresinde.",
+      "simge": "hareket"
+     },
+     {
+      "ad": "Aydınlık bölge",
+      "aciklama": "Güneş alan taraf.",
+      "simge": "gunes"
+     },
+     {
+      "ad": "Karanlık bölge",
+      "aciklama": "Güneş almayan taraf.",
+      "simge": "yok"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Hangi hareket neyi değiştirir?",
+   "maddeler": [
+    "1. grup: Dünya’nın kendi ekseni çevresinde dönmesi.",
+    "2. grup: Dünya’nın Güneş çevresinde dolanması.",
+    "Hangi hareket gün ile ilişkilidir?",
+    "Hangi hareket yıl ile ilişkilidir?"
+   ],
+   "gorsel": "İki kutulu karşılaştırma; bir kutuda dönme, diğer kutuda dolanma ve altlarında gün ile yıl simgeleri.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "Hareket ve sonuç",
+    "sol": "Dönme",
+    "sag": "Dolanma",
+    "satirlar": [
+     {
+      "ozellik": "Süre",
+      "sol": "Bir gün",
+      "sag": "Bir yıl"
+     },
+     {
+      "ozellik": "Sonuç",
+      "sol": "Gece gündüz",
+      "sag": "Mevsimlerle ilgili"
+     },
+     {
+      "ozellik": "Merkez",
+      "sol": "Kendi ekseni",
+      "sag": "Güneş"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Bugün ne öğrendik?",
+   "maddeler": [
+    "Güneş merkezde düşünülür, Dünya onun çevresinde dolanır.",
+    "Dünya’nın dönmesi gece ve gündüzü açıklar.",
+    "Ay, Dünya’nın doğal uydusudur.",
+    "Dünya’nın dönmesi ile dolanmasını nasıl ayırt edersin?"
+   ],
+   "gorsel": "Üç kutulu kısa özet kartı; Güneş, Dünya ve Ay adları."
+  }
+ ],
+ "turkce": [
+  {
+   "baslik": "Bir cümlede işi kim yapar?",
+   "maddeler": [
+    "Cümlede bir işi yapanı nasıl buluruz?",
+    "Bu cümlede işi yapan kim olabilir?",
+    "Cümlede anlatılan durumu hangi söz bildirir?"
+   ],
+   "gorsel": "Özne ve yüklemi gösteren iki kutulu basit bir kart."
+  },
+  {
+   "baslik": "Özne ve yüklem nedir?",
+   "maddeler": [
+    "Özne, yüklemin bildirdiği işi yapan ögedir.",
+    "Yüklem, cümlenin temel bildirimini verir.",
+    "Bir cümlede özne ve yüklem birlikte anlam kurar."
+   ],
+   "gorsel": "Özne ve yüklem yazılı iki sütunlu karşılaştırma kartı.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "Özne ve yüklem",
+    "sol": "Özne",
+    "sag": "Yüklem",
+    "satirlar": [
+     {
+      "ozellik": "Sorduğu şey",
+      "sol": "Kim, ne.",
+      "sag": "Ne yaptı, ne oldu."
+     },
+     {
+      "ozellik": "Görevi",
+      "sol": "İşi yapanı bildirir.",
+      "sag": "İşi ya da durumu bildirir."
+     },
+     {
+      "ozellik": "Cümledeki yeri",
+      "sol": "Her zaman açıkça söylenebilir.",
+      "sag": "Cümlenin temelidir."
+     }
+    ],
+    "not": "Özne ve yüklem"
+   }
+  },
+  {
+   "baslik": "Bu cümlede özne ve yüklem hangisi?",
+   "maddeler": [
+    "Ali bugün çok hızlı koştu.",
+    "Özne: Ali",
+    "Yüklem: koştu"
+   ],
+   "gorsel": "Özne ve yüklemi oklarla gösteren kısa cümle şeması.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "Özne ve yüklem ayrımı",
+    "sol": "Özne",
+    "sag": "Yüklem",
+    "satirlar": [
+     {
+      "ozellik": "Örnek cümle",
+      "sol": "Ali",
+      "sag": "koştu"
+     },
+     {
+      "ozellik": "Bulma sorusu",
+      "sol": "Kim?",
+      "sag": "Ne yaptı?"
+     },
+     {
+      "ozellik": "Anlam",
+      "sol": "Yapan kişi",
+      "sag": "Yapılan iş"
+     }
+    ],
+    "not": "Özne ve yüklem"
+   }
+  },
+  {
+   "baslik": "Cümleyi sen çözebilir misin?",
+   "maddeler": [
+    "Mavi kuş sabah erkenden öttü.",
+    "Kim öttü? Mavi kuş.",
+    "Ne yaptı? Öttü."
+   ],
+   "gorsel": "Bir cümlenin altı çizilmiş özne ve yüklem bölümü.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "Cümlede iki öge",
+    "sol": "Mavi kuş",
+    "sag": "ötü",
+    "satirlar": [
+     {
+      "ozellik": "Özne",
+      "sol": "Mavi kuş",
+      "sag": "Kim?"
+     },
+     {
+      "ozellik": "Yüklem",
+      "sol": "sabah erkenden",
+      "sag": "Ne yaptı?"
+     },
+     {
+      "ozellik": "Cümle",
+      "sol": "var",
+      "sag": "var"
+     }
+    ],
+    "not": "Özne ve yüklem"
+   }
+  },
+  {
+   "baslik": "Bugün ne öğrendik?",
+   "maddeler": [
+    "Özne, işi yapan ögedir.",
+    "Yüklem, cümlenin temel bildirimidir.",
+    "Özne ve yüklem birlikte cümleyi kurar.",
+    "Özne ve yüklem neden birbirini tamamlar?"
+   ],
+   "gorsel": "Özne ile yüklemin birleştiğini gösteren iki parçalı basit şema."
+  }
+ ],
+ "kurtulus": [
+  {
+   "baslik": "Olaylar neden bir sıraya dizilir?",
+   "maddeler": [
+    "Bir olaydan sonra gelen olay, nedeni ve sonucu anlamamıza yardım eder.",
+    "Kurtuluş Savaşı’nda olayların sırasını bilmek, süreci daha net gösterir.",
+    "Bugün bazı önemli olayları zaman sırasıyla inceleyeceğiz."
+   ],
+   "gorsel": "Yanyana dizilmiş beş tarih kartı."
+  },
+  {
+   "baslik": "Kronoloji ne demektir?",
+   "maddeler": [
+    "Kronoloji, olayları gerçekleşme zamanına göre sıralamaktır.",
+    "Bir tarih çizelgesinde eski olay solda, yeni olay sağda yer alır.",
+    "Kurtuluş Savaşı’nda 1919, 1920, 1921 ve 1922 yılları bu sırayı gösterir."
+   ],
+   "gorsel": "Soldan sağa uzanan tarih çizelgesi.",
+   "cizim": {
+    "tur": "zaman",
+    "baslik": "Kurtuluş Savaşı olay sırası",
+    "olaylar": [
+     {
+      "zaman": "1919",
+      "olay": "Amasya Genelgesi"
+     },
+     {
+      "zaman": "1919",
+      "olay": "Erzurum Kongresi"
+     },
+     {
+      "zaman": "1919",
+      "olay": "Sivas Kongresi"
+     },
+     {
+      "zaman": "1920",
+      "olay": "TBMM açılışı"
+     },
+     {
+      "zaman": "1922",
+      "olay": "Büyük Taarruz"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Bir örnekte sıra nasıl kurulur?",
+   "maddeler": [
+    "1919’da Amasya Genelgesi yayımlanır.",
+    "Ardından Erzurum Kongresi ve Sivas Kongresi gelir.",
+    "1920’de TBMM açılır.",
+    "1922’de Büyük Taarruz ile sonuç alınır."
+   ],
+   "gorsel": "Soldan sağa dizilmiş olay kutuları.",
+   "cizim": {
+    "tur": "zaman",
+    "baslik": "Örnek olay dizisi",
+    "olaylar": [
+     {
+      "zaman": "1919",
+      "olay": "Amasya Genelgesi"
+     },
+     {
+      "zaman": "1919",
+      "olay": "Erzurum Kongresi"
+     },
+     {
+      "zaman": "1919",
+      "olay": "Sivas Kongresi"
+     },
+     {
+      "zaman": "1920",
+      "olay": "TBMM açılışı"
+     },
+     {
+      "zaman": "1922",
+      "olay": "Büyük Taarruz"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Bu olayları sırala",
+   "maddeler": [
+    "1922 Büyük Taarruz.",
+    "1919 Sivas Kongresi.",
+    "1920 TBMM açılışı.",
+    "1919 Amasya Genelgesi."
+   ],
+   "gorsel": "Karışık dört tarih kartı.",
+   "cizim": {
+    "tur": "zaman",
+    "baslik": "Karışık olaylar",
+    "olaylar": [
+     {
+      "zaman": "1922",
+      "olay": "Büyük Taarruz"
+     },
+     {
+      "zaman": "1919",
+      "olay": "Sivas Kongresi"
+     },
+     {
+      "zaman": "1920",
+      "olay": "TBMM açılışı"
+     },
+     {
+      "zaman": "1919",
+      "olay": "Amasya Genelgesi"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Hangi olay neden önemlidir?",
+   "maddeler": [
+    "Kronoloji, olayların birbirine nasıl bağlandığını gösterir.",
+    "Bir olayın yerini bilmek, Kurtuluş Savaşı’nı bütünüyle anlamayı kolaylaştırır.",
+    "Kronoloji neden tarih öğrenirken işimize yarar?"
+   ],
+   "gorsel": "Baştan sona uzanan zaman çizgisi."
+  }
+ ],
+ "ingilizce": [
+  {
+   "baslik": "Bir şey nerede olabilir?",
+   "maddeler": [
+    "Kalem kutu, masa ve çanta arasında nasıl yer değiştirir?",
+    "Bir nesnenin yerini anlatırken hangi sözcükler işimize yarar?"
+   ],
+   "gorsel": "Masa üzerinde, altında ve yanında duran üç nesnenin çizimi."
+  },
+  {
+   "baslik": "Yer edatı nedir?",
+   "maddeler": [
+    "Yer edatı, bir nesnenin başka bir nesneye göre konumunu anlatan sözcüktür.",
+    "Under, on, in, next to, behind ve between yer bildirir."
+   ],
+   "gorsel": "Bir kutu ve etrafında farklı konumlarda duran küçük nesneler çizimi."
+  },
+  {
+   "baslik": "Bir nesne başka bir nesneye göre nasıl durur?",
+   "maddeler": [
+    "The ball is on the box.",
+    "The cat is under the chair.",
+    "The book is in the bag."
+   ],
+   "gorsel": "Kutu, sandalye ve çanta içeren üç ayrı konum çizimi.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "Konum karşılaştırması",
+    "sol": "on",
+    "sag": "under",
+    "satirlar": [
+     {
+      "ozellik": "Konum",
+      "sol": "üstünde",
+      "sag": "altında"
+     },
+     {
+      "ozellik": "Temas",
+      "sol": "var",
+      "sag": "yok"
+     },
+     {
+      "ozellik": "Örnek",
+      "sol": "top on box",
+      "sag": "cat under chair"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Hangi yer edatı uygundur?",
+   "maddeler": [
+    "1. grup: kalem masa, defter çanta, anahtar kutu.",
+    "2. grup: top sandalye, kitap raf, oyuncak kutu.",
+    "Bu nesneleri doğru yer edatıyla eşleştir."
+   ],
+   "gorsel": "Masa, çanta, kutu, sandalye ve raf çevresinde duran nesnelerin çizimi.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "İki grup yerleri",
+    "sol": "1. grup",
+    "sag": "2. grup",
+    "satirlar": [
+     {
+      "ozellik": "Konum",
+      "sol": "masa, çanta, kutu",
+      "sag": "sandalye, raf, kutu"
+     },
+     {
+      "ozellik": "Nesne sayısı",
+      "sol": "3",
+      "sag": "3"
+     },
+     {
+      "ozellik": "Amaç",
+      "sol": "doğru yer edatı",
+      "sag": "doğru yer edatı"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Yer edatları neye yardım eder?",
+   "maddeler": [
+    "Yer edatları, bir nesnenin yerini kısa ve açık anlatır.",
+    "Yer edatı seçerken nesnenin başka nesneye göre konumuna bakılır.",
+    "Aynı nesne için on, under ya da in neden değişir?"
+   ],
+   "gorsel": "Bir kutunun üstünde, altında ve içinde duran nesneleri gösteren özet çizim."
+  }
+ ],
+ "hucre": [
+  {
+   "baslik": "İki canlı hücresi neden aynı görünmez?",
+   "maddeler": [
+    "Bitkilerde hangi yapı hücreye sertlik verir?",
+    "Hayvan hücresinde neden kloroplast bulunmaz?",
+    "İki hücreyi ayıran en belirgin fark ne olabilir?"
+   ],
+   "gorsel": "Yan yana iki hücre şeması: biri köşeli, biri daha yuvarlak."
+  },
+  {
+   "baslik": "Hücreyi oluşturan temel yapılar",
+   "maddeler": [
+    "Hücre zarı, hücrenin dışını sarar.",
+    "Sitoplazma, hücrenin içini doldurur.",
+    "Çekirdek, hücreyi yönetir.",
+    "Bitki hücresinde hücre duvarı da bulunur."
+   ],
+   "gorsel": "Dört etiketli hücre şeması.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "Hücre yapıları",
+    "sol": "bitki hücresi",
+    "sag": "hayvan hücresi",
+    "satirlar": [
+     {
+      "ozellik": "Hücre duvarı",
+      "sol": "var",
+      "sag": "yok"
+     },
+     {
+      "ozellik": "Kloroplast",
+      "sol": "var",
+      "sag": "yok"
+     },
+     {
+      "ozellik": "Koful",
+      "sol": "büyük",
+      "sag": "küçük"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Günlük bir örnekte hücreler",
+   "maddeler": [
+    "Yaprak hücresi ışıkla besin üretir.",
+    "Kas hücresi hareket için enerji kullanır.",
+    "Yaprak hücresinde kloroplast vardır; kas hücresinde yoktur."
+   ],
+   "gorsel": "Bir yaprak hücresi ile bir kas hücresi karşılaştırması.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "Yaprak ve kas hücresi",
+    "sol": "yaprak hücresi",
+    "sag": "kas hücresi",
+    "satirlar": [
+     {
+      "ozellik": "Kloroplast",
+      "sol": "var",
+      "sag": "yok"
+     },
+     {
+      "ozellik": "Şekil",
+      "sol": "köşeli",
+      "sag": "uzun"
+     },
+     {
+      "ozellik": "Görev",
+      "sol": "besin üretir",
+      "sag": "hareket eder"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Bu hücrelerde neyi ayırt edersin?",
+   "maddeler": [
+    "1. grup: Hücre duvarı var, kloroplast var, koful büyük.",
+    "2. grup: Hücre duvarı yok, kloroplast yok, koful küçük.",
+    "Bu iki gruptan hangisi bitki hücresidir?"
+   ],
+   "gorsel": "İki kutulu karşılaştırma şeması.",
+   "cizim": {
+    "tur": "karsilastirma",
+    "baslik": "İki hücre grubu",
+    "sol": "1. grup",
+    "sag": "2. grup",
+    "satirlar": [
+     {
+      "ozellik": "Hücre duvarı",
+      "sol": "var",
+      "sag": "yok"
+     },
+     {
+      "ozellik": "Kloroplast",
+      "sol": "var",
+      "sag": "yok"
+     },
+     {
+      "ozellik": "Koful",
+      "sol": "büyük",
+      "sag": "küçük"
+     }
+    ],
+    "not": null
+   }
+  },
+  {
+   "baslik": "Bitki ve hayvan hücresi nasıl ayrılır?",
+   "maddeler": [
+    "Bitki hücresinde hücre duvarı ve kloroplast bulunur.",
+    "Hayvan hücresinde bu iki yapı bulunmaz.",
+    "Bitki ve hayvan hücresi neden farklı görevler üstlenir?"
+   ],
+   "gorsel": "İki sütunda ana farklar özeti."
+  }
+ ]
+}

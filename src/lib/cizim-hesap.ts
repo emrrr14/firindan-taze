@@ -1,24 +1,12 @@
 import { COZULMUS, SORULAN, type CizimDurumu } from "./cizim-durum";
 import type { Cizim } from "./cizim-schema";
+import { sahneMi, sahneTanimi } from "./sahne-turleri";
+import { esitlik, kesirKarsilastir, sayiYaz, temizle } from "./sayi";
+
+export { esitlik, kesirIsareti, kesirKarsilastir, sayiYaz } from "./sayi";
 
 // Every number a drawing shows that is not in its data is calculated here. The model's own
 // totals are never used.
-
-/** Removes the noise of binary fractions (0.1 + 0.2) without touching real digits. */
-const temizle = (n: number) => Number(n.toPrecision(12));
-
-/** "7,5" · "1.250" · "24,33" (at most two decimals), written the Turkish way. */
-export function sayiYaz(n: number, enCokBasamak = 2): string {
-  return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: enCokBasamak })
-    .format(temizle(n))
-    .replace(/^-/, "−");
-}
-
-/** "=" when two decimals show the value exactly, otherwise "≈". */
-export function esitlik(n: number): "=" | "≈" {
-  const t = temizle(n);
-  return Math.abs(t - Math.round(t * 100) / 100) < 1e-9 ? "=" : "≈";
-}
 
 export type Istatistik = {
   sirali: number[];
@@ -94,28 +82,12 @@ export function ortancaAdimi(i: Istatistik, birim = ""): string {
   return `(${parantezli(a)} + ${parantezli(b)}) ÷ 2 ${esitlik(i.ortanca)} ${birimli(i.ortanca, birim)}`;
 }
 
-type Kesir = { pay: number; payda: number };
+/** A sentence inside a longer one. */
+const noktasiz = (m: string) => m.replace(/\.$/u, "");
 
-/** "1/3 > 1/4": compared by cross-multiplying, so no rounding is involved. */
-export function kesirIsareti(a: Kesir, b: Kesir): "<" | "=" | ">" {
-  const fark = a.pay * b.payda - b.pay * a.payda;
-  return fark < 0 ? "<" : fark > 0 ? ">" : "=";
-}
-
-/** The given fractions in order, or null for a single one. */
-export function kesirKarsilastir(kesirler: Kesir[]): string | null {
-  if (kesirler.length < 2) return null;
-  const sirali =
-    kesirler.length === 2
-      ? kesirler
-      : [...kesirler].sort((a, b) => a.pay * b.payda - b.pay * a.payda);
-  return sirali
-    .map((k, i) => {
-      const once = sirali[i - 1];
-      return `${once ? `${kesirIsareti(once, k)} ` : ""}${k.pay}/${k.payda}`;
-    })
-    .join(" ");
-}
+/** Wholes that are only cut (nothing shaded) have no fractions to compare. */
+export const karsilastirilir = (c: Extract<Cizim, { tur: "kesir" }>): boolean =>
+  c.kesirler.length > 1 && c.kesirler.every((k) => k.pay > 0);
 
 /** The largest and the smallest column and the difference between them. */
 export function sutunFarki(c: Extract<Cizim, { tur: "sutun" }>): string | null {
@@ -140,8 +112,19 @@ export function ucDegerCumlesi(i: Istatistik): string | null {
 }
 
 /** The answers to a practice slide's data, for the teacher only. */
-export function cevapAnahtari(c: Cizim): string | null {
-  if (c.tur === "kesir") return kesirKarsilastir(c.kesirler);
+export function cevapAnahtari(c: Cizim, siralat = false, adSor = false): string | null {
+  if (sahneMi(c)) return sahneTanimi(c).cevap(c, siralat);
+  if (c.tur === "kesir") {
+    const adlar = c.kesirler.filter((k) => k.pay > 0).map((k) => `${k.pay}/${k.payda}`);
+    return (
+      [
+        ...(adSor && adlar.length > 0 ? [adlar.join("; ")] : []),
+        ...(karsilastirilir(c) ? [kesirKarsilastir(c.kesirler) ?? ""] : []),
+      ]
+        .filter(Boolean)
+        .join(" · ") || null
+    );
+  }
   if (c.tur !== "sayi_dagilimi") return null;
   const i = istatistik(c.degerler);
   return [
@@ -161,6 +144,7 @@ export function cizimAciklamasi(c: Cizim, durum: CizimDurumu | boolean = COZULMU
   const bas = c.baslik ? `${c.baslik}. ` : "";
   const bekleyen = d.uygulama && d.siralat && !d.sonuc;
   const alfabetik = (l: string[]) => [...l].sort((a, b) => a.localeCompare(b, "tr"));
+  if (sahneMi(c)) return `${bas}${sahneTanimi(c).aciklama(c, d)}${son}`;
   switch (c.tur) {
     case "sayi_dagilimi": {
       const i = istatistik(c.degerler);
@@ -188,8 +172,8 @@ export function cizimAciklamasi(c: Cizim, durum: CizimDurumu | boolean = COZULMU
       return `${bas}${c.ogeler.map((o) => `${o.ad}: ${birimli(o.deger, c.birim)}`).join("; ")}.${fark ? ` ${fark}` : ""}${son}`;
     }
     case "kesir": {
-      const sonuc = d.sonuc ? kesirKarsilastir(c.kesirler) : null;
-      return `${bas}Eşit büyüklükte bütünler: ${c.kesirler.map((k) => `${k.pay}/${k.payda}`).join("; ")}.${sonuc ? ` ${sonuc}.` : ""}${son}`;
+      const sonuc = d.sonuc && karsilastirilir(c) ? kesirKarsilastir(c.kesirler) : null;
+      return `${bas}${c.bicim === "dilim" ? "Eşit büyüklükte bütünlerden alınmış dilimler" : "Eşit büyüklükte bütünler"}: ${c.kesirler.map((k) => (d.adSor && !d.sonuc ? "kesri soruluyor" : k.pay ? `${k.pay}/${k.payda}` : `${k.payda} eş parça`)).join("; ")}.${sonuc ? ` ${sonuc}.` : ""}${son}`;
     }
     case "akis":
       if (bekleyen) {
@@ -202,7 +186,10 @@ export function cizimAciklamasi(c: Cizim, durum: CizimDurumu | boolean = COZULMU
     case "karsilastirma":
       return `${bas}${c.satirlar
         .slice(0, d.gorunen)
-        .map((s) => `${s.ozellik} ${c.sol}: ${s.sol}; ${c.sag}: ${s.sag}.`)
+        .map(
+          (s) =>
+            `${s.ozellik === "Açıklama" ? "" : `${s.ozellik} `}${c.sol}: ${noktasiz(s.sol)}; ${c.sag}: ${noktasiz(s.sag)}.`,
+        )
         .join(" ")}${son}`;
     case "zaman":
       if (bekleyen) {
@@ -210,13 +197,14 @@ export function cizimAciklamasi(c: Cizim, durum: CizimDurumu | boolean = COZULMU
       }
       return `${bas}${c.olaylar
         .slice(0, d.gorunen)
-        .map((o) => `${o.zaman}: ${o.olay}`)
+        .map((o) => `${o.zaman}: ${noktasiz(o.olay)}`)
         .join("; ")}.${son}`;
   }
 }
 
 /** How to go about a practice task, never what comes out of it. */
 export function ipucuMetni(c: Cizim): string {
+  if (sahneMi(c)) return sahneTanimi(c).ipucu(c);
   switch (c.tur) {
     case "sayi_dagilimi": {
       const cift = c.degerler.length % 2 === 0;

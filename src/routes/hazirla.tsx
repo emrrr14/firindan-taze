@@ -822,7 +822,7 @@ function HazirlaSayfasi() {
     if (!slayt || sira === null) return {};
     const ayarla = (tercih: "kapali" | "otomatik") => () =>
       degistir((k) => ({ ...k, ...gorseliAyarla(k.plan, k.onay, id, tercih) }));
-    const { kaldirilabilir, otomatigeDonebilir } = gorselSecenekleri(slayt, sira);
+    const { kaldirilabilir, otomatigeDonebilir } = gorselSecenekleri(slayt, sira, plan.slaytlar);
     return {
       ...(kaldirilabilir ? { onCizimKaldir: ayarla("kapali") } : {}),
       ...(otomatigeDonebilir ? { onOtomatikGorsel: ayarla("otomatik") } : {}),
@@ -1093,7 +1093,7 @@ function HazirlaSayfasi() {
               {kopyalandi ? "Plan panoya kopyalandı." : ""}
             </span>
           </div>
-          {plan.slaytlar.some((s, i) => cevapNotu(s, i) !== null) ? (
+          {plan.slaytlar.some((s, i) => cevapNotu(s, i, plan.slaytlar) !== null) ? (
             <p className="yazdirma-gizle mt-2 text-[15px] text-ikincil">
               PPTX slaytlarında cevaplar görünmez, ama konuşmacı notlarında yazar. Dosyayı
               öğrencilerle paylaşacaksanız önce notları silin.

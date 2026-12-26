@@ -15,6 +15,7 @@ import {
 } from "@/lib/cizim-hesap";
 import { cizimMetni, cizimOku } from "@/lib/cizim-metin";
 import {
+  CIZIM_ADLARI,
   CIZIM_JSON_SEMASI,
   CizimSema,
   SIMGELER,
@@ -23,7 +24,7 @@ import {
 } from "@/lib/cizim-schema";
 import { TUVAL, cizimiYerlestir, darTuval, eksen } from "@/lib/cizim-yerlesim";
 import { metinEni, satirlaraBol, sigdir } from "@/lib/metin-olcu";
-import { slaytDuzeni } from "@/lib/slayt-duzeni";
+import { slaytDuzeni, varsayilanDurum } from "@/lib/slayt-duzeni";
 import { ENERJI_CIZIMI, OKUMA_CIZIMI, matematikPlani } from "./ornek-plan";
 
 describe("istatistik", () => {
@@ -199,7 +200,8 @@ describe("çizim şeması", () => {
   });
   it("modele verilen şema her türü ve strict kuralını taşır", () => {
     const secenekler = CIZIM_JSON_SEMASI["anyOf"] as Record<string, unknown>[];
-    expect(secenekler).toHaveLength(8);
+    // Null and one entry for every kind the app can draw.
+    expect(secenekler).toHaveLength(1 + Object.keys(CIZIM_ADLARI).length);
     for (const s of secenekler.slice(1)) {
       expect(s["additionalProperties"]).toBe(false);
       expect(s["required"]).toEqual(Object.keys(s["properties"] as object));
@@ -246,8 +248,12 @@ describe("slayt yüzü", () => {
     expect(container.querySelector(".slayt-cizim")).toBeNull();
     expect(container.textContent).toContain("Neden farklı olduğunu konuşalım.");
   });
-  it("ilk ve son slayta konan çizim gösterilmez", () => {
-    expect(slaytDuzeni({ ...plan.slaytlar[0]!, cizim: OKUMA_CIZIMI }, 0).cizim).toBeNull();
+  // Until 2026.12.26-9 the first and the last slide could not carry a drawing at all; the
+  // teacher's suggestion for them was lost. The question still comes first, unanswered.
+  it("ilk slayta konan çizim gösterilir, sonucu kapalı kalır", () => {
+    const d = slaytDuzeni({ ...plan.slaytlar[0]!, cizim: OKUMA_CIZIMI }, 0);
+    expect(d.cizim?.tur).toBe("sayi_dagilimi");
+    expect(varsayilanDurum(d)).toMatchObject({ ortalama: false, ortanca: false, sonuc: false });
   });
   it("uzun metin çizimin yanına sıkıştırılmaz: slaytın tamamını alır", () => {
     const uzun = Array.from({ length: 4 }, () => "Çok uzun bir açıklama ".repeat(15).trim());
