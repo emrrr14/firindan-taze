@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { bolumeGit } from "@/lib/bolume-git";
 import { cn } from "@/lib/utils";
 
 export type Bolum = { id: string; ad: string; onayli?: boolean; alt?: boolean };
@@ -37,13 +38,6 @@ function useGorunenBolum(idler: string): string | null {
     };
   }, [idler]);
   return gorunen;
-}
-
-function bolumeGit(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const sade = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  el.scrollIntoView({ block: "start", behavior: sade ? "auto" : "smooth" });
 }
 
 /** Where the teacher is in the plan: a list beside it on wide screens, a menu on narrow ones. */

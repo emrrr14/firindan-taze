@@ -43,6 +43,7 @@ export function TaslakBolum({
   return (
     <section
       id={id}
+      tabIndex={-1}
       aria-label={baslik}
       className={cn(
         "scroll-mt-28 rounded-card border bg-beyaz p-4 transition-colors duration-300 sm:p-5",

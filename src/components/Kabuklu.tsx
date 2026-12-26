@@ -1,9 +1,11 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Eye, Pencil } from "lucide-react";
+import { useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { DersFormu } from "@/components/DersFormu";
 import { Kurabiye } from "@/components/Kurabiye";
+import { RehberTercihi } from "@/components/RehberTercihi";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,6 +29,7 @@ import {
 import { ogretmenSayfasi, useGorunum } from "@/lib/gorunum";
 import { dersSatiri, serbestMi, useDers } from "@/lib/lesson-context";
 import { VERI_TARIHI } from "@/lib/mufredat";
+import { useRehber } from "@/lib/use-rehber";
 import { cn } from "@/lib/utils";
 
 export const ISTASYONLAR = [
@@ -47,7 +50,7 @@ export const ISTASYONLAR = [
 const SUTUN = "mx-auto w-full max-w-[1160px] px-4";
 
 /** Shown in "Hakkında", so anyone can tell which build is on the published site. */
-export const SURUM = "2026.12.26-4";
+export const SURUM = "2026.12.26-5";
 
 function tarayiciVerileriniSil() {
   for (const depo of [window.localStorage, window.sessionStorage]) {
@@ -61,13 +64,27 @@ function tarayiciVerileriniSil() {
   window.location.assign("/");
 }
 
-function Hakkinda() {
+function Hakkinda({
+  acik,
+  onAcikDegis,
+  onKapandi,
+}: {
+  acik: boolean;
+  onAcikDegis: (acik: boolean) => void;
+  /** Focus goes back to whatever opened it; true when it was not the button here. */
+  onKapandi: () => boolean;
+}) {
   return (
-    <Dialog>
+    <Dialog open={acik} onOpenChange={onAcikDegis}>
       <DialogTrigger className="inline-flex min-h-11 cursor-pointer items-center px-2 text-[15px] text-baglanti underline underline-offset-4 hover:text-cini-koyu">
         Hakkında
       </DialogTrigger>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto">
+      <DialogContent
+        className="max-h-[92dvh] overflow-y-auto"
+        onCloseAutoFocus={(e) => {
+          if (onKapandi()) e.preventDefault();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Hakkında</DialogTitle>
           <DialogDescription>
@@ -76,6 +93,7 @@ function Hakkinda() {
             Öğrenci adı gibi kişisel bilgi yazmayın.
           </DialogDescription>
         </DialogHeader>
+        <RehberTercihi />
         <p>
           Müfredat: sınıf, ders, tema ve öğrenme çıktıları MEB'in öğretim programları sitesinden
           (tymm.meb.gov.tr) alınmıştır; veri tarihi {VERI_TARIHI}. 2026-2027'de Türkiye Yüzyılı
@@ -84,8 +102,8 @@ function Hakkinda() {
           programına bağlanmaz.
         </p>
         <p>
-          Bu tarayıcıda kalanlar: seçili ders ve ders planlarınız (Planlarım) siz silene kadar;
-          sohbet, kompozisyon taslağı ve değerlendirmesi sekme kapanana kadar.
+          Bu tarayıcıda kalanlar: seçili ders, ders planlarınız (Planlarım) ve ders rehberi ayarı
+          siz silene kadar; sohbet, kompozisyon taslağı ve değerlendirmesi sekme kapanana kadar.
         </p>
         <p>
           Sohbette ya da kompozisyonda görülen kavram yanılgıları öğretmene kişisiz bir not olarak
@@ -295,7 +313,17 @@ function OgretmenSayfasiNotu({ onDon }: { onDon: () => void }) {
   );
 }
 
+const TERCIH_ADI = {
+  goster: "gösteriliyor",
+  hareketsiz: "hareketsiz",
+  gizle: "gizli",
+} as const;
+
 export function Kabuklu({ children }: { children: ReactNode }) {
+  const [hakkindaAcik, setHakkindaAcik] = useState(false);
+  const rehberDugmesi = useRef<HTMLButtonElement>(null);
+  const altliktan = useRef(false);
+  const { tercih } = useRehber();
   const { gorunum, gorunumAyarla } = useGorunum();
   const ogrenci = gorunum === "ogrenci";
   const yol = useLocation({ select: (l) => l.pathname });
@@ -331,7 +359,16 @@ export function Kabuklu({ children }: { children: ReactNode }) {
                 <span className="sr-only min-[560px]:not-sr-only">Öğrenci görünümünü önizle</span>
               </Button>
             )}
-            <Hakkinda />
+            <Hakkinda
+              acik={hakkindaAcik}
+              onAcikDegis={setHakkindaAcik}
+              onKapandi={() => {
+                const alttan = altliktan.current;
+                altliktan.current = false;
+                if (alttan) rehberDugmesi.current?.focus();
+                return alttan;
+              }}
+            />
           </div>
         </div>
         {ogrenci ? (
@@ -366,12 +403,29 @@ export function Kabuklu({ children }: { children: ReactNode }) {
       </main>
 
       <footer className="yazdirma-gizle border-t border-cizgi">
-        <p className={cn(SUTUN, "py-6 text-[15px] text-ikincil")}>
-          <span className="block max-w-[70ch]">
+        <div
+          className={cn(
+            SUTUN,
+            "flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-6 text-[15px] text-ikincil",
+          )}
+        >
+          <p className="max-w-[70ch]">
             Madlen Growth26 case study için hazırlanmış bir prototiptir. Madlen'in resmî ürünü
             değildir. Yapay zekâ taslak üretir; son karar öğretmendedir.
-          </span>
-        </p>
+          </p>
+          {/* Always here, so a hidden guide can be brought back. */}
+          <button
+            ref={rehberDugmesi}
+            type="button"
+            onClick={() => {
+              altliktan.current = true;
+              setHakkindaAcik(true);
+            }}
+            className="inline-flex min-h-11 cursor-pointer items-center text-baglanti underline underline-offset-4 hover:text-cini-koyu"
+          >
+            Ders rehberi: {TERCIH_ADI[tercih]}
+          </button>
+        </div>
       </footer>
 
       <nav

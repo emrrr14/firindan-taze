@@ -1,14 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { useState } from "react";
 
 import { DersFormu } from "@/components/DersFormu";
-import { Tepsi } from "@/components/Tepsi";
+import { RehberGorseli } from "@/components/RehberGorseli";
+import { Tepsi, type TepsiYolu } from "@/components/Tepsi";
 import { Button } from "@/components/ui/button";
 import { useGorunum } from "@/lib/gorunum";
 import { dersAnahtari, serbestMi, useDers } from "@/lib/lesson-context";
 import { bolumSayisi, ilerlemeMetni, onayliSayisi } from "@/lib/plan-blocks";
 import { gorunenPlan, planAc, planinDersi, sonPlanlar, type PlanKaydi } from "@/lib/plan-kayit";
+import type { Poz } from "@/lib/rehber";
 import { sureEtiketi, sureOzeti } from "@/lib/sure";
+import { useIlkSelam, useRehber } from "@/lib/use-rehber";
 import { planlariDegistir, usePlanlar } from "@/lib/use-planlar";
 import { useProgramBilgisi } from "@/lib/use-program";
 
@@ -36,8 +40,25 @@ const BASLIK_SINIFI =
 const VAAT =
   "Dersi hazırlayın. Öğrencinin nerede zorlandığını görün. Bir sonraki dersi buna göre şekillendirin.";
 
+/** The guide gets ready for the tool under the pointer: it writes, listens or reads. */
+const ARAC_POZU: Record<TepsiYolu, Poz> = {
+  "/hazirla": "dusun",
+  "/sor": "selam",
+  "/degerlendir": "incele",
+};
+
 /** How far a saved plan has come, with the way back into it. */
-function PlanaDevam({ plan, baslik, onAc }: { plan: PlanKaydi; baslik: string; onAc: () => void }) {
+function PlanaDevam({
+  plan,
+  baslik,
+  eylem = "Plana devam et",
+  onAc,
+}: {
+  plan: PlanKaydi;
+  baslik: string;
+  eylem?: string;
+  onAc: () => void;
+}) {
   const sayi = onayliSayisi(plan.onay, plan.ekler);
   const toplam = bolumSayisi(plan.ekler);
   return (
@@ -58,7 +79,7 @@ function PlanaDevam({ plan, baslik, onAc }: { plan: PlanKaydi; baslik: string; o
         />
       </div>
       <Button className="mt-4 w-full" onClick={onAc}>
-        Plana devam et
+        {eylem}
         <ArrowRight strokeWidth={1.75} aria-hidden />
       </Button>
     </section>
@@ -73,6 +94,10 @@ function AnaSayfa() {
   const { gorunum } = useGorunum();
   const { okundu, depo } = usePlanlar();
   const git = useNavigate();
+  const { gorunur: rehberVar } = useRehber();
+  const selam = useIlkSelam(hazir && rehberVar && gorunum === "ogretmen");
+  const [uzerinde, setUzerinde] = useState<TepsiYolu | null>(null);
+  const poz: Poz = uzerinde ? ARAC_POZU[uzerinde] : selam ? "selam" : "dusun";
 
   /** Opens a saved plan on the plan page, with its lesson in the strip. */
   function planaGit(p: PlanKaydi) {
@@ -88,6 +113,7 @@ function AnaSayfa() {
     // The student preview: the lesson and the one tool a student uses.
     return (
       <div className={hazir ? "max-w-[640px]" : "invisible max-w-[640px]"}>
+        <RehberGorseli poz="selam" className="mb-2 w-24 sm:w-32" />
         <p className="text-[15px] font-medium text-baglanti">Bugünün dersi</p>
         {ders ? (
           <>
@@ -153,26 +179,36 @@ function AnaSayfa() {
   if (hazir && !ders) {
     return (
       <div>
-        <div className="grid gap-8 min-[1000px]:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] min-[1000px]:gap-12">
-          <div className="min-w-0">
+        {/* The guide sits on the tray's rim: under the promise on a phone, beside it on a desk. */}
+        <div className="ana-bos">
+          <div className="ana-bos-baslik min-w-0">
             <h1 className={BASLIK_SINIFI}>Bugün hangi dersi pişiriyoruz?</h1>
             <p className="mt-3 max-w-[60ch]">{VAAT}</p>
-            <div className="mt-6">
-              <DersFormu
-                baslangic={null}
-                dugmeMetni="Dersi tepsiye koy"
-                ornekleriGoster
-                onGonder={dersiAyarla}
-              />
-            </div>
           </div>
-          <div className="min-w-0 min-[1000px]:pt-2">
+          {rehberVar ? (
+            <div className="ana-bos-rehber rehber-rafta">
+              <RehberGorseli poz={poz} golge={false} className="w-24 min-[1000px]:w-[156px]" />
+              {selam ? (
+                <p className="belir rehber-balonu">Bugün hangi konuyu birlikte ele alalım?</p>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="ana-bos-form min-w-0">
+            <DersFormu
+              baslangic={null}
+              dugmeMetni="Dersi tepsiye koy"
+              ornekleriGoster
+              onGonder={dersiAyarla}
+            />
+          </div>
+          <div className="ana-bos-tepsi min-w-0">
             <Tepsi ders={null} hazir />
             {sonuncu ? (
               <div className="mt-6">
                 <PlanaDevam
                   plan={sonuncu}
                   baslik="Son çalıştığınız ders"
+                  eylem="Son planı aç"
                   onAc={() => planaGit(sonuncu)}
                 />
               </div>
@@ -188,13 +224,13 @@ function AnaSayfa() {
     <div>
       {/* Hidden, at full size, until the saved lesson has been read: nothing jumps. */}
       <div
-        className={`grid items-center gap-6 min-[800px]:grid-cols-[minmax(0,1fr)_auto] min-[800px]:gap-12 ${
+        className={`ana-dolu ${rehberVar ? "ana-dolu-rehberli" : ""} ${
           hazir ? "" : "invisible min-h-[230px]"
         }`}
       >
         {ders ? (
           <>
-            <div className="min-w-0">
+            <div className="ana-dolu-metin min-w-0">
               <h1 className={BASLIK_SINIFI}>{ders.konu}</h1>
               <p className="mt-2 font-display text-[22px] font-medium leading-snug">
                 {ders.sinif}. sınıf{meb ? ` ${meb.ders}` : ""}
@@ -235,14 +271,20 @@ function AnaSayfa() {
               <PlanaDevam
                 plan={sonuncu}
                 baslik="Son çalıştığınız ders"
+                eylem="Son planı aç"
                 onAc={() => planaGit(sonuncu)}
               />
+            ) : null}
+            {rehberVar ? (
+              <div className="ana-dolu-rehber rehber-rafta">
+                <RehberGorseli poz={poz} golge={false} className="w-24 min-[800px]:w-[148px]" />
+              </div>
             ) : null}
           </>
         ) : null}
       </div>
-      <div className="mt-8">
-        <Tepsi ders={hazir ? ders : null} hazir={hazir} />
+      <div className={rehberVar ? undefined : "mt-8"}>
+        <Tepsi ders={hazir ? ders : null} hazir={hazir} onUzerinde={setUzerinde} />
       </div>
       {digerPlanlar}
     </div>
