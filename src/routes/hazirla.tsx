@@ -16,6 +16,7 @@ import {
   Save,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { Firinda } from "@/components/Firinda";
 import { Blok } from "@/components/plan/Blok";
@@ -710,7 +711,8 @@ function HazirlaSayfasi() {
   }
 
   const bolumuIncele = (u: Uyari) => {
-    setGidilenUyari(uyariKodu(u));
+    // The card above the plan leaves first: scrolling before that would stop below the heading.
+    flushSync(() => setGidilenUyari(uyariKodu(u)));
     bolumeGit(`bolum-${u.blok}`);
     document.getElementById(`bolum-${u.blok}`)?.focus({ preventScroll: true });
   };
